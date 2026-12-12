@@ -66,6 +66,7 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 /* camera */
 .cam{position:relative;background:#000;border-radius:14px;overflow:hidden}
 .cam canvas{width:100%;display:block;touch-action:none}
+.cam:fullscreen{display:grid;place-items:center}.cam:fullscreen canvas{width:auto;max-width:100%;max-height:100vh}
 .cam .st{position:absolute;left:8px;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;padding:6px 10px;border-radius:8px;font-size:14px}
 .cam .empty{color:#ddd;padding:40px 16px;text-align:center}
 .note{font-size:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:10px 12px}
@@ -145,18 +146,41 @@ body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;f
       <label class="hide" id="photoLab" style="display:inline-flex"><input type="file" id="photo" accept="image/*" capture="environment" class="hide"><span role="button" tabindex="0" id="photoBtn" style="display:inline-grid;place-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;font-weight:600;cursor:pointer">Foto aufnehmen</span></label>
       <button id="calib">Kalibrieren</button>
       <button id="refBtn">Darts gezogen</button>
+      <button id="fsBtn">Vollbild</button>
+    </div>
+    <div id="calTools" class="row hide">
+      <button data-cal="rl" aria-label="Gitter nach links drehen">Gitter ↺</button><button data-cal="rr" aria-label="Gitter nach rechts drehen">Gitter ↻</button>
+      <button data-cal="reset">Punkte zurücksetzen</button>
+      <small class="mute" style="flex-basis:100%">Rote Punkte ziehen. In die Mitte der Scheibe tippen und ziehen verschiebt das ganze Gitter. Die Lupe hilft beim genauen Setzen.</small>
     </div>
     <div id="camNote" class="note hide"></div>
-    <details><summary>Einstellungen und Anleitung</summary>
+    <div class="panel" style="padding:12px;gap:10px">
+      <div class="row">
+        <div style="flex:1 1 150px"><div class="lab">Kamera steht</div>
+          <select id="side"><option value="auto">Automatisch</option><option value="left">Links von der Scheibe</option><option value="right">Rechts von der Scheibe</option><option value="bottom">Unterhalb</option><option value="top">Oberhalb</option></select></div>
+        <div style="flex:1 1 150px"><div class="lab">Bild</div>
+          <div class="row"><button id="rotBtn" style="flex:1">Drehen ↻</button><span id="rotLbl" class="mute" style="font-size:14px"></span></div></div>
+      </div>
+      <label>Zoom <span id="zoomLbl" class="mute"></span><input type="range" id="zoom" min="1" max="4" step="0.05" value="1"></label>
+      <div class="row" id="panRow">
+        <label style="flex:1 1 140px">Ausschnitt ↔<input type="range" id="panX" min="0" max="1" step="0.01" value="0.5"></label>
+        <label style="flex:1 1 140px">Ausschnitt ↕<input type="range" id="panY" min="0" max="1" step="0.01" value="0.5"></label>
+      </div>
+      <label id="hwZoomRow" class="hide">Optischer Kamera-Zoom <input type="range" id="hwZoom" min="1" max="1" step="0.1" value="1"></label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dbg" style="width:22px;min-height:22px"> Erkennung anzeigen (rot = Veränderung gegenüber Referenz)</label>
+      <div id="dbgInfo" class="mute" style="font-size:13px"></div>
+    </div>
+    <details><summary>Feineinstellungen und Anleitung</summary>
       <div style="display:grid;gap:10px;padding:8px 0">
-        <label>Empfindlichkeit <input type="range" id="thr" min="12" max="60" value="28"></label>
-        <label>Mindestgröße Dart (Pixel) <input type="range" id="minA" min="8" max="120" value="30"></label>
+        <label>Empfindlichkeit <input type="range" id="thr" min="8" max="60" value="22"></label>
+        <label>Mindestgröße Dart (Pixel) <input type="range" id="minA" min="6" max="120" value="20"></label>
         <ol style="margin:0;padding-left:20px;font-size:15px">
-          <li>Handy fest hinstellen (Stativ oder Halterung), seitlich-schräg auf die Scheibe, ca. 1–2 m Abstand, gutes Licht.</li>
-          <li>Leere Scheibe: Kamera starten (oder Foto vom leeren Board machen).</li>
-          <li>„Kalibrieren“: die 4 Punkte auf den äußeren Rand des Doppelrings ziehen (Mitte von 20, 6, 3, 11), bis das Gitter passt.</li>
-          <li>Werfen. Jeder neue Dart wird erkannt, sobald sich das Bild beruhigt hat. Falsch erkannt? „Rückgängig“ und auf die Dartspitze im Kamerabild tippen oder Tasten nutzen.</li>
-          <li>Nach der Aufnahme Darts ziehen. Die App merkt das automatisch, sonst „Darts gezogen“ drücken.</li>
+          <li>Handy fest hinstellen (Stativ/Halterung), gern seitlich, 1–2 m Abstand, gutes gleichmäßiges Licht. Unter „Kamera steht“ die Seite wählen.</li>
+          <li>Mit „Drehen“ Hoch-/Querformat einstellen, mit Zoom und Ausschnitt die Scheibe möglichst groß ins Bild holen.</li>
+          <li>„Kalibrieren“: die 4 Punkte auf den Außenrand des Doppelrings ziehen (Mitte von 20, 6, 3, 11), bis das gelbe Gitter passt. Mit „Gitter ↺ ↻“ fein drehen.</li>
+          <li>Scheibe leer lassen, kurz warten, dann werfen. Jeder neue Dart wird erkannt, sobald das Bild ruhig ist. Falsch? „Rückgängig“ und auf die Dartspitze im Bild tippen.</li>
+          <li>Nach der Aufnahme Darts ziehen. Die App merkt das, sonst „Darts gezogen“ drücken.</li>
+          <li>Klappt nichts: „Erkennung anzeigen“ einschalten. Ein Dart sollte als roter Fleck erscheinen. Rauscht das ganze Bild rot, Empfindlichkeit senken; erscheint der Dart nicht, erhöhen oder Zoom vergrößern.</li>
         </ol>
       </div>
     </details>
@@ -485,86 +509,145 @@ function homog(src,dst){const A=[],b=[];
 function inv3(m){const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;
   return[A/det,-(b*i-c*h)/det,(b*f-c*e)/det,B/det,(a*i-c*g)/det,-(a*f-c*d)/det,C/det,-(a*h-b*g)/det,(a*e-b*d)/det]}
 const app=(H,x,y)=>{const w=H[6]*x+H[7]*y+H[8];return[(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w]};
-const CAL_B=[[0,170],[170,0],[0,-170],[-170,0]],CAL_N=['20','6','3','11'];
-
-const W=480;
+const CAL_N=['20','6','3','11'];
+const calB=r=>[0,90,180,270].map(a=>{const t=(a+r)*Math.PI/180;return[170*Math.sin(t),170*Math.cos(t)]});
+const W=560;
 const work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
-function grab(src,sw,sh){
-  const h=Math.round(W*sh/sw);work.width=W;work.height=h;wctx.drawImage(src,0,0,W,h);
-  const d=wctx.getImageData(0,0,W,h).data,n=W*h,a=new Uint8ClampedArray(n*3),o=new Uint8ClampedArray(n*3);
-  for(let i=0;i<n;i++){a[i*3]=d[i*4];a[i*3+1]=d[i*4+1];a[i*3+2]=d[i*4+2]}
-  // 3x3 box blur
-  for(let y=0;y<h;y++)for(let x=0;x<W;x++)for(let c=0;c<3;c++){let s=0,k=0;
-    for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=W)continue;s+=a[(yy*W+xx)*3+c];k++}}
-    o[(y*W+x)*3+c]=s/k}
-  return{w:W,h,px:o};
+const base=document.createElement('canvas'),bctx=base.getContext('2d');
+const mcv=document.createElement('canvas'),mctx=mcv.getContext('2d');
+const srcDims=(sw,sh,rot)=>rot%180?[sh,sw]:[sw,sh];
+// draw source rotated + cropped (digital zoom/pan) into ctx at outW x outH
+function paint(ctx,src,sw,sh,o,outW){
+  const[rw,rh]=srcDims(sw,sh,o.rot),cw=rw/o.zoom,ch=rh/o.zoom,x0=(rw-cw)*o.px,y0=(rh-ch)*o.py,s=outW/cw;
+  ctx.setTransform(s,0,0,s,-x0*s,-y0*s);
+  if(o.rot===90){ctx.translate(rw,0);ctx.rotate(Math.PI/2)}
+  else if(o.rot===180){ctx.translate(rw,rh);ctx.rotate(Math.PI)}
+  else if(o.rot===270){ctx.translate(0,rh);ctx.rotate(-Math.PI/2)}
+  ctx.drawImage(src,0,0,sw,sh);ctx.setTransform(1,0,0,1,0,0);
 }
-function diffMask(A,B,thr,roi){const n=A.w*A.h,m=new Uint8Array(n);
-  for(let i=0;i<n;i++){if(roi&&!roi[i])continue;const j=i*3,
-    dd=Math.max(Math.abs(A.px[j]-B.px[j]),Math.abs(A.px[j+1]-B.px[j+1]),Math.abs(A.px[j+2]-B.px[j+2]));if(dd>thr)m[i]=1}
+function blur3(a,w,h){ // separable 3x3 box blur on RGB triplets
+  const t=new Float32Array(a.length),o=new Uint8ClampedArray(a.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*3,l=x>0?i-3:i,r=x<w-1?i+3:i;
+    t[i]=(a[l]+a[i]+a[r])/3;t[i+1]=(a[l+1]+a[i+1]+a[r+1])/3;t[i+2]=(a[l+2]+a[i+2]+a[r+2])/3}
+  const rs=w*3;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*3,u=y>0?i-rs:i,d=y<h-1?i+rs:i;
+    o[i]=(t[u]+t[i]+t[d])/3;o[i+1]=(t[u+1]+t[i+1]+t[d+1])/3;o[i+2]=(t[u+2]+t[i+2]+t[d+2])/3}
+  return o}
+function grab(src,sw,sh,o){
+  const[rw,rh]=srcDims(sw,sh,o.rot),h=Math.round(W*rh/rw);work.width=W;work.height=h;paint(wctx,src,sw,sh,o,W);
+  const d=wctx.getImageData(0,0,W,h).data,n=W*h,a=new Uint8ClampedArray(n*3);
+  for(let i=0;i<n;i++){a[i*3]=d[i*4];a[i*3+1]=d[i*4+1];a[i*3+2]=d[i*4+2]}
+  return{w:W,h,px:blur3(a,W,h)};
+}
+// change mask with local exposure compensation: per 32px block and channel fit B = g*A + o
+// (handles auto exposure, light changes and soft shadows; a dart only covers a small part of a block)
+function diffMask(A,B,thr,roi){const w=A.w,h=A.h,n=w*h,m=new Uint8Array(n),S=32,bx=Math.ceil(w/S),by=Math.ceil(h/S),nb=bx*by,
+  sa=new Float64Array(nb*3),sb=new Float64Array(nb*3),saa=new Float64Array(nb*3),sab=new Float64Array(nb*3),cnt=new Float64Array(nb),G=new Float32Array(nb*3),O=new Float32Array(nb*3);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(roi&&!roi[i])continue;const k=((y/S)|0)*bx+((x/S)|0),j=i*3;cnt[k]++;
+    for(let c=0;c<3;c++){const a=A.px[j+c],b=B.px[j+c],q=k*3+c;sa[q]+=a;sb[q]+=b;saa[q]+=a*a;sab[q]+=a*b}}
+  for(let k=0;k<nb;k++)for(let c=0;c<3;c++){const q=k*3+c,N=cnt[k];if(!N)continue;const den=N*saa[q]-sa[q]*sa[q];
+    let g=den>N*N*25?(N*sab[q]-sa[q]*sb[q])/den:1;g=Math.min(1.6,Math.max(.6,g));G[q]=g;O[q]=(sb[q]-g*sa[q])/N}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(roi&&!roi[i])continue;const k=(((y/S)|0)*bx+((x/S)|0))*3,j=i*3;let dd=0;
+    for(let c=0;c<3;c++){const e=Math.abs(B.px[j+c]-G[k+c]*A.px[j+c]-O[k+c]);if(e>dd)dd=e}
+    if(dd>thr)m[i]=1}
   return m}
-function morph(m,w,h,erode){const o=new Uint8Array(m.length);
+// keep pixels with >=min set pixels in 3x3 (min=3 removes speckles but keeps 1px-thin lines), min=1 on empty px = dilate
+function morph(m,w,h,min){const o=new Uint8Array(m.length);
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;let c=0;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)c+=m[i+dy*w+dx];
-    o[i]=erode?(c>=7?1:0):(c>=1?1:0)}
+    o[i]=min===1?(c>=1?1:0):(m[i]&&c>=min?1:0)}
   return o}
 function comps(m,w,h,minA){const lab=new Int32Array(m.length),out=[];let id=0;const stack=new Int32Array(m.length);
-  for(let s=0;s<m.length;s++){if(!m[s]||lab[s])continue;id++;let sp=0,px=[];stack[sp++]=s;lab[s]=id;
+  for(let s=0;s<m.length;s++){if(!m[s]||lab[s])continue;id++;let sp=0;const px=[];stack[sp++]=s;lab[s]=id;
     while(sp){const i=stack[--sp];px.push(i);const x=i%w,y=(i/w)|0;
       if(x>0&&m[i-1]&&!lab[i-1]){lab[i-1]=id;stack[sp++]=i-1}if(x<w-1&&m[i+1]&&!lab[i+1]){lab[i+1]=id;stack[sp++]=i+1}
       if(y>0&&m[i-w]&&!lab[i-w]){lab[i-w]=id;stack[sp++]=i-w}if(y<h-1&&m[i+w]&&!lab[i+w]){lab[i+w]=id;stack[sp++]=i+w}}
     if(px.length>=minA)out.push({px,area:px.length})}
   return out.sort((a,b)=>b.area-a.area)}
-// Estimate dart tip: elongated blob -> narrower end of main axis (barrel/tip vs. flight)
-function tipOf(c,w){
+// merge fragments of one dart (point, barrel, flight often split) whose bounding boxes are close
+function group(cs,w,gap){
+  const bb=cs.map(c=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const i of c.px){const x=i%w,y=(i/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return[x0,y0,x1,y1]});
+  const par=cs.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){const a=bb[i],b=bb[j];
+    if(a[0]-gap<=b[2]&&b[0]-gap<=a[2]&&a[1]-gap<=b[3]&&b[1]-gap<=a[3])par[f(i)]=f(j)}
+  const g={};cs.forEach((c,i)=>{const r=f(i);(g[r]=g[r]||[]).push(...c.px)});
+  return Object.values(g).map(px=>({px,area:px.length})).sort((a,b)=>b.area-a.area)}
+// Dart tip: with known camera side the tip is the blob end pointing towards the camera side
+// (darts stick out of the board towards the thrower, which appears away from the camera side).
+const SIDE={left:[-1,0],right:[1,0],top:[0,-1],bottom:[0,1]};
+function tipOf(c,w,side){
   let mx=0,my=0;const n=c.px.length;for(const i of c.px){mx+=i%w;my+=(i/w)|0}mx/=n;my/=n;
   let sxx=0,syy=0,sxy=0;for(const i of c.px){const dx=i%w-mx,dy=((i/w)|0)-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
   const th=0.5*Math.atan2(2*sxy,sxx-syy),vx=Math.cos(th),vy=Math.sin(th);
   let tmin=1e9,tmax=-1e9;const T=c.px.map(i=>{const dx=i%w-mx,dy=((i/w)|0)-my,t=dx*vx+dy*vy,q=-dx*vy+dy*vx;if(t<tmin)tmin=t;if(t>tmax)tmax=t;return[t,q,i]});
-  const L=tmax-tmin;
+  const L=tmax-tmin,mean=sel=>{let x=0,y=0,k=0;for(const[t,q,i]of T)if(sel(t,i)){x+=i%w;y+=(i/w)|0;k++}return k?{x:x/k,y:y/k}:{x:mx,y:my}};
   const spread=sel=>{let a=1e9,b=-1e9,k=0;for(const[t,q]of T)if(sel(t)){a=Math.min(a,q);b=Math.max(b,q);k++}return k?b-a:0};
-  const wA=spread(t=>t<tmin+L*.2),wB=spread(t=>t>tmax-L*.2),wMid=spread(()=>true);
-  if(L<Math.max(8,wMid*1.6))return{x:mx,y:my,conf:'niedrig'};
-  const atMin=wA<=wB,sel=atMin?(t=>t<tmin+L*.06):(t=>t>tmax-L*.06);
-  let x=0,y=0,k=0;for(const[t,q,i]of T)if(sel(t)){x+=i%w;y+=(i/w)|0;k++}
-  return{x:x/k,y:y/k,conf:Math.abs(wA-wB)>2?'gut':'mittel'};
+  const wMid=spread(()=>true),elong=L>=Math.max(8,wMid*1.6);
+  const dir=SIDE[side];
+  if(dir){
+    if(!elong){let pm=-1e9;for(const i of c.px)pm=Math.max(pm,(i%w)*dir[0]+((i/w)|0)*dir[1]);
+      const p=mean((t,i)=>(i%w)*dir[0]+((i/w)|0)*dir[1]>=pm-3);return{...p,conf:'mittel'}}
+    const A=mean(t=>t<tmin+L*.06),B=mean(t=>t>tmax-L*.06);
+    const pa=A.x*dir[0]+A.y*dir[1],pb=B.x*dir[0]+B.y*dir[1];
+    return{...(pa>=pb?A:B),conf:Math.abs(pa-pb)>L*.3?'gut':'mittel'}}
+  if(!elong)return{x:mx,y:my,conf:'niedrig'};
+  const wA=spread(t=>t<tmin+L*.2),wB=spread(t=>t>tmax-L*.2);
+  return{...(wA<=wB?mean(t=>t<tmin+L*.06):mean(t=>t>tmax-L*.06)),conf:Math.abs(wA-wB)>2?'gut':'mittel'};
 }
 
 const cam={
-  H:null,Hi:null,roi:null,ref:null,empty:null,prev:null,stable:0,state:'ready',stream:null,src:null,sw:0,sh:0,live:false,
-  calibOn:false,handles:store.get('calib',null),drag:-1,thr:store.get('thr',28),minA:store.get('minA',30),timer:null,last:null,
+  H:null,Hi:null,roi:null,roiN:0,ref:null,empty:null,prev:null,stable:0,state:'ready',blobs:[],bigN:0,
+  stream:null,track:null,src:null,sw:0,sh:0,live:false,calibOn:false,drag:-1,dragFrom:null,timer:null,last:null,mask:null,
+  o:{rot:0,zoom:1,px:.5,py:.5,side:'auto',hw:1,...store.get('camv',{})},
+  cal:store.get('calib2',null),thr:store.get('thr2',22),minA:store.get('minA2',20),dbg:false,
   status(t){$('#camSt').textContent=t},
-  setH(){if(!this.handles||!this.sw)return;const h=Math.round(W*this.sh/this.sw);
-    const dst=this.handles.map(([u,v])=>[u*W,v*h]);this.H=homog(CAL_B,dst);this.Hi=inv3(this.H);
-    const roi=new Uint8Array(W*h);for(let y=0;y<h;y++)for(let x=0;x<W;x++){const[bx,by]=app(this.Hi,x,y);roi[y*W+x]=Math.hypot(bx,by)<=230?1:0}
-    this.roi=roi},
-  defaultHandles(){const ar=this.sh/this.sw,r=.36;this.handles=[[.5,.5-r/ar*.95],[.5+r,.5],[.5,.5+r/ar*.95],[.5-r,.5]].map(([u,v])=>[u,Math.min(.97,Math.max(.03,v))])},
-  setSource(src,sw,sh){this.src=src;this.sw=sw;this.sh=sh;const c=$('#view');c.width=W;c.height=Math.round(W*sh/sw);
-    if(!this.handles)this.defaultHandles();this.setH()},
+  saveO(){store.set('camv',this.o)},
+  vh(){const[rw,rh]=srcDims(this.sw,this.sh,this.o.rot);return Math.round(W*rh/rw)},
+  setH(){if(!this.cal||!this.sw)return;const h=this.vh();
+    this.H=homog(calB(this.cal.r),this.cal.h.map(([u,v])=>[u*W,v*h]));this.Hi=inv3(this.H);
+    const roi=new Uint8Array(W*h);let n=0;for(let y=0;y<h;y++)for(let x=0;x<W;x++){const[bx,by]=app(this.Hi,x,y);if(Math.hypot(bx,by)<=230){roi[y*W+x]=1;n++}}
+    this.roi=roi;this.roiN=n},
+  defaultHandles(){const h=this.vh(),ar=h/W,r=.34;this.cal={r:this.cal?this.cal.r:0,h:[[.5,.5-r/ar],[.5+r,.5],[.5,.5+r/ar],[.5-r,.5]].map(([u,v])=>[u,Math.min(.97,Math.max(.03,v))])}},
+  setSource(src,sw,sh){this.src=src;this.sw=sw;this.sh=sh;const c=$('#view'),h=this.vh();c.width=W;c.height=h;base.width=W;base.height=h;
+    if(!this.cal)this.defaultHandles();this.setH()},
+  viewChanged(){this.saveO();$('#rotLbl').textContent=this.fmt();$('#zoomLbl').textContent=this.o.zoom.toFixed(1)+'×';$('#panRow').classList.toggle('hide',this.o.zoom<=1.01);
+    if(!this.src)return;this.setSource(this.src,this.sw,this.sh);this.ref=this.empty=this.prev=null;this.state='ready';this.blobs=[];
+    this.status('Bildausschnitt geändert. Danach bitte „Kalibrieren“ prüfen.');if(!this.live)this.draw()},
+  fmt(){if(!this.sw)return['0°','90°','180°','270°'][this.o.rot/90];const[rw,rh]=srcDims(this.sw,this.sh,this.o.rot);return (rw>=rh?'Querformat':'Hochformat')+' · '+this.o.rot+'°'},
   async startLive(){
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error('no api');
-      const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});
-      this.stream=s;const v=$('#vid');v.srcObject=s;await v.play();
-      this.live=true;this.setSource(v,v.videoWidth,v.videoHeight);this.ref=null;this.empty=null;this.prev=null;
-      $('#camLive').textContent='Kamera stoppen';this.status('Kamera läuft. Scheibe muss jetzt leer sein …');
+      const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false});
+      this.stream=s;this.track=s.getVideoTracks()[0];const v=$('#vid');v.srcObject=s;await v.play();
+      const caps=this.track.getCapabilities?this.track.getCapabilities():{};
+      if(caps.zoom&&caps.zoom.max>caps.zoom.min){const z=$('#hwZoom');z.min=caps.zoom.min;z.max=caps.zoom.max;z.step=caps.zoom.step||.1;
+        z.value=Math.min(caps.zoom.max,Math.max(caps.zoom.min,this.o.hw||1));$('#hwZoomRow').classList.remove('hide');this.applyHw(+z.value)}
+      this.live=true;this.setSource(v,v.videoWidth,v.videoHeight);this.ref=this.empty=this.prev=null;this.state='ready';this.blobs=[];
+      $('#rotLbl').textContent=this.fmt();
+      $('#camLive').textContent='Kamera stoppen';this.status('Kamera läuft. Scheibe leer lassen …');
       const loop=()=>{if(!this.live)return;this.draw();requestAnimationFrame(loop)};loop();
       this.timer=setInterval(()=>this.tick(),250);
     }catch(e){this.photoMode(e)}
   },
-  stopLive(){this.live=false;clearInterval(this.timer);this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;$('#camLive').textContent='Live-Kamera starten';this.status('Kamera aus')},
+  applyHw(z){this.o.hw=z;this.saveO();try{this.track&&this.track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{})}catch(e){}},
+  stopLive(){this.live=false;clearInterval(this.timer);this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.track=null;$('#camLive').textContent='Live-Kamera starten';this.status('Kamera aus')},
   photoMode(e){
     $('#camLive').classList.add('hide');$('#photoLab').classList.remove('hide');
     const n=$('#camNote');n.classList.remove('hide');
     n.innerHTML='Live-Kamera ist hier nicht verfügbar ('+(e&&e.name==='NotAllowedError'?'Kamerazugriff wurde verweigert, bitte in den Browser-Einstellungen erlauben':'in der Claude-Ansicht blockiert der Browser die Kamera')+'). Der <b>Foto-Modus</b> funktioniert trotzdem: Handy fest aufstellen, zuerst ein Foto der <b>leeren</b> Scheibe, dann nach jeder Aufnahme ein Foto. Für den Live-Modus die installierte App nutzen.';
     this.status('Foto-Modus: zuerst die leere Scheibe fotografieren');
   },
-  frame(){return grab(this.src,this.sw,this.sh)},
-  detect(A,B){const h=A.h;let m=diffMask(A,B,this.thr,this.roi);m=morph(morph(m,W,h,true),W,h,false);return comps(m,W,h,this.minA)},
-  tooBig(cs){const roiA=this.roi?this.roi.reduce((a,b)=>a+b,0):W*W;return cs.reduce((a,c)=>a+c.area,0)>roiA*.08},
+  frame(){return grab(this.src,this.sw,this.sh,this.o)},
+  detect(A,B,keep){const h=A.h;let m=diffMask(A,B,this.thr,this.roi);m=morph(morph(m,W,h,3),W,h,1);
+    const cs=group(comps(m,W,h,Math.max(3,this.minA/4)),W,24).filter(c=>c.area>=this.minA);if(keep){this.mask=m;this.maskCs=cs;this.paintMask(m,h)}return cs},
+  paintMask(m,h){if(!this.dbg)return;mcv.width=W;mcv.height=h;const id=mctx.createImageData(W,h);
+    for(let i=0;i<m.length;i++)if(m[i]){id.data[i*4]=255;id.data[i*4+3]=170}else if(this.roi&&!this.roi[i]){id.data[i*4+3]=90}
+    mctx.putImageData(id,0,0)},
+  tooBig(cs){return cs.reduce((a,c)=>a+c.area,0)>(this.roiN||W*W)*.08},
+  info(t){if(this.dbg)$('#dbgInfo').textContent=t},
   register(c,f){
-    const t=tipOf(c,W);if(!this.Hi){this.status('Bitte zuerst kalibrieren');return null}
-    const[bx,by]=app(this.Hi,t.x,t.y),s=scoreAt(bx,by);
+    const t=tipOf(c,W,this.o.side);if(!this.Hi){this.status('Bitte zuerst kalibrieren');return null}
+    const[bx,by]=app(this.Hi,t.x,t.y),s=scoreAt(bx,by);this.blobs.push(c.px);
     const r=addDart({...s,pt:[t.x/W,t.y/f.h],src:'cam'});
     this.status(`Erkannt: ${lbl(s)} (Sicherheit ${t.conf})`);return r},
   tick(){
@@ -572,59 +655,84 @@ const cam={
     const f=this.frame();this.last=f;
     if(!this.prev){this.prev=f;return}
     const mv=this.detect(this.prev,f);this.prev=f;
-    if(mv.length){this.stable=0;if(this.state!=='wait')this.status('Bewegung …');return}
-    this.stable++;if(this.stable!==3)return;
-    if(!this.ref){this.ref=f;this.empty=f;this.status('Bereit. Leere Scheibe gespeichert – werfen!');return}
-    if(this.calibOn)return;
+    if(mv.length){this.stable=0;if(this.state!=='wait')this.status('Bewegung …');this.info(`Bewegung: ${mv.length} Fleck(e), größter ${mv[0].area} px`);return}
+    this.stable++;if(this.stable!==2)return;
+    this.process(f);
+  },
+  process(f){
+    if(!this.ref||this.calibOn){this.ref=f;this.empty=f;if(!this.calibOn)this.status('Bereit. Leere Scheibe gespeichert – werfen!');return}
+    const cs=this.detect(this.ref,f,true);
+    this.info(`Ruhig. Veränderung zur Referenz: ${cs.length} Fleck(e)${cs.length?', größter '+cs[0].area+' px':''} · Mindestgröße ${this.minA} px`);
     if(this.state==='wait'){
-      const e=this.detect(this.empty,f);
-      if(!e.length){this.ref=f;this.empty=f;this.state='ready';this.status('Darts gezogen. Bereit!')}
+      let gone=0;for(const b of this.blobs){let k=0;for(const i of b)k+=this.mask[i];if(k>b.length*.35)gone++}
+      if(!this.blobs.length||gone>=Math.ceil(this.blobs.length*.6)||!this.detect(this.empty,f).length){this.ref=f;this.empty=f;this.state='ready';this.blobs=[];this.status('Darts gezogen. Bereit!')}
       else this.status('Bitte Darts ziehen (oder „Darts gezogen“ drücken)');
       return}
-    const cs=this.detect(this.ref,f);
-    if(!cs.length){this.ref=f;this.status('Bereit');return}
-    if(this.tooBig(cs)){this.status('Große Veränderung im Bild – ignoriert. Ggf. „Darts gezogen“ drücken.');return}
-    const r=this.register(cs[0],f);this.ref=f;
-    if(r&&r.ended)this.state='wait';
+    if(!cs.length){this.ref=f;this.bigN=0;this.status('Bereit');return}
+    if(this.tooBig(cs)){if(++this.bigN>=3){this.ref=f;this.empty=f;this.bigN=0;this.status('Bild/Licht hat sich verändert – Referenz erneuert.')}else this.status('Große Veränderung – warte …');return}
+    this.bigN=0;
+    const left=3-(G?G.turn.length:0);let r=null;
+    for(const c of cs.filter((c,i)=>i===0||c.area>=cs[0].area*.5).slice(0,Math.max(1,left))){r=this.register(c,f);if(r&&r.ended)break}
+    this.ref=f;if(r&&r.ended)this.state='wait';
   },
   photo(file){
     const url=URL.createObjectURL(file),img=new Image();
     img.onload=()=>{
-      this.setSource(img,img.naturalWidth,img.naturalHeight);const f=this.frame();this.last=f;
-      if(!this.empty){this.empty=f;this.ref=f;this.status('Leere Scheibe gespeichert. Jetzt kalibrieren, dann werfen und fotografieren.');this.draw();return}
-      if(this.calibOn){this.draw();return}
-      const cs=this.detect(this.ref,f);
+      this.setSource(img,img.naturalWidth,img.naturalHeight);$('#rotLbl').textContent=this.fmt();const f=this.frame();this.last=f;
+      if(!this.empty||this.calibOn){this.empty=f;this.ref=f;this.status(this.calibOn?'Neues Foto als leere Scheibe gespeichert.':'Leere Scheibe gespeichert. Jetzt kalibrieren, dann werfen und fotografieren.');this.draw();return}
+      const cs=this.detect(this.ref,f,true);
+      this.info(`Veränderung: ${cs.length} Fleck(e)${cs.length?', größter '+cs[0].area+' px':''}`);
       if(!cs.length){this.status('Kein neuer Dart gefunden. Ggf. Empfindlichkeit erhöhen oder manuell eingeben.');this.draw();return}
-      if(this.tooBig(cs)){this.status('Bild weicht stark ab (Handy bewegt?). Bitte neu kalibrieren / leere Scheibe neu fotografieren.');this.draw();return}
+      if(this.tooBig(cs)){this.status('Bild weicht stark ab (Handy bewegt?). Bitte leere Scheibe neu fotografieren und kalibrieren.');this.draw();return}
       const left=3-(G?G.turn.length:0);let ended=false,n=0;
       for(const c of cs.slice(0,left)){const r=this.register(c,f);n++;if(r&&r.ended){ended=true;break}}
       this.status(`${n} Dart(s) erkannt: ${G.turn.map(lbl).join(' ')||'Aufnahme beendet'}`);
-      this.ref=ended?this.empty:f;this.draw()};
+      if(ended){this.ref=this.empty;this.blobs=[]}else this.ref=f;this.draw()};
     img.src=url;
   },
-  afterUndo(){if(this.last){this.ref=this.last;this.state='ready'}},
+  afterUndo(){if(this.last){this.ref=this.last;this.state='ready';this.blobs.pop()}},
   afterTurn(){},
-  resetRef(){if(this.last){this.ref=this.last;this.empty=this.last;this.state='ready';this.status('Referenz neu gesetzt. Bereit!')}},
+  resetRef(){this.blobs=[];this.state='ready';if(this.last){this.ref=this.last;this.empty=this.last;this.status('Referenz neu gesetzt. Bereit!')}},
   draw(){
-    const c=$('#view');if(!c||!this.src){return}
-    const x=c.getContext('2d'),w=c.width,h=c.height;x.drawImage(this.src,0,0,w,h);
-    if(this.H&&(this.calibOn||!this.live||true)){
-      x.lineWidth=this.calibOn?1.5:1;x.strokeStyle=this.calibOn?'rgba(255,235,59,.95)':'rgba(255,255,255,.45)';
+    const c=$('#view');if(!c||!this.src)return;
+    const x=c.getContext('2d'),w=c.width,h=c.height;
+    paint(bctx,this.src,this.sw,this.sh,this.o,w);x.drawImage(base,0,0);
+    if(this.dbg&&this.mask&&mcv.width===w)x.drawImage(mcv,0,0);
+    if(this.H){
+      x.lineWidth=this.calibOn?1.5:1;x.strokeStyle=this.calibOn?'rgba(255,235,59,.95)':'rgba(255,255,255,.4)';
       for(const r of [R.bo,R.ti,R.to,R.di,R.do]){x.beginPath();for(let k=0;k<=72;k++){const a=k/72*Math.PI*2,[u,v]=app(this.H,r*Math.sin(a),r*Math.cos(a));k?x.lineTo(u,v):x.moveTo(u,v)}x.stroke()}
-      if(this.calibOn){for(let i=0;i<20;i++){const a=(i*18-9)*Math.PI/180,[u1,v1]=app(this.H,R.bo*Math.sin(a),R.bo*Math.cos(a)),[u2,v2]=app(this.H,R.do*Math.sin(a),R.do*Math.cos(a));x.beginPath();x.moveTo(u1,v1);x.lineTo(u2,v2);x.stroke()}
-        this.handles.forEach(([u,v],i)=>{x.fillStyle='#c8102e';x.beginPath();x.arc(u*w,v*h,11,0,7);x.fill();x.fillStyle='#fff';x.font='bold 12px Barlow';x.textAlign='center';x.textBaseline='middle';x.fillText(CAL_N[i],u*w,v*h)})}
+      if(this.calibOn){
+        for(let i=0;i<20;i++){const a=(i*18-9)*Math.PI/180,[u1,v1]=app(this.H,R.bo*Math.sin(a),R.bo*Math.cos(a)),[u2,v2]=app(this.H,R.do*Math.sin(a),R.do*Math.cos(a));x.beginPath();x.moveTo(u1,v1);x.lineTo(u2,v2);x.stroke()}
+        x.fillStyle='rgba(255,235,59,.95)';x.font='bold 13px Barlow';x.textAlign='center';x.textBaseline='middle';
+        ORDER.forEach((n,i)=>{const a=i*18*Math.PI/180,[u,v]=app(this.H,186*Math.sin(a),186*Math.cos(a));x.fillText(n,u,v)});
+        const[cu,cv]=app(this.H,0,0);x.strokeStyle='#fff';x.beginPath();x.arc(cu,cv,14,0,7);x.stroke();x.beginPath();x.moveTo(cu-20,cv);x.lineTo(cu+20,cv);x.moveTo(cu,cv-20);x.lineTo(cu,cv+20);x.stroke();
+        this.cal.h.forEach(([u,v],i)=>{x.fillStyle='#c8102e';x.beginPath();x.arc(u*w,v*h,11,0,7);x.fill();x.fillStyle='#fff';x.font='bold 12px Barlow';x.fillText(CAL_N[i],u*w,v*h)});
+        if(this.drag>=0&&this.drag<4){const[u,v]=this.cal.h[this.drag],px=u*w,py=v*h,S=200,src=34,lx=px<w/2?w-S-8:8,ly=py<h/2?h-S-8:Math.min(140,h-S-8);
+          x.save();x.beginPath();x.rect(lx,ly,S,S);x.clip();x.imageSmoothingEnabled=false;x.drawImage(base,px-src,py-src,src*2,src*2,lx,ly,S,S);
+          // project the ring near the handle into the loupe
+          x.strokeStyle='rgba(255,235,59,.9)';x.lineWidth=1;const k=S/(src*2);x.beginPath();
+          for(let j=0;j<=360;j++){const a=j/360*Math.PI*2,[uu,vv]=app(this.H,R.do*Math.sin(a),R.do*Math.cos(a));const X=lx+(uu-px+src)*k,Y=ly+(vv-py+src)*k;j?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+          x.strokeStyle='#ff1744';x.beginPath();x.moveTo(lx+S/2,ly);x.lineTo(lx+S/2,ly+S);x.moveTo(lx,ly+S/2);x.lineTo(lx+S,ly+S/2);x.stroke();x.restore();
+          x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(lx,ly,S,S)}
+      }
     }
-    if(G)G.turn.forEach((d,i)=>{if(!d.pt)return;const[u,v]=d.pt;x.strokeStyle='#14ff7a';x.lineWidth=2.5;x.beginPath();x.arc(u*w,v*h,7,0,7);x.stroke();
-      x.fillStyle='#14ff7a';x.font='bold 15px Barlow';x.textAlign='left';x.fillText(lbl(d),u*w+10,v*h-6)});
+    if(G)G.turn.forEach(d=>{if(!d.pt)return;const[u,v]=d.pt;x.strokeStyle='#14ff7a';x.lineWidth=2.5;x.beginPath();x.arc(u*w,v*h,7,0,7);x.stroke();
+      x.fillStyle='#14ff7a';x.font='bold 15px Barlow';x.textAlign='left';x.textBaseline='alphabetic';x.fillText(lbl(d),u*w+10,v*h-6)});
   },
   pos(e){const c=$('#view'),r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]},
   down(e){if(!this.src)return;const[u,v]=this.pos(e),c=$('#view'),ar=c.height/c.width;
-    if(this.calibOn){let bi=-1,bd=.08;this.handles.forEach(([a,b],i)=>{const d=Math.hypot(a-u,(b-v)*ar);if(d<bd){bd=d;bi=i}});this.drag=bi;if(bi>=0)c.setPointerCapture(e.pointerId);return}
+    if(this.calibOn){let bi=-1,bd=.07;this.cal.h.forEach(([a,b],i)=>{const d=Math.hypot(a-u,(b-v)*ar);if(d<bd){bd=d;bi=i}});
+      if(bi<0&&this.Hi){const[bx,by]=app(this.Hi,u*W,v*c.height);if(Math.hypot(bx,by)<120)bi=4}
+      this.drag=bi;this.dragFrom={u,v,h:this.cal.h.map(p=>[...p])};if(bi>=0)c.setPointerCapture(e.pointerId);this.draw();return}
     if(!this.Hi){this.status('Bitte zuerst kalibrieren');return}
     const[bx,by]=app(this.Hi,u*W,v*c.height),s=scoreAt(bx,by);const r=addDart({...s,pt:[u,v],src:'tap'});
-    this.status(`Manuell gesetzt: ${lbl(s)}`);if(this.last)this.ref=this.last;if(r&&r.ended)this.state=this.live?'wait':'ready';if(!this.live&&r&&r.ended)this.ref=this.empty;this.draw()},
-  move(e){if(this.drag<0)return;const[u,v]=this.pos(e);this.handles[this.drag]=[Math.min(1,Math.max(0,u)),Math.min(1,Math.max(0,v))];this.setH();this.draw()},
-  up(){if(this.drag>=0){this.drag=-1;store.set('calib',this.handles)}},
+    this.status(`Manuell gesetzt: ${lbl(s)}`);if(this.last)this.ref=this.last;
+    if(r&&r.ended){if(this.live)this.state='wait';else{this.ref=this.empty;this.blobs=[]}}this.draw()},
+  move(e){if(this.drag<0)return;const[u,v]=this.pos(e),cl=z=>Math.min(1,Math.max(0,z));
+    if(this.drag===4){const du=u-this.dragFrom.u,dv=v-this.dragFrom.v;this.cal.h=this.dragFrom.h.map(([a,b])=>[cl(a+du),cl(b+dv)])}
+    else this.cal.h[this.drag]=[cl(u),cl(v)];
+    this.setH();if(!this.live)this.draw()},
+  up(){if(this.drag>=0){this.drag=-1;store.set('calib2',this.cal);if(!this.live)this.draw()}},
 };
 
 /* ---------- Second-screen link (WebRTC, paired by QR, no server) ---------- */
@@ -775,12 +883,26 @@ $('#photoBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault()
 $('#photo').onchange=e=>{const f=e.target.files[0];if(f)cam.photo(f);e.target.value=''};
 $('#calib').onclick=()=>{if(!cam.src){cam.status('Erst Kamera starten bzw. leere Scheibe fotografieren');return}
   cam.calibOn=!cam.calibOn;$('#calib').classList.toggle('on',cam.calibOn);$('#calib').textContent=cam.calibOn?'Kalibrierung fertig':'Kalibrieren';
-  cam.status(cam.calibOn?'Ziehe die roten Punkte auf den Außenrand des Doppelrings (20 oben, 6 rechts, 3 unten, 11 links).':'Kalibrierung gespeichert. Bereit.');
-  if(!cam.calibOn){store.set('calib',cam.handles);cam.resetRef()}cam.draw()};
+  $('#calTools').classList.toggle('hide',!cam.calibOn);
+  cam.status(cam.calibOn?'Rote Punkte auf den Außenrand des Doppelrings ziehen (20, 6, 3, 11). Mitte ziehen = ganzes Gitter verschieben.':'Kalibrierung gespeichert. Scheibe leer lassen, dann werfen.');
+  if(!cam.calibOn){store.set('calib2',cam.cal);cam.resetRef()}cam.draw()};
+$('#calTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.cal;
+  if(k==='rl')cam.cal.r-=1;if(k==='rr')cam.cal.r+=1;if(k==='reset')cam.defaultHandles();
+  cam.setH();store.set('calib2',cam.cal);cam.draw()};
 $('#refBtn').onclick=()=>cam.resetRef();
+$('#fsBtn').onclick=()=>{const el=$('.cam');try{if(document.fullscreenElement)document.exitFullscreen();else (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
+$('#side').value=cam.o.side;$('#side').onchange=e=>{cam.o.side=e.target.value;cam.saveO()};
+$('#rotBtn').onclick=()=>{cam.o.rot=(cam.o.rot+90)%360;cam.viewChanged()};
+$('#zoom').value=cam.o.zoom;$('#panX').value=cam.o.px;$('#panY').value=cam.o.py;
+$('#zoom').oninput=e=>{cam.o.zoom=+e.target.value;cam.viewChanged()};
+$('#panX').oninput=e=>{cam.o.px=+e.target.value;cam.viewChanged()};
+$('#panY').oninput=e=>{cam.o.py=+e.target.value;cam.viewChanged()};
+$('#hwZoom').oninput=e=>cam.applyHw(+e.target.value);
+$('#dbg').onchange=e=>{cam.dbg=e.target.checked;$('#dbgInfo').textContent=cam.dbg?'Warte auf ruhiges Bild …':'';if(cam.dbg&&cam.mask)cam.paintMask(cam.mask,cam.vh());cam.draw()};
+$('#rotLbl').textContent=cam.fmt();$('#zoomLbl').textContent=cam.o.zoom.toFixed(1)+'×';$('#panRow').classList.toggle('hide',cam.o.zoom<=1.01);
 $('#thr').value=cam.thr;$('#minA').value=cam.minA;
-$('#thr').oninput=e=>{cam.thr=+e.target.value;store.set('thr',cam.thr)};
-$('#minA').oninput=e=>{cam.minA=+e.target.value;store.set('minA',cam.minA)};
+$('#thr').oninput=e=>{cam.thr=+e.target.value;store.set('thr2',cam.thr)};
+$('#minA').oninput=e=>{cam.minA=+e.target.value;store.set('minA2',cam.minA)};
 const vc=$('#view');vc.addEventListener('pointerdown',e=>cam.down(e));vc.addEventListener('pointermove',e=>cam.move(e));vc.addEventListener('pointerup',()=>cam.up());vc.addEventListener('pointercancel',()=>cam.up());
 document.addEventListener('keydown',e=>{if($('#game').classList.contains('hide'))return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
 
