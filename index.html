@@ -539,7 +539,7 @@ function inv3(m){const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det
 const app=(H,x,y)=>{const w=H[6]*x+H[7]*y+H[8];return[(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w]};
 const CAL_N=['20','6','3','11'];
 const calB=r=>[0,90,180,270].map(a=>{const t=(a+r)*Math.PI/180;return[170*Math.sin(t),170*Math.cos(t)]});
-const W=560;
+let W=560;
 const work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
 const base=document.createElement('canvas'),bctx=base.getContext('2d');
 const mcv=document.createElement('canvas'),mctx=mcv.getContext('2d');
@@ -604,7 +604,7 @@ function group(cs,w,gap){
 // Dart tip: with known camera side the tip is the blob end pointing towards the camera side
 // (darts stick out of the board towards the thrower, which appears away from the camera side).
 const SIDE={left:[-1,0],right:[1,0],top:[0,-1],bottom:[0,1]};
-function tipOf(c,w,side){
+function tipOf(c,w,side,fd){
   let mx=0,my=0;const n=c.px.length;for(const i of c.px){mx+=i%w;my+=(i/w)|0}mx/=n;my/=n;
   let sxx=0,syy=0,sxy=0;for(const i of c.px){const dx=i%w-mx,dy=((i/w)|0)-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
   const th=0.5*Math.atan2(2*sxy,sxx-syy),vx=Math.cos(th),vy=Math.sin(th);
@@ -618,6 +618,12 @@ function tipOf(c,w,side){
       const p=mean((t,i)=>(i%w)*dir[0]+((i/w)|0)*dir[1]>=pm-3);return{...p,conf:'mittel'}}
     const A=mean(t=>t<tmin+L*.06),B=mean(t=>t>tmax-L*.06);
     const pa=A.x*dir[0]+A.y*dir[1],pb=B.x*dir[0]+B.y*dir[1];
+    // the flight is much wider than the point: a clear width difference overrides the side rule
+    const wA=spread(t=>t<tmin+L*.25),wB=spread(t=>t>tmax-L*.25);
+    if(Math.max(wA,wB)>=Math.max(4,1.5*Math.min(wA,wB))){const T0=wA<wB?A:B,F=wA<wB?B:A,n=Math.hypot(F.x-T0.x,F.y-T0.y)||1;
+      return{...T0,conf:'gut',fdir:[(F.x-T0.x)/n,(F.y-T0.y)/n]}}
+    // learned direction tip->flight from earlier clear darts beats the geometric side guess
+    if(fd){const qa=(B.x-A.x)*fd[0]+(B.y-A.y)*fd[1];if(Math.abs(qa)>L*.3)return{...(qa>0?A:B),conf:'gut'}}
     return{...(pa>=pb?A:B),conf:Math.abs(pa-pb)>L*.3?'gut':'mittel'}}
   if(!elong)return{x:mx,y:my,conf:'niedrig'};
   const wA=spread(t=>t<tmin+L*.2),wB=spread(t=>t>tmax-L*.2);
@@ -727,10 +733,10 @@ const cam={
     const roi=new Uint8Array(W*h);let n=0;for(let y=0;y<h;y++)for(let x=0;x<W;x++){const[bx,by]=app(this.Hi,x,y);if(Math.hypot(bx,by)<=230){roi[y*W+x]=1;n++}}
     this.roi=roi;this.roiN=n},
   defaultHandles(){const h=this.vh(),ar=h/W,r=.34;this.cal={r:this.cal?this.cal.r:0,h:[[.5,.5-r/ar],[.5+r,.5],[.5,.5+r/ar],[.5-r,.5]].map(([u,v])=>[u,Math.min(.97,Math.max(.03,v))])}},
-  setSource(src,sw,sh){this.src=src;this.sw=sw;this.sh=sh;const c=$('#view'),h=this.vh();c.width=W;c.height=h;base.width=W;base.height=h;
+  setSource(src,sw,sh){this.src=src;this.sw=sw;this.sh=sh;{const[rw]=srcDims(sw,sh,this.o.rot);W=Math.max(560,Math.min(900,Math.round(rw/this.o.zoom)))}const c=$('#view'),h=this.vh();c.width=W;c.height=h;base.width=W;base.height=h;
     if(!this.cal)this.defaultHandles();this.setH()},
   viewChanged(){this.saveO();$('#rotLbl').textContent=this.fmt();$('#zoomLbl').textContent=this.o.zoom.toFixed(1)+'×';$('#panRow').classList.toggle('hide',this.o.zoom<=1.01);
-    if(!this.src)return;this.setSource(this.src,this.sw,this.sh);this.ref=this.empty=this.prev=null;this.state='ready';this.blobs=[];
+    if(!this.src)return;this.setSource(this.src,this.sw,this.sh);this.fdS=null;this.ref=this.empty=this.prev=null;this.state='ready';this.blobs=[];
     this.status('Bildausschnitt geändert. Danach „Scheibe erkennen“ drücken.');if(!this.live)this.draw()},
   fmt(){if(!this.sw)return['0°','90°','180°','270°'][this.o.rot/90];const[rw,rh]=srcDims(this.sw,this.sh,this.o.rot);return (rw>=rh?'Querformat':'Hochformat')+' · '+this.o.rot+'°'},
   async startLive(){
@@ -786,14 +792,14 @@ const cam={
     this.cal={r:0,h:calB(0).map(([x,y])=>{const[u,v]=app(Hp,x,y);return[u/W,v/h]})};this.setH();store.set('calib2',this.cal);
     // camera side from perspective: the board half nearer to the camera looks bigger
     const sc=(x,y)=>{const[a,b]=app(Hp,x,y),[c,d]=app(Hp,x+1,y),[e,g]=app(Hp,x,y+1);return Math.abs((c-a)*(g-b)-(d-b)*(e-a))};
-    const lx=Math.log(sc(150,0)/sc(-150,0)),ly=Math.log(sc(0,150)/sc(0,-150)),T=Math.log(1.08);
+    const lx=Math.log(sc(150,0)/sc(-150,0)),ly=Math.log(sc(0,150)/sc(0,-150)),T=Math.log(1.08);this.fdS=null;
     this.o.side=Math.max(Math.abs(lx),Math.abs(ly))<T?'auto':Math.abs(lx)>=Math.abs(ly)?(lx>0?'right':'left'):(ly>0?'top':'bottom');
     this.saveO();$('#side').value=this.o.side;
     this.ref=this.empty=this.prev=null;this.state='ready';this.blobs=[];
     this.showGrid=Date.now();this.autoMsg=true;this.status(`Scheibe erkannt${this.o.zoom>1.05?' und herangezoomt ('+this.o.zoom.toFixed(1)+'×)':''}. Kamera steht: ${({auto:'mittig',left:'links',right:'rechts',top:'oben',bottom:'unten'})[this.o.side]}. ${fine||this.o.zoom<=1.15?'':'Bitte Gitter kurz prüfen. '}Scheibe leer lassen, dann werfen.`);if(!this.live)this.draw();
     return r},
   detect(A,B,keep){const h=A.h;let m=diffMask(A,B,this.thr,this.roi);if(keep)this.dd=m.dd;m=morph(morph(m,W,h,3),W,h,1);
-    const cs=group(comps(m,W,h,Math.max(3,this.minA/4)),W,24).filter(c=>c.area>=this.minA);if(keep){this.mask=m;this.maskCs=cs;this.paintMask(m,h)}return cs},
+    const sf=W/560,mA=this.minA*sf*sf;const cs=group(comps(m,W,h,Math.max(3,mA/4)),W,Math.round(24*sf)).filter(c=>c.area>=mA);if(keep){this.mask=m;this.maskCs=cs;this.paintMask(m,h)}return cs},
   paintMask(m,h){if(!this.dbg)return;mcv.width=W;mcv.height=h;const id=mctx.createImageData(W,h);
     for(let i=0;i<m.length;i++)if(m[i]){id.data[i*4]=255;id.data[i*4+3]=170}else if(this.roi&&!this.roi[i]){id.data[i*4+3]=90}
     mctx.putImageData(id,0,0)},
@@ -803,7 +809,8 @@ const cam={
   dartLike(c){if(c.area>this.dartMax())return false;let n=0,k=0;for(const i of c.px){if(k++%3)continue;const[bx,by]=app(this.Hi,i%W+.5,((i/W)|0)+.5);if(Math.hypot(bx,by)<180)n++}return n>=2},
   info(t){if(this.dbg)$('#dbgInfo').textContent=t},
   register(c,f){
-    const t=tipOf(c,W,this.o.side);if(!this.Hi){this.status('Bitte zuerst „Scheibe erkennen“');return null}
+    const fq=this.fdS&&this.fdS[2]>=2&&Math.hypot(this.fdS[0],this.fdS[1])>this.fdS[2]*.5?[this.fdS[0]/this.fdS[2],this.fdS[1]/this.fdS[2]]:null;
+    const t=tipOf(c,W,this.o.side,fq);if(t.fdir){const s=this.fdS||[0,0,0];this.fdS=[s[0]+t.fdir[0],s[1]+t.fdir[1],s[2]+1]}if(!this.Hi){this.status('Bitte zuerst „Scheibe erkennen“');return null}
     // follow the faint steel point beyond the blob end along the dart axis (lower threshold)
     if(this.dd){let mx=0,my=0;for(const i of c.px){mx+=i%W;my+=(i/W)|0}mx/=c.area;my/=c.area;
       let vx=t.x-mx,vy=t.y-my;const L=Math.hypot(vx,vy);
