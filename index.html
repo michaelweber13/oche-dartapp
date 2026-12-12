@@ -83,6 +83,9 @@ table.st td:first-child,table.st th:first-child{text-align:left}
 body.disp .noDisp,body.disp .tabs,body.disp #tab-keys,body.disp #tab-tap,body.disp #tab-cam{display:none!important}
 body.disp .pc .big{font-size:clamp(56px,14vw,160px)}body.disp .board{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;font-size:clamp(28px,5vw,56px)}
+@media(min-width:1000px){body.wide main.wrap{max-width:1600px}body.wide #gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+body.wide #tab-cam{display:grid!important}body.wide .tabs [data-tab=cam]{display:none}body.wide #gr{position:sticky;top:12px}}
+.slot.f{cursor:pointer}.slot.f:hover{outline:2px solid var(--red)}
 @media(prefers-reduced-motion:no-preference){.pc{transition:border-color .2s}}
 </style>
 </head>
@@ -127,6 +130,7 @@ body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;f
     <div><h2 id="gTitle"></h2><small class="mute" id="gSub"></small> <small class="linkSt hide" style="color:var(--green);font-weight:600"></small></div>
     <div class="row noDisp"><button id="undo">↶ Rückgängig</button><button id="quit">Beenden</button></div>
   </div>
+  <div id="gwrap"><div id="gl">
   <div class="board" id="pcs"></div>
   <div id="crk"></div>
   <div class="turn" id="turn"></div>
@@ -139,7 +143,9 @@ body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;f
     <div class="kp" id="kp"></div>
   </div>
   <div id="tab-tap" class="hide"><div class="tapb" id="tapBoard"></div><p class="mute" style="text-align:center;margin:6px 0">Tippe dorthin, wo der Dart steckt. Daneben zählt als Miss.</p></div>
+  </div><div id="gr">
   <div id="tab-cam" class="hide" style="display:grid;gap:10px">
+    <div class="row"><label style="flex:1 1 220px"><span class="lab">Kamera</span><select id="camSel"><option value="">Rückkamera (Standard)</option></select></label></div>
     <div class="cam"><canvas id="view" width="480" height="360"></canvas><div class="st" id="camSt">Kamera aus</div></div>
     <div class="row">
       <button class="pri" id="camLive">Live-Kamera starten</button>
@@ -150,7 +156,7 @@ body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;f
       <button id="fsBtn">Vollbild</button>
     </div>
     <div id="calTools" class="row hide">
-      <button data-cal="rl" aria-label="Gitter nach links drehen">Gitter ↺</button><button data-cal="rr" aria-label="Gitter nach rechts drehen">Gitter ↻</button>
+      <button data-cal="r90l" aria-label="Zahlen um 90 Grad nach links drehen">90° ↺</button><button data-cal="r90r" aria-label="Zahlen um 90 Grad nach rechts drehen">90° ↻</button><button data-cal="rl" aria-label="Gitter 1 Grad nach links">1° ↺</button><button data-cal="rr" aria-label="Gitter 1 Grad nach rechts">1° ↻</button>
       <button data-cal="reset">Punkte zurücksetzen</button>
       <small class="mute" style="flex-basis:100%">Rote Punkte ziehen. In die Mitte der Scheibe tippen und ziehen verschiebt das ganze Gitter. Die Lupe hilft beim genauen Setzen.</small>
     </div>
@@ -167,13 +173,16 @@ body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;f
         <label style="flex:1 1 140px">Ausschnitt ↕<input type="range" id="panY" min="0" max="1" step="0.01" value="0.5"></label>
       </div>
       <label id="hwZoomRow" class="hide">Optischer Kamera-Zoom <input type="range" id="hwZoom" min="1" max="1" step="0.1" value="1"></label>
+      <label>Empfindlichkeit: <b id="sensLbl"></b>
+        <div class="row" style="flex-wrap:nowrap"><small class="mute">niedrig</small><input type="range" id="sens" min="10" max="62" value="48" style="flex:1"><small class="mute">hoch</small></div>
+        <small class="mute">Erkennt sie Darts nicht: höher. Erkennt sie Schatten oder Rauschen als Dart: niedriger.</small></label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dbg" style="width:22px;min-height:22px"> Erkennung anzeigen (rot = Veränderung gegenüber Referenz)</label>
       <div id="dbgInfo" class="mute" style="font-size:13px"></div>
+      <div class="row"><small id="learnInfo" class="mute" style="flex:1"></small><button id="learnReset" style="min-height:36px">Gelerntes zurücksetzen</button></div>
     </div>
     <details><summary>Feineinstellungen und Anleitung</summary>
       <div style="display:grid;gap:10px;padding:8px 0">
         <div class="row"><button id="rotBtn">Bild drehen ↻</button><span id="rotLbl" class="mute" style="font-size:14px"></span><small class="mute" style="flex-basis:100%">Nur nötig, wenn das Kamerabild schief/seitlich angezeigt wird. Hoch- oder Querformat stellst du ein, indem du das Handy einfach hoch oder quer hinstellst.</small></div>
-        <label>Empfindlichkeit <input type="range" id="thr" min="8" max="60" value="22"></label>
         <label>Mindestgröße Dart (Pixel) <input type="range" id="minA" min="6" max="120" value="20"></label>
         <ol style="margin:0;padding-left:20px;font-size:15px">
           <li>Handy fest hinstellen (Stativ/Halterung), gern seitlich, 1–2 m Abstand, gutes gleichmäßiges Licht. Hoch- oder Querformat: Handy einfach entsprechend hinstellen.</li>
@@ -186,6 +195,7 @@ body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;f
       </div>
     </details>
   </div>
+  </div></div>
 </section>
 
 <section id="stats" class="hide">
@@ -313,13 +323,27 @@ function resetLeg(){
   G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';
 }
 function snap(){hist.push(JSON.stringify(G));if(hist.length>200)hist.shift()}
-function undo(){if(!hist.length)return;G=JSON.parse(hist.pop());closeMod();render();cam.afterUndo()}
+function lastDart(g){if(g.turn.length)return g.turn[g.turn.length-1];let best=null;for(const p of g.P)if(p.last&&p.last.darts.length&&(!best||p.last.t>best.t))best={d:p.last.darts[p.last.darts.length-1],t:p.last.t||0};return best&&best.d}
+function undo(){if(!hist.length)return;const removed=lastDart(G);G=JSON.parse(hist.pop());
+  if(removed&&removed.src==='cam'&&removed.raw)learn.pending={raw:removed.raw,cur:G.cur,len:G.turn.length,t:Date.now()};else learn.pending=null;
+  G.hold=null;closeMod();render();cam.afterUndo()}
+// learning from corrections: how far the real tip lies along the dart axis from the detected one
+const learn={pending:null,
+  get(){return store.get('learn',{along:0,n:0})},
+  observe(raw,d){if(!cam.Hi||!(raw.ax||raw.ay))return;let obs=null;
+    if(d.pt){const x=d.pt[0]*W,y=d.pt[1]*raw.h;obs=(x-raw.x)*raw.ax+(y-raw.y)*raw.ay;if(Math.hypot(x-raw.x,y-raw.y)>45)obs=null}
+    else{const cur=this.get().along;let bs=null;for(let s=-40;s<=40;s+=.5){const[bx,by]=app(cam.Hi,raw.x+raw.ax*s,raw.y+raw.ay*s),q=scoreAt(bx,by);if(q.n===d.n&&q.m===d.m&&(bs===null||Math.abs(s-cur)<Math.abs(bs-cur)))bs=s}obs=bs}
+    if(obs===null)return;obs=Math.max(-30,Math.min(30,obs));const L=this.get(),k=Math.min(L.n,15);
+    L.along=(L.along*k+obs)/(k+1);L.n++;store.set('learn',L);learnUI()}};
+function learnUI(){const L=learn.get();const e=$('#learnInfo');if(e)e.textContent=L.n?`Gelernt aus ${L.n} Korrektur${L.n>1?'en':''}: Spitze ${L.along>=0?'+':''}${L.along.toFixed(1)} px entlang des Darts`:'Noch keine Korrekturen gelernt. Korrigiere erkannte Darts mit „Rückgängig“ und tippe dann die richtige Stelle oder Zahl ein, dann lernt die App mit.'}
 
 function addDart(d){
   if(!G||G.over||G.legOver!=null)return{ended:false};
   snap();G.msg='';
   const p=G.P[G.cur],st=p.st,mode=G.cfg.mode;
-  d={n:d.n,m:d.n===0?1:d.m,pt:d.pt||null,src:d.src||'key'};
+  const pend=learn.pending;learn.pending=null;
+  d={n:d.n,m:d.n===0?1:d.m,pt:d.pt||null,src:d.src||'key',raw:d.raw||null};
+  if(pend&&pend.cur===G.cur&&pend.len===G.turn.length&&Date.now()-pend.t<180000&&d.src!=='cam')learn.observe(pend.raw,d);
   G.turn.push(d);st.darts++;p.legD++;
   if(mode==='x01'){
     let v=val(d);
@@ -372,7 +396,7 @@ function recordTurn(){
   if(G.cfg.mode==='x01'){const sc=turnScore();st.pts+=sc;st.scores.push(sc);p.legTurns++;
     if(p.legTurns<=3)st.first9.push(sc);
     if(sc===180)st.s180++;else if(sc>=140)st.s140++;else if(sc>=100)st.s100++;st.hi=Math.max(st.hi,sc)}
-  p.last={darts:G.turn,score:turnScore()};
+  p.last={darts:G.turn,score:turnScore(),t:Date.now()};
 }
 function endTurn(){
   const p=G.P[G.cur];
@@ -380,6 +404,7 @@ function endTurn(){
   recordTurn();
   if(G.cfg.mode==='split'&&p.last)p.last.score=p.sc-p.tsc;
   if(G.cfg.mode==='elim'&&!G.turn.some(d=>d.bust)&&p.sc>0)G.P.forEach(o=>{if(o!==p&&o.sc===p.sc){o.sc=0;o.tsc=0;G.msg=`${p.name} schickt ${o.name} zurück auf 0!`}});
+  G.hold={p:G.cur,darts:G.turn,score:p.last?p.last.score:'',t:Date.now()};setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3050);
   p.tsr=p.rem;p.tsc=p.sc;G.turn=[];
   const N=G.P.length;let nx=G.cur;
   do{nx=(nx+1)%N;if(nx===G.starter)G.round++}while(G.cfg.mode==='killer'&&G.P[nx].lives<=0);
@@ -455,7 +480,8 @@ function render(){
     $('#crk').innerHTML=`<div class="chips" style="margin-bottom:10px">${SPLIT.map((t,i)=>`<span class="slot ${i===G.round-1?'t':i<G.round-1?'f':''}" style="min-height:36px;font-size:18px;padding:0 10px">${t===25?'Bull':t}</span>`).join('')}</div>`;
   }else $('#crk').innerHTML='';
   const t=G.turn;
-  $('#turn').innerHTML=[0,1,2].map(i=>`<div class="slot ${t[i]?'f':''}">${t[i]?lbl(t[i]):''}</div>`).join('')+`<div class="slot t">${t.length?turnScore():'–'}</div>`;
+  const hd=!t.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:t;
+  $('#turn').innerHTML=[0,1,2].map(i=>`<div class="slot ${td[i]?'f':''}" data-slot="${i}" title="${td[i]?'Klicken zum Korrigieren':''}" style="${hd?'border-color:var(--red)':''}">${td[i]?lbl(td[i]):''}</div>`).join('')+`<div class="slot t" style="${hd?'background:var(--red);border-color:var(--red);color:#fff':''}">${hd?hd.score:t.length?turnScore():'–'}</div>`;
   let h='';const p=G.P[G.cur],nm=`<b>${esc(p.name)}</b>`;
   if(G.legOver!=null)h='';
   else if(mode==='x01'){
@@ -468,6 +494,7 @@ function render(){
   else if(mode==='killer')h=p.killer?`${nm} ist Killer: triff das Double einer Gegnerzahl`:`${nm}: triff <b>D${p.kn}</b>, um Killer zu werden`;
   else h=`${nm} ist dran`;
   if(G.msg)h=`<b>${esc(G.msg)}</b> · `+h;
+  if(hd&&G.legOver==null)h=`<b>${esc(G.P[hd.p].name)}: ${esc(String(hd.score))}${hd.darts.some(d=>d.bust)?' (Bust)':''}</b> · `+h;
   $('#hint').innerHTML=h;
   $('#undo').disabled=!hist.length;
   cam.draw();
@@ -709,7 +736,10 @@ const cam={
   async startLive(){
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error('no api');
-      const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false});
+      const id=store.get('camId','');
+      const vc=id?{deviceId:{exact:id},width:{ideal:3840},height:{ideal:2160}}:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}};
+      let s;try{s=await navigator.mediaDevices.getUserMedia({video:vc,audio:false})}catch(e){if(!id)throw e;store.set('camId','');s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+      this.listCams();
       this.stream=s;this.track=s.getVideoTracks()[0];const v=$('#vid');v.srcObject=s;await v.play();
       const caps=this.track.getCapabilities?this.track.getCapabilities():{};
       if(caps.zoom&&caps.zoom.max>caps.zoom.min){const z=$('#hwZoom');z.min=caps.zoom.min;z.max=caps.zoom.max;z.step=caps.zoom.step||.1;
@@ -722,6 +752,8 @@ const cam={
     }catch(e){this.photoMode(e)}
   },
   applyHw(z){this.o.hw=z;this.saveO();try{this.track&&this.track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{})}catch(e){}},
+  async listCams(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const sel=$('#camSel'),cur=store.get('camId','');
+    sel.innerHTML='<option value="">Standardkamera</option>'+ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||('Kamera '+(i+1)))}</option>`).join('')}catch(e){}},
   stopLive(){this.live=false;clearInterval(this.timer);this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.track=null;$('#camLive').textContent='Live-Kamera starten';this.status('Kamera aus')},
   photoMode(e){
     $('#camLive').classList.add('hide');$('#photoLab').classList.remove('hide');
@@ -758,7 +790,7 @@ const cam={
     this.o.side=Math.max(Math.abs(lx),Math.abs(ly))<T?'auto':Math.abs(lx)>=Math.abs(ly)?(lx>0?'right':'left'):(ly>0?'top':'bottom');
     this.saveO();$('#side').value=this.o.side;
     this.ref=this.empty=this.prev=null;this.state='ready';this.blobs=[];
-    this.autoMsg=true;this.status(`Scheibe erkannt${this.o.zoom>1.05?' und herangezoomt ('+this.o.zoom.toFixed(1)+'×)':''}. Kamera steht: ${({auto:'mittig',left:'links',right:'rechts',top:'oben',bottom:'unten'})[this.o.side]}. ${fine||this.o.zoom<=1.15?'':'Bitte Gitter kurz prüfen. '}Scheibe leer lassen, dann werfen.`);if(!this.live)this.draw();
+    this.showGrid=Date.now();this.autoMsg=true;this.status(`Scheibe erkannt${this.o.zoom>1.05?' und herangezoomt ('+this.o.zoom.toFixed(1)+'×)':''}. Kamera steht: ${({auto:'mittig',left:'links',right:'rechts',top:'oben',bottom:'unten'})[this.o.side]}. ${fine||this.o.zoom<=1.15?'':'Bitte Gitter kurz prüfen. '}Scheibe leer lassen, dann werfen.`);if(!this.live)this.draw();
     return r},
   detect(A,B,keep){const h=A.h;let m=diffMask(A,B,this.thr,this.roi);if(keep)this.dd=m.dd;m=morph(morph(m,W,h,3),W,h,1);
     const cs=group(comps(m,W,h,Math.max(3,this.minA/4)),W,24).filter(c=>c.area>=this.minA);if(keep){this.mask=m;this.maskCs=cs;this.paintMask(m,h)}return cs},
@@ -766,18 +798,27 @@ const cam={
     for(let i=0;i<m.length;i++)if(m[i]){id.data[i*4]=255;id.data[i*4+3]=170}else if(this.roi&&!this.roi[i]){id.data[i*4+3]=90}
     mctx.putImageData(id,0,0)},
   tooBig(cs){return cs.reduce((a,c)=>a+c.area,0)>(this.roiN||W*W)*.08},
+  // a dart covers at most ~160 x 40 mm; anything much larger (arm, body, shadow) is not a dart
+  dartMax(){if(!this.H)return 1e9;const[a,b]=app(this.H,0,0),[c,d]=app(this.H,10,0),[e,g]=app(this.H,0,10);const pxmm2=Math.abs((c-a)*(g-b)-(d-b)*(e-a))/100;return Math.max(150,160*40*pxmm2*1.6)},
+  dartLike(c){if(c.area>this.dartMax())return false;let n=0,k=0;for(const i of c.px){if(k++%3)continue;const[bx,by]=app(this.Hi,i%W+.5,((i/W)|0)+.5);if(Math.hypot(bx,by)<180)n++}return n>=2},
   info(t){if(this.dbg)$('#dbgInfo').textContent=t},
   register(c,f){
     const t=tipOf(c,W,this.o.side);if(!this.Hi){this.status('Bitte zuerst „Scheibe erkennen“');return null}
     // follow the faint steel point beyond the blob end along the dart axis (lower threshold)
     if(this.dd){let mx=0,my=0;for(const i of c.px){mx+=i%W;my+=(i/W)|0}mx/=c.area;my/=c.area;
       let vx=t.x-mx,vy=t.y-my;const L=Math.hypot(vx,vy);
+      // refine the axis from the pixels near the tip (barrel + point), flights would bend it
+      if(false&&L>8){let ax=0,ay=0,k=0;for(const i of c.px){const x=i%W+.5,y=((i/W)|0)+.5,dd=Math.hypot(x-t.x,y-t.y);if(dd<L*.9){const w=1/(1+dd);ax+=x*w;ay+=y*w;k+=w}}
+        if(k){ax/=k;ay/=k;let sxx=0,syy=0,sxy=0,kk=0;for(const i of c.px){const x=i%W+.5,y=((i/W)|0)+.5;if(Math.hypot(x-t.x,y-t.y)<L*.9){sxx+=(x-ax)**2;syy+=(y-ay)**2;sxy+=(x-ax)*(y-ay);kk++}}
+          if(kk>6){const th=.5*Math.atan2(2*sxy,sxx-syy);let ux=Math.cos(th),uy=Math.sin(th);if(ux*vx+uy*vy<0){ux=-ux;uy=-uy}if(ux*vx/L+uy*vy/L>.8){vx=ux*L;vy=uy*L}}}}
       if(L>4){vx/=L;vy/=L;const lo=this.thr*.45;let miss=0,best=0;
         for(let s=1;s<60&&miss<3;s++){let hit=false;for(const o of [-1,0,1]){const x=Math.floor(t.x+vx*s-vy*o),y=Math.floor(t.y+vy*s+vx*o);if(x<0||y<0||x>=W||y>=f.h)continue;if(this.dd[y*W+x]>lo){hit=true;break}}
           if(hit){best=s;miss=0}else miss++}
         t.x+=vx*best;t.y+=vy*best}}
+    let ax=0,ay=0;{let mx=0,my=0;for(const i of c.px){mx+=i%W;my+=(i/W)|0}mx/=c.area;my/=c.area;const L=Math.hypot(t.x-mx,t.y-my);if(L>4){ax=(t.x-mx)/L;ay=(t.y-my)/L}}
+    const raw={x:t.x,y:t.y,ax,ay,h:f.h};const lr=learn.get();if(lr.n&&(ax||ay)){t.x+=ax*lr.along;t.y+=ay*lr.along}
     const[bx,by]=app(this.Hi,t.x,t.y),s=scoreAt(bx,by);this.blobs.push(c.px);
-    const r=addDart({...s,pt:[t.x/W,t.y/f.h],src:'cam'});
+    const r=addDart({...s,pt:[t.x/W,t.y/f.h],src:'cam',raw});
     this.status(`Erkannt: ${lbl(s)} (Sicherheit ${t.conf})`);return r},
   tick(){
     if(!this.live||!this.src.videoWidth)return;
@@ -791,7 +832,7 @@ const cam={
   process(f){
     if(this.autoPending&&!this.calibOn){this.autoPending=false;const r=this.autoDetect(true);if(r&&r.ok)return;if(r)this.status('Scheibe nicht automatisch gefunden ('+r.why+'). „Scheibe erkennen“ erneut versuchen oder „Gitter anpassen“.');}
     if(!this.ref||this.calibOn){this.ref=f;this.empty=f;if(!this.calibOn&&!this.autoMsg)this.status('Bereit. Leere Scheibe gespeichert – werfen!');this.autoMsg=false;return}
-    const cs=this.detect(this.ref,f,true);
+    let cs=this.detect(this.ref,f,true);
     this.info(`Ruhig. Veränderung zur Referenz: ${cs.length} Fleck(e)${cs.length?', größter '+cs[0].area+' px':''} · Mindestgröße ${this.minA} px`);
     if(this.state==='wait'){
       let gone=0;for(const b of this.blobs){let k=0;for(const i of b)k+=this.mask[i];if(k>b.length*.35)gone++}
@@ -799,8 +840,9 @@ const cam={
       else this.status('Bitte Darts ziehen (oder „Darts gezogen“ drücken)');
       return}
     if(!cs.length){this.ref=f;this.bigN=0;this.status('Bereit');return}
-    if(this.tooBig(cs)){if(++this.bigN>=3){this.ref=f;this.empty=f;this.bigN=0;this.status('Bild/Licht hat sich verändert – Referenz erneuert.')}else this.status('Große Veränderung – warte …');return}
+    if(this.tooBig(cs)){if(++this.bigN>=3){this.ref=f;this.empty=f;this.bigN=0;this.status('Bild/Licht hat sich verändert – Referenz erneuert.')}else this.status('Große Veränderung (Person im Bild?) – warte …');return}
     this.bigN=0;
+    if(this.Hi){const big=cs.filter(c=>!this.dartLike(c));if(big.length&&big.length===cs.length){this.status('Kein Dart: Veränderung zu groß oder außerhalb der Scheibe (Person/Schatten?) – ignoriert.');return}cs=cs.filter(c=>this.dartLike(c))}
     const left=3-(G?G.turn.length:0);let r=null;
     for(const c of cs.filter((c,i)=>i===0||c.area>=cs[0].area*.5).slice(0,Math.max(1,left))){r=this.register(c,f);if(r&&r.ended)break}
     this.ref=f;if(r&&r.ended)this.state='wait';
@@ -831,12 +873,12 @@ const cam={
     if(this.H){
       x.lineWidth=this.calibOn?1.5:1;x.strokeStyle=this.calibOn?'rgba(255,235,59,.95)':'rgba(255,255,255,.4)';
       for(const r of [R.bo,R.ti,R.to,R.di,R.do]){x.beginPath();for(let k=0;k<=72;k++){const a=k/72*Math.PI*2,[u,v]=app(this.H,r*Math.sin(a),r*Math.cos(a));k?x.lineTo(u,v):x.moveTo(u,v)}x.stroke()}
-      if(this.calibOn){
+      if(this.calibOn||Date.now()-(this.showGrid||0)<6000){
         for(let i=0;i<20;i++){const a=(i*18-9)*Math.PI/180,[u1,v1]=app(this.H,R.bo*Math.sin(a),R.bo*Math.cos(a)),[u2,v2]=app(this.H,R.do*Math.sin(a),R.do*Math.cos(a));x.beginPath();x.moveTo(u1,v1);x.lineTo(u2,v2);x.stroke()}
         x.fillStyle='rgba(255,235,59,.95)';x.font='bold 13px Barlow';x.textAlign='center';x.textBaseline='middle';
         ORDER.forEach((n,i)=>{const a=i*18*Math.PI/180,[u,v]=app(this.H,186*Math.sin(a),186*Math.cos(a));x.fillText(n,u,v)});
         const[cu,cv]=app(this.H,0,0);x.strokeStyle='#fff';x.beginPath();x.arc(cu,cv,14,0,7);x.stroke();x.beginPath();x.moveTo(cu-20,cv);x.lineTo(cu+20,cv);x.moveTo(cu,cv-20);x.lineTo(cu,cv+20);x.stroke();
-        this.cal.h.forEach(([u,v],i)=>{x.fillStyle='#c8102e';x.beginPath();x.arc(u*w,v*h,11,0,7);x.fill();x.fillStyle='#fff';x.font='bold 12px Barlow';x.fillText(CAL_N[i],u*w,v*h)});
+        this.cal.h.forEach(([u,v],i)=>{x.fillStyle='#c8102e';x.beginPath();x.arc(u*w,v*h,11,0,7);x.fill();x.fillStyle='#fff';x.font='bold 12px Barlow';x.fillText(String(ORDER[Math.round((((i*90+this.cal.r)%360)+360)%360/18)%20]),u*w,v*h)});
         if(this.drag>=0&&this.drag<4){const[u,v]=this.cal.h[this.drag],px=u*w,py=v*h,S=200,src=34,lx=px<w/2?w-S-8:8,ly=py<h/2?h-S-8:Math.min(140,h-S-8);
           x.save();x.beginPath();x.rect(lx,ly,S,S);x.clip();x.imageSmoothingEnabled=false;x.drawImage(base,px-src,py-src,src*2,src*2,lx,ly,S,S);
           // project the ring near the handle into the loupe
@@ -846,7 +888,8 @@ const cam={
           x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(lx,ly,S,S)}
       }
     }
-    if(G)G.turn.forEach(d=>{if(!d.pt)return;const[u,v]=d.pt;x.strokeStyle='#14ff7a';x.lineWidth=2.5;x.beginPath();x.arc(u*w,v*h,7,0,7);x.stroke();
+    const hdd=G&&!G.turn.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold.darts:null;
+    if(G)(hdd||G.turn).forEach(d=>{if(!d.pt)return;const[u,v]=d.pt;x.strokeStyle='#14ff7a';x.lineWidth=2.5;x.beginPath();x.arc(u*w,v*h,7,0,7);x.stroke();
       x.fillStyle='#14ff7a';x.font='bold 15px Barlow';x.textAlign='left';x.textBaseline='alphabetic';x.fillText(lbl(d),u*w+10,v*h-6)});
   },
   pos(e){const c=$('#view'),r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]},
@@ -993,6 +1036,21 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.cla
   ['keys','tap','cam'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab));
   $('#tab-cam').style.display=b.dataset.tab==='cam'?'grid':'';cam.draw()});
 $('#undo').onclick=undo;
+// correct any dart of the current (or just finished) turn: undo back to it, enter the right value, replay the rest
+let editIdx=-1,editMul=1;
+$('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link.disp)return;const i=+sl.dataset.slot,hd=!G.turn.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:G.turn;if(!td[i])return;
+  if(hd)G.hold.t=Date.now()+60000; // keep showing while editing
+  editIdx=i;editMul=1;
+  modal(`<h3>Dart ${i+1} korrigieren (jetzt: ${lbl(td[i])})</h3><div class="mul" id="emul"><button data-em="1" class="on">Single</button><button data-em="2" class="d">Double</button><button data-em="3" class="t">Triple</button></div>
+    <div class="kp" id="ekp">${[...Array(20)].map((_,k)=>`<button data-en="${k+1}">${k+1}</button>`).join('')}<button data-en="25">25</button><button data-en="50">Bull</button><button data-en="0" style="grid-column:span 3">Miss</button></div>
+    <div class="row"><button data-act="close">Abbrechen</button></div>`)};
+function replaceDart(i,nd){const hd=!G.turn.length&&G.hold?G.hold:null,cnt=(hd?hd.darts.length:G.turn.length)-i;if(cnt<=0)return;
+  const removed=[];for(let k=0;k<cnt;k++){removed.unshift(lastDart(G));undo()}
+  addDart(nd);for(const d of removed.slice(1))if(d)addDart({n:d.n,m:d.m,pt:d.pt,src:d.src==='cam'?'cam':d.src,raw:d.raw})}
+$('#modBox').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-en]');if(!b)return;
+  if(b.dataset.em){editMul=+b.dataset.em;$$('#emul button').forEach(x=>x.classList.toggle('on',x===b));return}
+  let n=+b.dataset.en,m=editMul;if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
+  closeMod();replaceDart(editIdx,{n,m});if(G.hold)G.hold.t=Date.now();render();setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3100)});
 $('#quit').onclick=()=>modal(`<h3>Spiel beenden?</h3><p class="mute" style="margin:0">Nicht beendete Spiele werden nicht in die Statistik übernommen.</p>${G?statRows():''}<div class="row"><button class="pri" data-act="home">Beenden</button><button data-act="close">Weiterspielen</button></div>`);
 $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='mod'&&!(G&&G.legOver!=null))closeMod();return}
   const a=b.dataset.act;
@@ -1007,6 +1065,8 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='deluser'){const id=b.dataset.id;users=users.filter(u=>u.id!==id);store.set('users',users);const S=store.get('stats',{});delete S[id];store.set('stats',S);cfg.players=cfg.players.filter(x=>x!==id);store.set('cfg',cfg);closeMod();renderStats()}
   if(a==='wipe'){store.set('stats',{});store.set('hist',[]);closeMod();renderStats()}};
 
+$('#camSel').onchange=async e=>{store.set('camId',e.target.value);if(cam.live){cam.stopLive();await cam.startLive()}};
+window.addEventListener('resize',()=>document.body.classList.toggle('wide',innerWidth>=1000));document.body.classList.toggle('wide',innerWidth>=1000);
 $('#camLive').onclick=()=>cam.live?cam.stopLive():cam.startLive();
 $('#photoBtn').onclick=()=>$('#photo').click();
 $('#photoBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#photo').click()}};
@@ -1017,9 +1077,10 @@ $('#calib').onclick=()=>{if(!cam.src){cam.status('Erst Kamera starten bzw. leere
   cam.status(cam.calibOn?'Rote Punkte auf den Außenrand des Doppelrings ziehen (20, 6, 3, 11). Mitte ziehen = ganzes Gitter verschieben.':'Kalibrierung gespeichert. Scheibe leer lassen, dann werfen.');
   if(!cam.calibOn){store.set('calib2',cam.cal);cam.resetRef()}cam.draw()};
 $('#calTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.cal;
-  if(k==='rl')cam.cal.r-=1;if(k==='rr')cam.cal.r+=1;if(k==='reset')cam.defaultHandles();
+  if(k==='rl')cam.cal.r-=1;if(k==='rr')cam.cal.r+=1;if(k==='r90l')cam.cal.r-=90;if(k==='r90r')cam.cal.r+=90;if(k==='reset')cam.defaultHandles();
   cam.setH();store.set('calib2',cam.cal);cam.draw()};
 $('#refBtn').onclick=()=>cam.resetRef();
+learnUI();$('#learnReset').onclick=()=>{store.set('learn',{along:0,n:0});learnUI()};
 $('#autoBtn').onclick=()=>{if(cam.calibOn)$('#calib').click();const r=cam.autoDetect();if(r&&r.ok&&!cam.live){const g=cam.frame();cam.empty=cam.ref=cam.last=g;cam.draw()}};
 $('#fsBtn').onclick=()=>{const el=$('.cam');try{if(document.fullscreenElement)document.exitFullscreen();else (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
 $('#side').value=cam.o.side;$('#side').onchange=e=>{cam.o.side=e.target.value;cam.saveO()};
@@ -1031,15 +1092,15 @@ $('#panY').oninput=e=>{cam.o.py=+e.target.value;cam.viewChanged()};
 $('#hwZoom').oninput=e=>cam.applyHw(+e.target.value);
 $('#dbg').onchange=e=>{cam.dbg=e.target.checked;$('#dbgInfo').textContent=cam.dbg?'Warte auf ruhiges Bild …':'';if(cam.dbg&&cam.mask)cam.paintMask(cam.mask,cam.vh());cam.draw()};
 $('#rotLbl').textContent=cam.fmt();$('#zoomLbl').textContent=cam.o.zoom.toFixed(1)+'×';$('#panRow').classList.toggle('hide',cam.o.zoom<=1.01);
-$('#thr').value=cam.thr;$('#minA').value=cam.minA;
-$('#thr').oninput=e=>{cam.thr=+e.target.value;store.set('thr2',cam.thr)};
+const sensUI=()=>{$('#sens').value=70-cam.thr;const v=70-cam.thr;$('#sensLbl').textContent=v>=52?'hoch':v>=40?'mittel':'niedrig'};sensUI();$('#minA').value=cam.minA;
+$('#sens').oninput=e=>{cam.thr=70-(+e.target.value);store.set('thr2',cam.thr);sensUI()};
 $('#minA').oninput=e=>{cam.minA=+e.target.value;store.set('minA2',cam.minA)};
 const vc=$('#view');vc.addEventListener('pointerdown',e=>cam.down(e));vc.addEventListener('pointermove',e=>cam.move(e));vc.addEventListener('pointerup',()=>cam.up());vc.addEventListener('pointercancel',()=>cam.up());
 document.addEventListener('keydown',e=>{if($('#game').classList.contains('hide'))return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
 
 try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-window.OCHE={link,autoCal,rgClass,hfit,scoreAt,checkout,addDart,homog,inv3,app,grab,diffMask,morph,comps,tipOf,cam,get G(){return G},newGame,setCfg:c=>{cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,...c}},users:()=>users};
+window.OCHE={undo,learn,link,autoCal,rgClass,hfit,scoreAt,checkout,addDart,homog,inv3,app,grab,diffMask,morph,comps,tipOf,cam,get G(){return G},newGame,setCfg:c=>{cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,...c}},users:()=>users};
 }
 </script>
 </body>
