@@ -179,6 +179,9 @@ body.wide #tab-cam{display:grid!important}body.wide .tabs [data-tab=cam]{display
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dbg" style="width:22px;min-height:22px"> Erkennung anzeigen (rot = Veränderung gegenüber Referenz)</label>
       <div id="dbgInfo" class="mute" style="font-size:13px"></div>
       <div class="row"><small id="learnInfo" class="mute" style="flex:1"></small><button id="learnReset" style="min-height:36px">Gelerntes zurücksetzen</button></div>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="trainOn" style="width:22px;min-height:22px"> Trainingsmodus: Kamerabilder und richtige Punkte sammeln</label>
+      <small class="mute">Spiel normal und korrigiere falsch erkannte Darts. Jede Aufnahme wird mit Bild gespeichert (nur auf diesem Gerät). Danach exportieren und die Datei an Claude schicken.</small>
+      <div class="row"><small id="trainInfo" class="mute" style="flex:1"></small><button id="trainExp" style="min-height:36px">Exportieren</button><button id="trainDel" style="min-height:36px">Löschen</button></div>
     </div>
     <details><summary>Feineinstellungen und Anleitung</summary>
       <div style="display:grid;gap:10px;padding:8px 0">
@@ -339,6 +342,9 @@ function learnUI(){const L=learn.get();const e=$('#learnInfo');if(e)e.textConten
 
 function addDart(d){
   if(!G||G.over||G.legOver!=null)return{ended:false};
+  const pi=G.cur;if(!train.mute&&!G.turn.length)train.finalize();
+  const r=addDart0(d);if(r.ended&&!train.mute)train.capture(pi);return r}
+function addDart0(d){
   snap();G.msg='';
   const p=G.P[G.cur],st=p.st,mode=G.cfg.mode;
   const pend=learn.pending;learn.pending=null;
@@ -914,6 +920,30 @@ const cam={
     this.setH();if(!this.live)this.draw()},
   up(){if(this.drag>=0){this.drag=-1;store.set('calib2',this.cal);if(!this.live)this.draw()}},
 };
+/* ---------- Trainingsmodus: real camera images + the correct scores, exported as one file ---------- */
+const train={on:store.get('trainOn',false),mute:false,pend:null,emptyJ:null,n:0,
+  db(){return this._db||(this._db=new Promise((ok,no)=>{const r=indexedDB.open('oche-train',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  async tx(mode,fn){const d=await this.db();return new Promise((ok,no)=>{const t=d.transaction('rec',mode),st=t.objectStore('rec');const q=fn(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})},
+  jpg(){const c=cam;if(!c.src||!c.sw)return null;const k=Math.min(1,1600/Math.max(c.sw,c.sh)),cv=document.createElement('canvas');cv.width=Math.round(c.sw*k);cv.height=Math.round(c.sh*k);
+    try{cv.getContext('2d').drawImage(c.src,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.85)}catch(e){return null}},
+  snapEmpty(){if(this.on)this.emptyJ=this.jpg()},
+  darts(pi){const p=G&&G.P[pi];return p&&p.last?p.last.darts.map(d=>({n:d.n,m:d.m,pt:d.pt,src:d.src})):[]},
+  capture(pi){if(!this.on||!cam.src)return;this.finalize();const img=this.jpg();if(!img)return;
+    this.pend={t:Date.now(),pi,player:G.P[pi].name,mode:G.cfg.mode,live:!!cam.live,o:{...cam.o},cal:cam.cal,thr:cam.thr,minA:cam.minA,W,sw:cam.sw,sh:cam.sh,learn:learn.get(),empty:this.emptyJ,img,det:this.darts(pi)}},
+  finalize(){const r=this.pend;if(!r)return;this.pend=null;const f=this.darts(r.pi);r.fin=f.length?f:r.det;
+    r.corrected=JSON.stringify(r.fin.map(d=>[d.n,d.m]))!==JSON.stringify(r.det.map(d=>[d.n,d.m]));this.tx('readwrite',st=>st.add(r)).then(()=>this.ui()).catch(()=>{})},
+  async count(){try{return await this.tx('readonly',st=>st.count())}catch(e){return 0}},
+  async ui(){const e=$('#trainInfo');if(!e)return;this.n=await this.count();e.textContent=this.on?`Trainingsmodus an · ${this.n} Aufnahme${this.n===1?'':'n'} gespeichert`:`Trainingsmodus aus${this.n?' · '+this.n+' Aufnahmen gespeichert':''}`;
+    $('#trainExp').disabled=!this.n&&!this.pend},
+  async exportFile(){this.finalize();await new Promise(r=>setTimeout(r,150));const recs=await this.tx('readonly',st=>st.getAll());if(!recs||!recs.length){this.ui();return}
+    const d=new Date(),pad=x=>String(x).padStart(2,'0'),name=`wg169-training-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+    const blob=new Blob([JSON.stringify({app:'WG 169',v:1,created:d.toISOString(),ua:navigator.userAgent,records:recs})],{type:'application/json'});
+    const file=new File([blob],name,{type:'application/json'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)},
+  async clear(){this.pend=null;await this.tx('readwrite',st=>st.clear());this.ui()}};
+{let _e=null;Object.defineProperty(cam,'empty',{get(){return _e},set(v){_e=v;if(v)train.snapEmpty()},configurable:true})}
+
 
 /* ---------- Second-screen link (WebRTC, paired by QR, no server) ---------- */
 const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
@@ -1052,8 +1082,8 @@ $('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link
     <div class="kp" id="ekp">${[...Array(20)].map((_,k)=>`<button data-en="${k+1}">${k+1}</button>`).join('')}<button data-en="25">25</button><button data-en="50">Bull</button><button data-en="0" style="grid-column:span 3">Miss</button></div>
     <div class="row"><button data-act="close">Abbrechen</button></div>`)};
 function replaceDart(i,nd){const hd=!G.turn.length&&G.hold?G.hold:null,cnt=(hd?hd.darts.length:G.turn.length)-i;if(cnt<=0)return;
-  const removed=[];for(let k=0;k<cnt;k++){removed.unshift(lastDart(G));undo()}
-  addDart(nd);for(const d of removed.slice(1))if(d)addDart({n:d.n,m:d.m,pt:d.pt,src:d.src==='cam'?'cam':d.src,raw:d.raw})}
+  train.mute=true;try{const removed=[];for(let k=0;k<cnt;k++){removed.unshift(lastDart(G));undo()}
+  addDart(nd);for(const d of removed.slice(1))if(d)addDart({n:d.n,m:d.m,pt:d.pt,src:d.src==='cam'?'cam':d.src,raw:d.raw})}finally{train.mute=false}}
 $('#modBox').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-en]');if(!b)return;
   if(b.dataset.em){editMul=+b.dataset.em;$$('#emul button').forEach(x=>x.classList.toggle('on',x===b));return}
   let n=+b.dataset.en,m=editMul;if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
@@ -1087,6 +1117,10 @@ $('#calTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const
   if(k==='rl')cam.cal.r-=1;if(k==='rr')cam.cal.r+=1;if(k==='r90l')cam.cal.r-=90;if(k==='r90r')cam.cal.r+=90;if(k==='reset')cam.defaultHandles();
   cam.setH();store.set('calib2',cam.cal);cam.draw()};
 $('#refBtn').onclick=()=>cam.resetRef();
+$('#trainOn').checked=train.on;$('#trainOn').onchange=e=>{train.on=e.target.checked;store.set('trainOn',train.on);if(train.on&&cam.empty)train.snapEmpty();train.ui()};
+$('#trainExp').onclick=()=>train.exportFile();
+$('#trainDel').onclick=e=>{const b=e.target;if(b.dataset.sure){delete b.dataset.sure;b.textContent='Löschen';train.clear()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Löschen'},4000)}};
+train.ui();window.addEventListener('pagehide',()=>train.finalize());
 learnUI();$('#learnReset').onclick=()=>{store.set('learn',{along:0,n:0});learnUI()};
 $('#autoBtn').onclick=()=>{if(cam.calibOn)$('#calib').click();const r=cam.autoDetect();if(r&&r.ok&&!cam.live){const g=cam.frame();cam.empty=cam.ref=cam.last=g;cam.draw()}};
 $('#fsBtn').onclick=()=>{const el=$('.cam');try{if(document.fullscreenElement)document.exitFullscreen();else (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}};
@@ -1107,7 +1141,7 @@ document.addEventListener('keydown',e=>{if($('#game').classList.contains('hide')
 
 try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-window.OCHE={undo,learn,link,autoCal,rgClass,hfit,scoreAt,checkout,addDart,homog,inv3,app,grab,diffMask,morph,comps,tipOf,cam,get G(){return G},newGame,setCfg:c=>{cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,...c}},users:()=>users};
+window.OCHE={train,undo,learn,link,autoCal,rgClass,hfit,scoreAt,checkout,addDart,homog,inv3,app,grab,diffMask,morph,comps,tipOf,cam,get G(){return G},newGame,setCfg:c=>{cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,...c}},users:()=>users};
 }
 </script>
 </body>
