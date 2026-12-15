@@ -212,6 +212,33 @@ table.lg tr.top1 td{color:var(--gold);font-weight:700}
 @keyframes bblink{50%{opacity:.55}}
 .kp .wallk{font-size:18px!important;color:#ff6b6b}
 @media(prefers-reduced-motion:reduce){#busse{animation:none;background:rgba(140,0,20,.92)}#busse .bsir,#busse .btxt{animation:none}}
+
+/* landscape screens without camera image: scores left, keypad right, use the full width */
+@media(min-width:760px) and (min-aspect-ratio:5/4){
+ body.nocam:not(.disp)[data-scr=game] main.wrap{max-width:1700px}
+ body.nocam:not(.disp)[data-scr=game] #gwrap{display:flex!important;flex-direction:column;align-items:stretch;max-width:none!important;width:100%;margin:0}
+ body.nocam:not(.disp)[data-scr=game] #gl{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto;column-gap:28px;row-gap:8px;flex:1;min-height:0}
+ body.nocam:not(.disp)[data-scr=game] #pcs{grid-auto-rows:1fr;align-content:stretch;margin:0}
+ body.nocam:not(.disp)[data-scr=game] .pc{display:flex;flex-direction:column;justify-content:center}
+ body.nocam:not(.disp)[data-scr=game] #pcs{grid-column:1;grid-row:1;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+ body.nocam:not(.disp)[data-scr=game] #crk{grid-column:1;grid-row:2;min-height:0;overflow:auto}
+ body.nocam:not(.disp)[data-scr=game] #turn{grid-column:1;grid-row:3}
+ body.nocam:not(.disp)[data-scr=game] .hintrow{grid-column:1;grid-row:4;align-self:start}
+ body.nocam:not(.disp)[data-scr=game] #tab-keys{grid-column:2;grid-row:1/5;min-height:0}
+ body.nocam:not(.disp)[data-scr=game] .kp{max-height:none}
+ body.nocam:not(.disp)[data-scr=game] .kp button{font-size:clamp(22px,4vh,40px)}
+ body.nocam:not(.disp)[data-scr=game] .mul button{min-height:clamp(38px,6vh,56px);font-size:clamp(16px,2.2vh,20px)}
+ body.nocam:not(.disp)[data-scr=game] .pc{padding:clamp(8px,1.6vh,18px) 16px}
+ body.nocam:not(.disp)[data-scr=game] .pc .big{font-size:clamp(56px,11vh,120px)}
+ body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)){grid-template-rows:auto minmax(0,1fr) auto auto}
+ body.nocam:not(.disp)[data-scr=game] #gl:has(#crk:empty) .pc{align-items:center;text-align:center}
+ body.nocam:not(.disp)[data-scr=game] #gl:has(#crk:empty) .pc .nm{font-size:clamp(18px,3.2vh,32px)}
+ body.nocam:not(.disp)[data-scr=game] #gl:has(#crk:empty) .pc .big{font-size:clamp(64px,24vh,260px)}
+ body.nocam:not(.disp)[data-scr=game] .pc .nm{font-size:clamp(16px,2.4vh,24px)}
+ body.nocam:not(.disp)[data-scr=game] .pc .lt{font-size:clamp(12px,1.7vh,16px)}
+ body.nocam:not(.disp)[data-scr=game] .slot{min-height:clamp(46px,10vh,100px);font-size:clamp(26px,5vh,52px)}
+ body.nocam:not(.disp)[data-scr=game] .hint{font-size:clamp(15px,2.2vh,22px)}
+}
 </style>
 </head>
 <body>
@@ -860,7 +887,8 @@ function tipOf(c,w,side,fd){
   const L=tmax-tmin,mean=sel=>{let x=0,y=0,k=0;for(const[t,q,i]of T)if(sel(t,i)){x+=i%w;y+=(i/w)|0;k++}return k?{x:x/k+.5,y:y/k+.5}:{x:mx+.5,y:my+.5}};
   const spread=sel=>{let a=1e9,b=-1e9,k=0;for(const[t,q]of T)if(sel(t)){a=Math.min(a,q);b=Math.max(b,q);k++}return k?b-a:0};
   const wMid=spread(()=>true),elong=L>=Math.max(8,wMid*1.6);
-  const dir=SIDE[side];
+  // unknown side (camera in front): darts hang with the flight up, so the tip is the lower end unless learned otherwise
+  const dir=SIDE[side]||(fd?[-fd[0],-fd[1]]:[0,1]);
   if(dir){
     if(!elong){let pm=-1e9;for(const i of c.px)pm=Math.max(pm,(i%w)*dir[0]+((i/w)|0)*dir[1]);
       const p=mean((t,i)=>(i%w)*dir[0]+((i/w)|0)*dir[1]>=pm-3);return{...p,conf:'mittel'}}
