@@ -317,7 +317,7 @@ const RULES={
   elim:'Von 0 hochzählen bis genau zum Ziel (drüber = Bust). Wer am Ende seiner Aufnahme genau den Punktestand eines Gegners trifft, schickt diesen zurück auf 0.',
   high:'So viele Punkte wie möglich in einer festen Zahl von Runden.',
   killer:'Jeder bekommt eine Zahl. Erst das eigene Double treffen, dann ist man Killer. Killer nehmen mit dem Double der Gegnerzahl ein Leben. Das eigene Double als Killer kostet ein eigenes Leben. Wer übrig bleibt, gewinnt.',
-  revier:'Jedes Feld (1–20 und Bull) braucht 3 Treffer, um es zu erobern (Double zählt 2, Triple 3). Triffst du ein Feld, an dem ein Gegner Treffer hat, nimmst du ihm pro Treffer einen weg und übernimmst es, sobald er keine mehr hat. Wer zuerst die eingestellte Zahl an Feldern ganz besitzt (3 Treffer), gewinnt.',
+  revier:'Jedes Feld (1–20 und Bull) braucht 3 Treffer, um es zu erobern (Double zählt 2, Triple 3). Auf einem Feld im Aufbau nimmst du dem Gegner pro Treffer einen weg. Ein erobertes Feld bleibt beim Besitzer, bis ein Gegner selbst 3 Treffer darauf hat, dann gehört es ihm. Der Besitzer kann verteidigen: Jeder eigene Treffer nimmt den Angreifern einen Treffer weg. Wer zuerst die eingestellte Zahl an Feldern ganz besitzt (3 Treffer), gewinnt.',
   split:'Start mit 40 Punkten. Ziele der Reihe nach: 15, 16, beliebiges Double, 17, 18, beliebiges Triple, 19, 20, Bull. Treffer zählen ihren Wert, wer in einer Runde nichts trifft, wird halbiert.'};
 const CR=[20,19,18,17,16,15,25];
 const ATC=[...Array(20)].map((_,i)=>i+1).concat(25);
@@ -399,13 +399,16 @@ function addDart0(d){
     if(ns>T){d.bust=true;p.sc=p.tsc;return endTurn()}
     p.sc=ns;if(ns===T)return endLeg(G.cur);
   }else if(mode==='revier'){
-    if(d.n>0){const me=G.cur,f=G.rv[d.n]||{o:-1,n:0},nm=d.n===25?'Bull':d.n,was=f.o>=0&&f.o!==me?G.P[f.o]:null,full=f.n>=3;st.marks+=d.m;
-      if(f.o<0||f.o===me){f.o=me;f.n=Math.min(3,f.n+d.m)}
-      else{const left=f.n-d.m;if(left>0)f.n=left;else if(left===0){f.o=-1;f.n=0}else{f.o=me;f.n=Math.min(3,-left)}}
+    if(d.n>0){const me=G.cur,f=G.rv[d.n]||{o:-1,n:0},nm=d.n===25?'Bull':d.n,was=f.o>=0&&f.o!==me?G.P[f.o]:null;st.marks+=d.m;
+      f.a=f.a||{};
+      if(f.o>=0&&f.n>=3){ // conquered field: attackers need 3 hits of their own to take it over, the owner defends
+        if(f.o===me){let k=0;for(const x in f.a){if(f.a[x]>0){f.a[x]=Math.max(0,f.a[x]-d.m);k++}}if(k)G.msg=`${p.name} verteidigt ${nm}`}
+        else{f.a[me]=(f.a[me]||0)+d.m;
+          if(f.a[me]>=3){f.o=me;f.n=3;f.a={};G.msg=`${p.name} erobert ${nm} von ${was.name}!`}
+          else G.msg=`${p.name} greift ${was.name}s Feld ${nm} an (${f.a[me]}/3)`}}
+      else if(f.o<0||f.o===me){f.o=me;f.n=Math.min(3,f.n+d.m);if(f.n>=3){f.a={};G.msg=`${p.name} erobert ${nm}`}}
+      else{const left=f.n-d.m;if(left>0)f.n=left;else if(left===0){f.o=-1;f.n=0;G.msg=`${p.name} macht ${nm} wieder frei`}else{f.o=me;f.n=Math.min(3,-left);if(f.n>=3)G.msg=`${p.name} erobert ${nm}`}}
       G.rv[d.n]=f;
-      if(f.o===me&&f.n>=3&&(!full||was))G.msg=was?`${p.name} erobert ${nm} von ${was.name}!`:`${p.name} erobert ${nm}`;
-      else if(was&&f.o<0)G.msg=`${p.name} macht ${nm} wieder frei`;
-      else if(was&&full)G.msg=`${p.name} greift ${was.name}s Feld ${nm} an`;
       if(rvOwn(me)>=+G.cfg.fields)return endLeg(me)}
   }else if(mode==='killer'){
     if(d.m===2&&d.n>=1&&d.n<=20){
@@ -420,6 +423,7 @@ function addDart0(d){
   render();return{ended:false};
 }
 function turnScore(){const p=G.P[G.cur],m=G.cfg.mode;
+  if(m==='revier')return G.turn.reduce((k,d)=>k+(d.n>0?d.m:0),0)+' Tr.';
   if(m==='x01')return G.turn.some(d=>d.bust)?0:p.tsr-p.rem;
   if(SCORE_MODES.includes(m))return G.turn.some(d=>d.bust)?0:p.sc-p.tsc;
   if(m==='killer')return G.turn.filter(d=>d.m===2).length+'× D';
@@ -514,7 +518,7 @@ function render(){
     $('#crk').innerHTML=`<div class="chips" style="margin-bottom:10px">${SPLIT.map((t,i)=>`<span class="slot ${i===G.round-1?'t':i<G.round-1?'f':''}" style="min-height:36px;font-size:18px;padding:0 10px">${t===25?'Bull':t}</span>`).join('')}</div>`;
   }else if(mode==='revier'){
     $('#crk').innerHTML=`<div class="rv">${RVN.map(n=>{const f=(G.rv||{})[n],c=f&&f.o>=0?RVC[f.o%RVC.length]:'';const full=f&&f.n>=3;
-      return `<div class="rvf" style="${c?(full?`background:${c};color:#fff;border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${n===25?'Bull':n}</b><i>${f&&f.o>=0?'●'.repeat(f.n)+'○'.repeat(3-f.n):''}</i></div>`}).join('')}</div>`;
+      return `<div class="rvf" style="${c?(full?`background:${c};color:#fff;border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${n===25?'Bull':n}</b><i>${f&&f.o>=0?(full?Object.entries(f.a||{}).filter(([,v])=>v>0).map(([x,v])=>`<span style="color:${RVC[x%RVC.length]};background:#fff;border-radius:4px;padding:0 2px">⚔${v}</span>`).join(' ')||'●●●':'●'.repeat(f.n)+'○'.repeat(3-f.n)):''}</i></div>`}).join('')}</div>`;
   }else $('#crk').innerHTML='';
   const t=G.turn;
   const hd=!t.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:t;
