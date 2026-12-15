@@ -130,6 +130,7 @@ body.wide #tab-cam{display:grid!important}body.wide .tabs{display:none}body.wide
         <div><div class="lab">Legs zum Sieg</div><select id="legs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
       </div>
       <div><div class="lab">Spieler <span style="font-weight:400">(antippen, Reihenfolge = Wurfreihenfolge)</span></div><div id="ulist" class="chips"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="rnd" style="width:22px;min-height:22px"> Zufällige Startreihenfolge</label>
         <div class="pl" style="margin-top:8px"><input id="newU" placeholder="Neuer Spieler" aria-label="Name neuer Spieler" maxlength="24"><button id="addU">+ Anlegen</button></div></div>
       <button class="pri" id="go" style="min-height:56px;font-size:20px">Spiel starten</button>
       <small class="linkSt hide" style="color:var(--green);font-weight:600"></small>
@@ -330,10 +331,11 @@ const maxRounds=()=>({shanghai:+G.cfg.rounds.shanghai,high:+G.cfg.rounds.high,sp
 let G=null, hist=[];
 
 function newStats(){return{darts:0,pts:0,scores:[],first9:[],s180:0,s140:0,s100:0,hi:0,coA:0,coH:0,hiCo:0,legDarts:[],marks:0}}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newGame(){
   G={cfg:JSON.parse(JSON.stringify(cfg)),cur:0,starter:0,leg:1,turn:[],over:false,legOver:null,msg:'',
-    P:cfg.players.map(id=>({id,name:uname(id),legs:0,st:newStats(),last:null,best:0}))};
-  resetLeg(); hist=[]; render();
+    P:(cfg.rnd?shuffle(cfg.players):cfg.players).map(id=>({id,name:uname(id),legs:0,st:newStats(),last:null,best:0}))};
+  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`; render();
 }
 function resetLeg(){
   const nums=[...Array(20)].map((_,i)=>i+1).sort(()=>Math.random()-.5);
@@ -479,10 +481,10 @@ function renderHome(){
   const ro=cfg.mode==='shanghai'?[7,10,20]:cfg.mode==='high'?[5,7,10,15,20]:null;
   $('#rndOpt').classList.toggle('hide',!ro);
   if(ro){$('#rounds').innerHTML=ro.map(r=>`<option ${+cfg.rounds[cfg.mode]===r?'selected':''}>${r}</option>`).join('')}
-  $('#elimOpt').classList.toggle('hide',cfg.mode!=='elim');$('#killOpt').classList.toggle('hide',cfg.mode!=='killer');$('#rvOpt').classList.toggle('hide',cfg.mode!=='revier');$('#fields').value=cfg.fields;
+  $('#elimOpt').classList.toggle('hide',cfg.mode!=='elim');$('#killOpt').classList.toggle('hide',cfg.mode!=='killer');$('#rvOpt').classList.toggle('hide',cfg.mode!=='revier');$('#fields').value=cfg.fields;$('#rnd').checked=!!cfg.rnd;
   $('#rules').textContent=RULES[cfg.mode];
   $('#start').value=cfg.start;$('#out').value=cfg.out;$('#din').value=cfg.din;$('#legs').value=cfg.legs;$('#etarget').value=cfg.etarget;$('#lives').value=cfg.lives;
-  $('#ulist').innerHTML=users.length?users.map(u=>{const k=cfg.players.indexOf(u.id);return `<button data-u="${u.id}" class="${k>=0?'on':''}">${k>=0?(k+1)+'. ':''}${esc(u.name)}</button>`}).join(''):'<span class="mute">Lege unten den ersten Benutzer an.</span>';
+  $('#ulist').innerHTML=users.length?users.map(u=>{const k=cfg.players.indexOf(u.id);return `<button data-u="${u.id}" class="${k>=0?'on':''}">${k>=0&&!cfg.rnd?(k+1)+'. ':''}${esc(u.name)}</button>`}).join(''):'<span class="mute">Lege unten den ersten Benutzer an.</span>';
   const need=cfg.mode==='killer'||cfg.mode==='elim'?2:1;
   $('#go').disabled=cfg.players.length<need;
   $('#go').textContent=cfg.players.length<need?(need===2?'Mindestens 2 Spieler wählen':'Spieler wählen'):'Spiel starten';
@@ -1070,6 +1072,7 @@ $('#home').addEventListener('click',e=>{
 $('#home').addEventListener('change',e=>{const t=e.target;
   if(['start','din','legs','etarget','lives','fields'].includes(t.id))cfg[t.id]=+t.value;
   if(t.id==='out')cfg.out=t.value;
+  if(t.id==='rnd'){cfg.rnd=t.checked;renderHome()}
   if(t.id==='rounds')cfg.rounds[cfg.mode]=+t.value;
   store.set('cfg',cfg)});
 const addUser=()=>{const n=$('#newU').value.trim();if(!n)return;
