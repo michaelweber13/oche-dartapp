@@ -162,7 +162,8 @@ body:not(.disp) .slot{min-height:50px}body:not(.disp) .hint{margin:6px 0}body:no
   </div>
   </div><div id="gr">
   <div id="tab-cam" class="hide" style="display:grid;gap:10px">
-    <div class="row"><label style="flex:1 1 220px"><span class="lab">Kamera</span><select id="camSel"><option value="">Rückkamera (Standard)</option></select></label></div>
+    <div class="row" style="align-items:flex-end"><label style="flex:1 1 220px"><span class="lab">Kamera</span><select id="camSel"><option value="">Standardkamera</option></select></label><button id="camScan">Kameras suchen</button></div>
+    <small id="camList" class="mute"></small>
     <div class="cam"><canvas id="view" width="480" height="360"></canvas><div class="st" id="camSt">Kamera aus</div></div>
     <div class="row">
       <button class="pri" id="camLive">Live-Kamera starten</button>
@@ -835,9 +836,11 @@ const cam={
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error('no api');
       const id=store.get('camId','');
-      const vc=id?{deviceId:{exact:id},width:{ideal:3840},height:{ideal:2160}}:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}};
-      let s;try{s=await navigator.mediaDevices.getUserMedia({video:vc,audio:false})}catch(e){if(!id)throw e;store.set('camId','');s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
-      this.listCams();
+      const tries=id?[{deviceId:{exact:id},width:{ideal:3840},height:{ideal:2160}},{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1080}},{deviceId:{exact:id}}]
+        :[{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},{facingMode:'environment'},true];
+      let s=null,err=null;for(const vc of tries){try{s=await navigator.mediaDevices.getUserMedia({video:vc,audio:false});break}catch(e){err=e;if(e.name==='NotAllowedError'||e.name==='SecurityError')break}}
+      if(!s){this.camErr(err,id);return}
+      this.listCams();$('#camNote').classList.add('hide');
       this.stream=s;this.track=s.getVideoTracks()[0];const v=$('#vid');v.srcObject=s;await v.play();
       const caps=this.track.getCapabilities?this.track.getCapabilities():{};
       if(caps.zoom&&caps.zoom.max>caps.zoom.min){const z=$('#hwZoom');z.min=caps.zoom.min;z.max=caps.zoom.max;z.step=caps.zoom.step||.1;
@@ -849,9 +852,20 @@ const cam={
       this.timer=setInterval(()=>this.tick(),250);
     }catch(e){this.photoMode(e)}
   },
+  camErr(e,id){const n=e&&e.name||'';const sel=$('#camSel'),nm=id&&sel.selectedOptions[0]?sel.selectedOptions[0].textContent:'die Kamera';
+    const msg=n==='NotAllowedError'||n==='SecurityError'?'Kein Zugriff auf die Kamera. Bitte im Browser (Schloss-Symbol neben der Adresse) die Kamera erlauben und neu laden.'
+      :n==='NotReadableError'||n==='AbortError'?`${nm} ist belegt oder liefert kein Bild. Andere Programme schließen, die die Kamera nutzen (z. B. EOS Utility, Zoom, Teams), und nochmal starten.`
+      :n==='NotFoundError'||n==='OverconstrainedError'?'Keine passende Kamera gefunden. „Kameras suchen“ drücken und die Kamera in der Liste wählen.'
+      :'Kamera konnte nicht gestartet werden ('+(n||e)+').';
+    if(n==='NotAllowedError'||n==='SecurityError'){this.photoMode(e)}else this.status(msg);const nt=$('#camNote');if(nt){nt.textContent=msg;nt.classList.remove('hide')}this.listCams()},
   applyHw(z){this.o.hw=z;this.saveO();try{this.track&&this.track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{})}catch(e){}},
-  async listCams(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const sel=$('#camSel'),cur=store.get('camId','');
-    sel.innerHTML='<option value="">Standardkamera</option>'+ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||('Kamera '+(i+1)))}</option>`).join('')}catch(e){}},
+  async listCams(ask){try{if(!navigator.mediaDevices?.enumerateDevices)return;let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    if(ask&&!this.live&&ds.some(d=>!d.label)){try{const t=await navigator.mediaDevices.getUserMedia({video:true,audio:false});t.getTracks().forEach(x=>x.stop())}catch(e){}ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}
+    const sel=$('#camSel'),cur=store.get('camId','');
+    sel.innerHTML='<option value="">Standardkamera</option>'+ds.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId&&d.deviceId===cur?'selected':''}>${esc(d.label||('Kamera '+(i+1)))}</option>`).join('');
+    const canon=ds.some(d=>/canon|eos/i.test(d.label));
+    $('#camList').textContent=ds.length?`Gefunden: ${ds.map((d,i)=>d.label||'Kamera '+(i+1)).join(' · ')}${canon?'':' – keine Canon dabei? Für die EOS R10 muss am PC „EOS Webcam Utility“ von Canon laufen und die Kamera im Video-Modus sein.'}`
+      :'Keine Kamera gefunden. Kabel prüfen. Für die Canon EOS R10 braucht der PC die Canon-Software „EOS Webcam Utility“.'}catch(e){}},
   stopLive(){this.live=false;clearInterval(this.timer);this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.track=null;$('#camLive').textContent='Live-Kamera starten';this.status('Kamera aus')},
   photoMode(e){
     $('#camLive').classList.add('hide');$('#photoLab').classList.remove('hide');
@@ -1193,6 +1207,8 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='deluser'){const id=b.dataset.id;users=users.filter(u=>u.id!==id);store.set('users',users);const S=store.get('stats',{});delete S[id];store.set('stats',S);cfg.players=cfg.players.filter(x=>x!==id);store.set('cfg',cfg);closeMod();renderStats()}
   if(a==='wipe'){store.set('stats',{});store.set('hist',[]);closeMod();renderStats()}};
 
+$('#camScan').onclick=()=>cam.listCams(true);
+if(navigator.mediaDevices){navigator.mediaDevices.addEventListener?.('devicechange',()=>cam.listCams());cam.listCams()}
 $('#camSel').onchange=async e=>{store.set('camId',e.target.value);if(cam.live){cam.stopLive();await cam.startLive()}};
 window.addEventListener('resize',()=>document.body.classList.toggle('wide',innerWidth>=1000));document.body.classList.toggle('wide',innerWidth>=1000);
 $('#camLive').onclick=()=>cam.live?cam.stopLive():cam.startLive();
