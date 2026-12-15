@@ -96,6 +96,12 @@ body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;f
 body.wide #tab-cam{display:grid!important}body.wide .tabs{display:none}body.wide #tab-keys{display:block!important}body.wide #gr{position:sticky;top:12px}body.wide.nocam #gwrap{display:block;max-width:900px;margin:0 auto}}
 .slot.f{cursor:pointer}.slot.f:hover{outline:2px solid var(--red)}
 @media(prefers-reduced-motion:no-preference){.pc{transition:border-color .2s}}
+/* phone: input first, player cards at the bottom so the whole keypad fits without scrolling */
+@media(max-width:999px){body:not(.disp) #gwrap{display:flex;flex-direction:column}body:not(.disp) #gl{display:contents}body:not(.disp) #gr{order:4}
+body:not(.disp) #turn{order:1;margin-top:8px}body:not(.disp) #hint{order:2;margin:6px 0}body:not(.disp) .tabs{order:3;margin:4px 0 6px}body:not(.disp) #tab-keys{order:4}
+body:not(.disp) #crk{order:5;margin-top:12px}body:not(.disp) #pcs{order:6}
+body:not(.disp) #game .top h2{font-size:22px}body:not(.disp) #game .top button{min-height:38px;padding:0 10px;font-size:15px}
+body:not(.disp) .slot{min-height:50px}body:not(.disp) .tabs button,body:not(.disp) .mul button{min-height:40px}}
 </style>
 </head>
 <body>
@@ -517,7 +523,7 @@ function render(){
   }else if(mode==='split'){
     $('#crk').innerHTML=`<div class="chips" style="margin-bottom:10px">${SPLIT.map((t,i)=>`<span class="slot ${i===G.round-1?'t':i<G.round-1?'f':''}" style="min-height:36px;font-size:18px;padding:0 10px">${t===25?'Bull':t}</span>`).join('')}</div>`;
   }else if(mode==='revier'){
-    $('#crk').innerHTML=`<div class="rv">${RVN.map(n=>{const f=(G.rv||{})[n],c=f&&f.o>=0?RVC[f.o%RVC.length]:'';const full=f&&f.n>=3;
+    $('#crk').innerHTML=`<div class="lab">Reviere</div><div class="rv">${RVN.map(n=>{const f=(G.rv||{})[n],c=f&&f.o>=0?RVC[f.o%RVC.length]:'';const full=f&&f.n>=3;
       return `<div class="rvf" style="${c?(full?`background:${c};color:#fff;border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${n===25?'Bull':n}</b><i>${f&&f.o>=0?(full?Object.entries(f.a||{}).filter(([,v])=>v>0).map(([x,v])=>`<span style="color:${RVC[x%RVC.length]};background:#fff;border-radius:4px;padding:0 2px">⚔${v}</span>`).join(' ')||'●●●':'●'.repeat(f.n)+'○'.repeat(3-f.n)):''}</i></div>`}).join('')}</div>`;
   }else $('#crk').innerHTML='';
   const t=G.turn;
