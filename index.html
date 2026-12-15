@@ -340,6 +340,7 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:grid;gap:4px;font-weight:600">🎙️ Caller-Stimme<select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
             <button id="hueBtn">💡 Hue-Lampen (Polizeilicht)</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v35</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -1721,14 +1722,19 @@ const sync={ws:null,pc:null,dc:null,buf:'',sent:false,got:false,relay:null,parts
     this.stop();modal(`<h3>Daten synchronisieren</h3><p style="margin:0">Gleicht Spiele, Spieler, Bussen-Kasse und Heatmap zwischen zwei Geräten ab. Danach haben beide denselben Stand, die ELO wird aus allen Spielen neu berechnet. Beide Geräte im selben WLAN.</p>
       <div class="lab" style="margin-top:6px">Gerät A: diese Zahl auf dem anderen Gerät eingeben</div><div id="syncCode" class="tvcode"><span class="mute">Code wird erstellt …</span></div>
       <div class="lab">Gerät B: Zahl vom anderen Gerät eingeben</div><div class="row" style="flex-wrap:nowrap"><input id="syncIn" inputmode="numeric" maxlength="4" placeholder="z. B. 4821" style="font:700 28px 'Barlow Condensed',sans-serif;letter-spacing:.2em;text-align:center;max-width:180px"><button class="pri" data-act="syncgo">Verbinden</button></div>
-      <div id="syncSt" class="mute"></div>
+      <div id="syncSt" class="mute"></div><small id="syncDbg" class="mute" style="font-size:11px;opacity:.7"></small>
+      <p class="mute" style="margin:0;font-size:13px">Nur auf einem der beiden Geräte die Zahl eingeben. Beide Fenster offen lassen, bis „Fertig“ erscheint.</p>
       <details id="syncQrD"><summary>Ohne Internet: per QR-Code (beide Geräte mit Kamera)</summary><div style="display:grid;gap:8px;padding-top:8px"><div class="row"><button data-act="syncqra">Gerät A: QR-Code zeigen</button><button data-act="syncqrb">Gerät B: QR-Code scannen</button></div><div id="syncQr" style="justify-self:center"></div><div id="scanBox"></div></div></details>
       <div class="row"><button data-act="syncstop">Schliessen</button></div>`);this.host()},
-  sig(id,on){if(this.ws)try{this.ws.close()}catch(e){}clearInterval(this.hb);let ws;try{ws=new WebSocket(link.sigUrl(id))}catch(e){on({type:'ERROR'});return}this.ws=ws;
-    ws.onmessage=e=>{try{on(JSON.parse(e.data))}catch(x){}};ws.onerror=()=>on({type:'ERROR'});this.hb=setInterval(()=>{try{ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}')}catch(e){}},20000)},
-  ssend(o){try{this.ws&&this.ws.readyState===1&&this.ws.send(JSON.stringify(o))}catch(e){}},
+  // two separate signalling sockets: hosting (own code) stays alive while joining another device
+  sig(id,on,k){const old=this[k];if(old){old.onclose=null;try{old.close()}catch(e){}}let ws;try{ws=new WebSocket(link.sigUrl(id))}catch(e){on({type:'ERROR'});return}this[k]=ws;
+    ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type!=='HEARTBEAT')this.dbg(k+':'+m.type);on(m)}catch(x){}};ws.onerror=()=>{this.dbg(k+':ws-error');on({type:'ERROR'})};
+    ws.onclose=()=>{if(this[k]===ws){this.dbg(k+':closed');if(k==='hws'&&this.code&&$('#syncCode'))setTimeout(()=>{if(this[k]===ws&&$('#syncCode'))this.host(0,this.code)},1500)}};
+    const hb=setInterval(()=>{if(ws.readyState>1)return clearInterval(hb);try{ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}')}catch(e){}},15000)},
+  ssend(o,ws){ws=ws||this.rws||this.hws||this.jws;try{ws&&ws.readyState===1&&ws.send(JSON.stringify(o))}catch(e){}},
+  dbg(t){this.lg=(this.lg||[]).concat(new Date().toLocaleTimeString('de-DE')+' '+t).slice(-6);const e=$('#syncDbg');if(e)e.textContent=this.lg.join(' · ')},
   newPc(lan){try{this.pc&&this.pc.close()}catch(e){}const pc=new RTCPeerConnection({iceServers:lan?[]:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]});this.pc=pc;
-    pc.onconnectionstatechange=()=>{if(this.pc===pc&&pc.connectionState==='failed'&&!this.relay&&!this.got)this.ui('<span style="color:var(--red)">Direkte Verbindung im WLAN nicht möglich.</span> Versuche Ersatzweg …')};return pc},
+    pc.onconnectionstatechange=()=>{if(this.pc===pc)this.dbg('ice:'+pc.connectionState);if(this.pc===pc&&pc.connectionState==='failed'&&!this.relay&&!this.got)this.ui('<span style="color:var(--red)">Direkte Verbindung im WLAN nicht möglich.</span> Versuche Ersatzweg …')};return pc},
   bind(dc){this.dc=dc;this.buf='';this.sent=false;this.got=false;dc.onopen=()=>{if(this.relay)return;clearTimeout(this.rt);this.ui('Verbunden. Daten werden ausgetauscht …');this.push()};
     dc.onmessage=e=>{const m=e.data;if(m==='§END'){this.recv(this.buf);this.buf=''}else if(m==='§OK'){this.sent=true;this.done()}else this.buf+=m}},
   relayPush(){const t=JSON.stringify(statsData()),N=30000,n=Math.ceil(t.length/N)||1;for(let i=0;i<n;i++)this.ssend({type:'CANDIDATE',dst:this.relay,payload:{sy:'d',i,n,c:t.slice(i*N,(i+1)*N)}})},
@@ -1738,24 +1744,25 @@ const sync={ws:null,pc:null,dc:null,buf:'',sent:false,got:false,relay:null,parts
     if(y.sy==='d'){if(!this.relay)this.relay=m.src;if(!this.parts||this.parts.length!==y.n)this.parts=Array(y.n).fill(null);this.parts[y.i]=y.c;
       const k=this.parts.filter(x=>x!=null).length;this.ui(`Daten empfangen … ${Math.round(k/y.n*100)} %`);if(k===y.n){const t=this.parts.join('');this.parts=null;this.recv(t)}}},
   push(){const t=JSON.stringify(statsData()),N=60000;for(let i=0;i<t.length;i+=N)this.dc.send(t.slice(i,i+N));this.dc.send('§END')},
-  host(tries=0){const code=String(1000+Math.floor(Math.random()*9000));
+  host(tries=0,keep){const code=keep||String(1000+Math.floor(Math.random()*9000));
     this.sig('wg169sync-'+code,async m=>{
-      if(m.type==='OPEN'){const e=$('#syncCode');if(e)e.innerHTML=`<span class="tvc">${code}</span>`;return}
-      if(m.type==='ID-TAKEN'){if(tries<5)this.host(tries+1);return}
+      if(m.type==='OPEN'){this.code=code;const e=$('#syncCode');if(e)e.innerHTML=`<span class="tvc">${code}</span>`;return}
+      if(m.type==='ID-TAKEN'){if(keep&&tries<4)setTimeout(()=>this.host(tries+1,keep),3000);else if(tries<5)this.host(tries+1);return}
       if(m.type==='ERROR'){const e=$('#syncCode');if(e)e.innerHTML='<span class="mute">Kein Code möglich (kein Internet?).</span>';return}
       if(m.type==='CANDIDATE'&&m.payload&&m.payload.sy){this.relayMsg(m);return}
-      if(m.type==='OFFER'&&m.payload&&m.payload.sdp){this.peer=m.src;const pc=this.newPc();pc.ondatachannel=e=>this.bind(e.channel);await pc.setRemoteDescription(m.payload.sdp);await pc.setLocalDescription(await pc.createAnswer());await link.gathered(pc);
-        this.ssend({type:'ANSWER',dst:m.src,payload:{sdp:{type:'answer',sdp:pc.localDescription.sdp}}});this.ui('Verbinde …')}})},
+      if(m.type==='OFFER'&&m.payload&&m.payload.sdp){if(this.got||(this.dc&&this.dc.readyState==='open'))return;this.peer=m.src;this.rws=this.hws;clearTimeout(this.tm);clearTimeout(this.rt);const pc=this.newPc();pc.ondatachannel=e=>this.bind(e.channel);await pc.setRemoteDescription(m.payload.sdp);await pc.setLocalDescription(await pc.createAnswer());await link.gathered(pc);
+        this.ssend({type:'ANSWER',dst:m.src,payload:{sdp:{type:'answer',sdp:pc.localDescription.sdp}}},this.hws);this.ui('Verbinde …')}},'hws')},
   join(code){code=String(code||'').replace(/\D/g,'');if(code.length!==4){this.ui('<span style="color:var(--red)">Bitte die 4-stellige Zahl eingeben.</span>');return}
-    this.ui('Suche das andere Gerät …');
+    this.ui('Suche das andere Gerät …');if(code===this.code){this.ui('<span style="color:var(--red)">Das ist die Zahl von diesem Gerät.</span> Bitte die Zahl vom anderen Gerät eingeben.');return}
     this.sig('wg169syncp-'+Math.random().toString(36).slice(2,10),async m=>{
       if(m.type==='CANDIDATE'&&m.payload&&m.payload.sy){this.relayMsg(m);return}
-      if(m.type==='OPEN'){const pc=this.newPc(),host='wg169sync-'+code;this.peer=host;this.answered=false;this.bind(pc.createDataChannel('sync'));await pc.setLocalDescription(await pc.createOffer());await link.gathered(pc);
-        this.ssend({type:'OFFER',dst:host,payload:{sdp:{type:'offer',sdp:pc.localDescription.sdp}}});
+      if(m.type==='EXPIRE'){if(!this.answered)this.ui(`<span style="color:var(--red)">Gerät mit der Zahl ${code} ist gerade nicht erreichbar.</span> Dort das Fenster „Daten synchronisieren“ offen lassen und die App im Vordergrund halten, dann nochmal „Verbinden“.`);return}
+      if(m.type==='OPEN'){const pc=this.newPc(),host='wg169sync-'+code;this.peer=host;this.rws=this.jws;this.answered=false;this.bind(pc.createDataChannel('sync'));await pc.setLocalDescription(await pc.createOffer());await link.gathered(pc);
+        this.ssend({type:'OFFER',dst:host,payload:{sdp:{type:'offer',sdp:pc.localDescription.sdp}}},this.jws);
         this.tm=setTimeout(()=>{if(!this.answered)this.ui('<span style="color:var(--red)">Kein Gerät mit diesem Code gefunden.</span> Ist auf dem anderen Gerät „Daten synchronisieren“ noch offen und die Zahl richtig?')},15000);return}
       if(m.type==='ANSWER'&&m.payload&&this.pc){this.answered=true;clearTimeout(this.tm);await this.pc.setRemoteDescription(m.payload.sdp);this.ui('Verbinde …');
         this.rt=setTimeout(()=>{if((!this.dc||this.dc.readyState!=='open')&&!this.got){this.ui('Direkte WLAN-Verbindung klappt nicht, nutze den Ersatzweg über den Kopplungs-Server …');this.relay=this.peer;this.ssend({type:'CANDIDATE',dst:this.peer,payload:{sy:'start'}});this.relayPush()}},8000)}
-      if(m.type==='ERROR')this.ui('<span style="color:var(--red)">Server nicht erreichbar (kein Internet?).</span>')})},
+      if(m.type==='ERROR')this.ui('<span style="color:var(--red)">Server nicht erreichbar (kein Internet?).</span>')},'jws')},
   recv(txt){let d;try{d=JSON.parse(txt)}catch(e){this.ui('<span style="color:var(--red)">Daten unvollständig, bitte nochmal.</span>');return}
     const r=syncMerge(d);this.got=r;if(this.relay)this.ssend({type:'CANDIDATE',dst:this.relay,payload:{sy:'ok'}});else try{this.dc.send('§OK')}catch(e){}this.done()},
   done(){if(!this.sent||!this.got)return;const r=this.got;
@@ -1768,7 +1775,8 @@ const sync={ws:null,pc:null,dc:null,buf:'',sent:false,got:false,relay:null,parts
     if(d.type==='offer'){const pc=this.newPc(true);pc.ondatachannel=e=>this.bind(e.channel);await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());await link.gathered(pc);
       $('#scanBox').innerHTML='';$('#syncQr').innerHTML='<div id="sqr" style="background:#fff;padding:10px;border-radius:12px"></div><p style="margin:6px 0 0">Jetzt diesen Code mit Gerät A scannen („Antwort von B scannen“).</p>';link.qr($('#sqr'),link.encode(pc.localDescription));return}
     if(d.type==='answer'&&this.pc){await this.pc.setRemoteDescription(d);$('#scanBox').innerHTML='';this.ui('Verbinde …')}}catch(e){this.ui('<span style="color:var(--red)">'+esc(e.message)+'</span>')}},
-  stop(keepUi){link.stopScan();clearTimeout(this.st2);clearTimeout(this.tm);clearTimeout(this.rt);this.relay=null;this.parts=null;clearInterval(this.hb);try{this.ws&&this.ws.close()}catch(e){}try{this.dc&&this.dc.close()}catch(e){}try{this.pc&&this.pc.close()}catch(e){}this.ws=this.dc=this.pc=null}};
+  stop(keepUi){link.stopScan();clearTimeout(this.st2);clearTimeout(this.tm);clearTimeout(this.rt);this.relay=null;this.parts=null;this.code=null;this.got=false;this.sent=false;this.lg=[];
+    for(const k of ['hws','jws']){const w=this[k];this[k]=null;if(w){w.onclose=null;try{w.close()}catch(e){}}}this.rws=null;try{this.dc&&this.dc.close()}catch(e){}try{this.pc&&this.pc.close()}catch(e){}this.dc=this.pc=null}};
 // merge another device's data: users with the same name are the same person, their ids are mapped onto ours
 function syncMerge(d){window.__syncing=true;try{return syncMerge0(d)}finally{window.__syncing=false}}
 function syncMerge0(d){let txt=JSON.stringify(d);const mine=new Map(users.filter(u=>!noTrack(u.id)).map(u=>[u.name.trim().toLowerCase(),u.id]));let same=0;
