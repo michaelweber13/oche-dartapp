@@ -61,7 +61,13 @@ details.menu>summary::-webkit-details-marker{display:none}
 .slot.f{border-style:solid}.slot.t{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hint{margin:8px 0;font-weight:600;min-height:24px}.hint b{color:var(--red)}
 .hintrow{display:flex;align-items:center;gap:8px}.hintrow .hint{flex:1}#showHits{min-height:36px;padding:0 10px;font-size:15px;white-space:nowrap}
-.hitbox{width:100%}.hitbox svg{width:100%;display:block}
+.hitbox{width:100%}
+#hitFx{position:fixed;inset:0;z-index:8;pointer-events:none;background:rgba(0,0,0,.72);display:grid;place-items:center;animation:fxin .25s ease-out both;cursor:pointer}
+#hitFx.out{animation:fxout .28s ease-in both}@keyframes fxin{from{opacity:0}to{opacity:1}}@keyframes fxout{from{opacity:1}to{opacity:0}}
+#hitFx .fxb{width:min(94vw,82vh,760px);position:relative}#hitFx svg{width:100%;display:block;border-radius:50%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#hitFx .fxname{color:#fff;font:600 18px Barlow,sans-serif;text-align:center;margin-bottom:8px;opacity:.85}
+#hitFx .fxlbl{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:var(--red);color:#fff;font:800 clamp(40px,9vw,84px) "Barlow Condensed",sans-serif;padding:2px 24px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:dlbl .35s ease-out .9s both}
+#hitFx .fxlbl small{font-size:.45em;opacity:.85}.hitbox svg{width:100%;display:block}
 .dfly{animation:dfly .5s cubic-bezier(.15,.85,.3,1) both}@keyframes dfly{from{transform:translate(260px,-300px) scale(1.8);opacity:0}70%{opacity:1}to{transform:none;opacity:1}}
 .dlbl{animation:dlbl .35s ease-out both}@keyframes dlbl{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 .dhit{animation:dhit .6s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes dhit{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(2.2)}}
@@ -121,6 +127,7 @@ body:not(.disp) .slot{min-height:50px}body:not(.disp) .hint{margin:6px 0}body:no
             <button id="openStats">Statistik</button>
             <button id="pairPhone">Anzeige koppeln</button>
             <button id="beDisplay">Als Anzeige nutzen</button>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fxOn" style="width:22px;min-height:22px"> Treffer-Animation nach jedem Wurf</label>
             <small class="mute">Zweites Gerät im selben WLAN als großes Display: am Zähl-Gerät „Anzeige koppeln“, am anderen „Als Anzeige nutzen“. Kein Internet nötig.</small>
           </div></details>
       </div>
@@ -148,6 +155,7 @@ body:not(.disp) .slot{min-height:50px}body:not(.disp) .hint{margin:6px 0}body:no
   </div>
 </section>
 
+<div id="hitFx" class="hide" role="dialog" aria-label="Treffer"></div>
 <section id="game" class="hide">
   <div class="top">
     <div><h2 id="gTitle"></h2><small class="mute" id="gSub"></small> <small class="linkSt hide" style="color:var(--green);font-weight:600"></small></div>
@@ -417,7 +425,7 @@ function learnUI(){const L=learn.get();const e=$('#learnInfo');if(e)e.textConten
 function addDart(d){
   if(!G||G.over||G.legOver!=null)return{ended:false};
   const pi=G.cur;if(!train.mute&&!G.turn.length)train.finalize();
-  const r=addDart0(d);if(r.ended&&!train.mute)train.capture(pi);return r}
+  const r=addDart0(d);if(r.ended&&!train.mute)train.capture(pi);if(!train.mute&&!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
 function addDart0(d){
   snap();G.msg='';
   const p=G.P[G.cur],st=p.st,mode=G.cfg.mode;
@@ -980,8 +988,8 @@ const cam={
       if(false&&L>8){let ax=0,ay=0,k=0;for(const i of c.px){const x=i%W+.5,y=((i/W)|0)+.5,dd=Math.hypot(x-t.x,y-t.y);if(dd<L*.9){const w=1/(1+dd);ax+=x*w;ay+=y*w;k+=w}}
         if(k){ax/=k;ay/=k;let sxx=0,syy=0,sxy=0,kk=0;for(const i of c.px){const x=i%W+.5,y=((i/W)|0)+.5;if(Math.hypot(x-t.x,y-t.y)<L*.9){sxx+=(x-ax)**2;syy+=(y-ay)**2;sxy+=(x-ax)*(y-ay);kk++}}
           if(kk>6){const th=.5*Math.atan2(2*sxy,sxx-syy);let ux=Math.cos(th),uy=Math.sin(th);if(ux*vx+uy*vy<0){ux=-ux;uy=-uy}if(ux*vx/L+uy*vy/L>.8){vx=ux*L;vy=uy*L}}}}
-      if(L>4){vx/=L;vy/=L;const lo=this.thr*.45;let miss=0,best=0;
-        for(let s=1;s<60&&miss<3;s++){let hit=false;for(const o of [-1,0,1]){const x=Math.floor(t.x+vx*s-vy*o),y=Math.floor(t.y+vy*s+vx*o);if(x<0||y<0||x>=W||y>=f.h)continue;if(this.dd[y*W+x]>lo){hit=true;break}}
+      if(L>4){vx/=L;vy/=L;const lo=this.thr*(window.__loF||.45),maxS=window.__maxS||60;let miss=0,best=0;
+        for(let s=1;s<maxS&&miss<3;s++){let hit=false;for(const o of [-1,0,1]){const x=Math.floor(t.x+vx*s-vy*o),y=Math.floor(t.y+vy*s+vx*o);if(x<0||y<0||x>=W||y>=f.h)continue;if(this.dd[y*W+x]>lo){hit=true;break}}
           if(hit){best=s;miss=0}else miss++}
         t.x+=vx*best;t.y+=vy*best}}
     let ax=0,ay=0;{let mx=0,my=0;for(const i of c.px){mx+=i%W;my+=(i/W)|0}mx/=c.area;my/=c.area;const L=Math.hypot(t.x-mx,t.y-my);if(L>4){ax=(t.x-mx)/L;ay=(t.y-my)/L}}
@@ -1250,6 +1258,26 @@ function showHits(){const H=hitDarts();if(!H||!H.darts.length){modal('<p style="
   modal(`<h3 style="margin:0">${esc(H.p.name)}: ${H.darts.map(lbl).join(' · ')}</h3><div class="hitbox">${svg}</div><div class="row"><button class="pri" id="hitAgain">Nochmal</button><button data-act="close">Schließen</button></div>`);
   $('#hitAgain').onclick=()=>showHits()}
 $('#showHits').onclick=showHits;
+// TV style: after every dart the board pops up big, the dart flies in, the camera zooms onto it, then it fades away
+let fxT=null,fxRaf=0;
+function fxHide(){clearTimeout(fxT);cancelAnimationFrame(fxRaf);const o=$('#hitFx');if(o){o.classList.add('out');setTimeout(()=>o.classList.add('hide'),280)}}
+function fxShow(){const H=hitDarts();if(!H||!H.darts.length||$('#game').classList.contains('hide'))return;const o=$('#hitFx');if(!o)return;
+  clearTimeout(fxT);cancelAnimationFrame(fxRaf);
+  const cols=['#1e6bd6','#f2b705','#e0e0e0'],k=H.darts.length-1,d=H.darts[k];let g='';
+  H.darts.forEach((dd,i)=>{const[x,y]=dartPos(dd,i),X=x.toFixed(1),Y=(-y).toFixed(1),c=cols[i%3],nw=i===k;
+    g+=`<g transform="translate(${X} ${Y})">${nw?'<circle class="dhit" r="9" fill="none" stroke="#fff" stroke-width="2.5" style="animation-delay:.45s"/>':''}<g class="${nw?'dfly':''}"><g transform="rotate(-38)">
+      <line x1="0" y1="0" x2="16" y2="0" stroke="#c9ccd3" stroke-width="2"/><rect x="16" y="-3.2" width="30" height="6.4" rx="2" fill="#3a3d44"/>
+      <line x1="46" y1="0" x2="64" y2="0" stroke="#111" stroke-width="3"/><path d="M60 0 L88 -15 L92 -15 L80 0 L92 15 L88 15 Z" fill="${c}" stroke="#111" stroke-width="1"/></g></g></g>`});
+  const[tx,ty]=dartPos(d,k);
+  o.innerHTML=`<div class="fxb"><div class="fxname">${esc(H.p.name)} · Dart ${k+1}</div>${boardSVG('fxb').replace('<g id="fxbM"></g>',`<g id="fxbM">${g}</g>`)}<div class="fxlbl">${lbl(d)}${d.n?` <small>${val(d)}</small>`:''}</div></div>`;
+  o.classList.remove('hide','out');const sv=$('#fxb');
+  const Z=d.n===0?260:150,cx=Math.max(-225+Z/2,Math.min(225-Z/2,tx+20)),cy=Math.max(-225+Z/2,Math.min(225-Z/2,-ty-18));
+  const t0=performance.now(),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const step=now=>{const t=Math.min(1,Math.max(0,(now-t0-550)/750)),e=ease(t),s=450+(Z-450)*e,x=-225+(cx-s/2+225)*e,y=-225+(cy-s/2+225)*e;
+    sv.setAttribute('viewBox',`${x.toFixed(1)} ${y.toFixed(1)} ${s.toFixed(1)} ${s.toFixed(1)}`);if(t<1)fxRaf=requestAnimationFrame(step)};
+  fxRaf=requestAnimationFrame(step);fxT=setTimeout(fxHide,2900)}
+$('#hitFx').onclick=fxHide;
+$('#fxOn').checked=cfg.fx!==false;$('#fxOn').onchange=e=>{cfg.fx=e.target.checked;store.set('cfg',cfg)};
 const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').textContent=v?'Kamerabild an':'Kamerabild aus';
   if(!v)setTimeout(()=>cam.draw(),50)};
 $('#camToggle').onclick=()=>setNoCam(!document.body.classList.contains('nocam'));setNoCam(store.get('nocam',false));
