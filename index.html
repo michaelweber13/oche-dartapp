@@ -1512,7 +1512,7 @@ const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
     return{type:off?'offer':'answer',sdp}},
   gathered(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,3000);
     pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})})},
-  newPc(){this.close();const pc=new RTCPeerConnection({iceServers:[]});this.pc=pc;
+  newPc(stun){this.close();const pc=new RTCPeerConnection({iceServers:stun?[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]:[]});this.pc=pc;
     pc.onconnectionstatechange=()=>{if(this.pc===pc&&['failed','closed','disconnected'].includes(pc.connectionState))this.lost()};return pc},
   bind(dc){this.dc=dc;dc.onopen=()=>this.opened();dc.onclose=()=>{if(this.dc===dc)this.lost()};dc.onmessage=e=>this.msg(e.data)},
   close(){try{this.dc&&this.dc.close()}catch(e){}try{this.pc&&this.pc.close()}catch(e){}this.dc=null;this.pc=null},
@@ -1528,13 +1528,13 @@ const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
       if(m.type==='OPEN'){if(el)el.innerHTML=`<span class="tvc">${code}</span>`;return}
       if(m.type==='ID-TAKEN'){if(tries<5)this.codeDisplay(tries+1);return}
       if(m.type==='ERROR'){if(el)el.innerHTML='<span class="mute">Code nicht verfügbar (kein Internet?). Bitte unten den QR-Code nutzen.</span>';return}
-      if(m.type==='OFFER'&&m.payload&&m.payload.sdp){this.role='display';const pc=this.newPc();pc.ondatachannel=e=>this.bind(e.channel);
+      if(m.type==='OFFER'&&m.payload&&m.payload.sdp){this.role='display';const pc=this.newPc(true);pc.ondatachannel=e=>this.bind(e.channel);
         await pc.setRemoteDescription(m.payload.sdp);await pc.setLocalDescription(await pc.createAnswer());await this.gathered(pc);
         this.sigSend({type:'ANSWER',dst:m.src,payload:{sdp:{type:'answer',sdp:pc.localDescription.sdp}}});if(el)el.innerHTML='<b>Verbinde …</b>'}})},
   codePhone(code){code=String(code||'').replace(/\D/g,'');const st=t=>{const e=$('#codeSt');if(e)e.innerHTML=t};if(code.length!==4){st('<span style="color:var(--red)">Bitte die 4-stellige Zahl vom Fernseher eingeben.</span>');return}
     this.stopScan();this.role='phone';st('Suche Anzeige …');const me='wg169p-'+Math.random().toString(36).slice(2,10);
     this.sigOpen(me,async m=>{
-      if(m.type==='OPEN'){const pc=this.newPc();this.bind(pc.createDataChannel('oche'));await pc.setLocalDescription(await pc.createOffer());await this.gathered(pc);
+      if(m.type==='OPEN'){const pc=this.newPc(true);this.bind(pc.createDataChannel('oche'));await pc.setLocalDescription(await pc.createOffer());await this.gathered(pc);
         this.sigSend({type:'OFFER',dst:'wg169dart-'+code,payload:{sdp:{type:'offer',sdp:pc.localDescription.sdp}}});
         this.sigT=setTimeout(()=>{if(!this.dc||this.dc.readyState!=='open')st('<span style="color:var(--red)">Keine Anzeige mit diesem Code gefunden. Code prüfen, beide Geräte im selben WLAN?</span>')},15000);return}
       if(m.type==='ANSWER'&&m.payload&&m.payload.sdp&&this.pc){await this.pc.setRemoteDescription(m.payload.sdp);st('Verbinde …');return}
@@ -1586,14 +1586,14 @@ const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
   qr(el,text){const q=qrcode(0,'L');q.addData(text);q.make();const n=q.getModuleCount(),s=Math.max(3,Math.floor(Math.min(320,innerWidth-80)/n));
     const c=document.createElement('canvas');c.width=c.height=n*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n*s,n*s);x.fillStyle='#000';
     for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*s,r*s,s,s);c.style.display='block';c.style.maxWidth='100%';el.replaceChildren(c)},
-  async scan(){
+  async scan(cb){
     const box=$('#scanBox');if(!box)return;
     box.innerHTML='<video playsinline muted style="width:100%;border-radius:12px;background:#000"></video><p class="mute" style="margin:4px 0">Code ins Bild halten …</p>';
     const v=box.querySelector('video'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
     try{this.scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});v.srcObject=this.scanStream;await v.play()}
     catch(e){box.innerHTML='<p style="color:var(--red)">Kamera nicht verfügbar. Nutze „Code als Text“.</p>';return}
     this.scanTimer=setInterval(()=>{if(!v.videoWidth)return;const w=Math.min(800,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);
-      const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r&&r.data.startsWith('OCHE1|'))this.got(r.data)},250)},
+      const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r&&r.data.startsWith('OCHE1|'))(cb||(t=>this.got(t)))(r.data)},250)},
   stopScan(){clearInterval(this.scanTimer);this.scanStream?.getTracks().forEach(t=>t.stop());this.scanStream=null},
   opened(){closeMod();this.stopScan();
     this.sigClose();
@@ -1715,41 +1715,60 @@ document.addEventListener('click',e=>{const m=$('#menu');if(m&&m.open&&!m.contai
 $('#statsBack').onclick=()=>{renderHome();show('home')};
 function statsData(){return{app:'wg169-stats',v:1,created:new Date().toISOString(),users,stats:store.get('stats',{}),games:gamesLog(),hist:store.get('hist',[]),heat:store.get('heat',{}),kasse:store.get('kasse',{b:[],p:[]}),dbl:store.get('dbl',{})}}
 /* ---------- Device sync: short code, then the data goes directly device to device ---------- */
-const sync={ws:null,pc:null,dc:null,buf:'',sent:false,got:false,
+const sync={ws:null,pc:null,dc:null,buf:'',sent:false,got:false,relay:null,parts:null,
   ui(h){const e=$('#syncSt');if(e)e.innerHTML=h},
   open(){if(!link.ok())return modal('<h3>Hier nicht möglich</h3><p>Bitte die installierte App verwenden.</p><div class="row"><button data-act="close">OK</button></div>');
     this.stop();modal(`<h3>Daten synchronisieren</h3><p style="margin:0">Gleicht Spiele, Spieler, Bussen-Kasse und Heatmap zwischen zwei Geräten ab. Danach haben beide denselben Stand, die ELO wird aus allen Spielen neu berechnet. Beide Geräte im selben WLAN.</p>
       <div class="lab" style="margin-top:6px">Gerät A: diese Zahl auf dem anderen Gerät eingeben</div><div id="syncCode" class="tvcode"><span class="mute">Code wird erstellt …</span></div>
       <div class="lab">Gerät B: Zahl vom anderen Gerät eingeben</div><div class="row" style="flex-wrap:nowrap"><input id="syncIn" inputmode="numeric" maxlength="4" placeholder="z. B. 4821" style="font:700 28px 'Barlow Condensed',sans-serif;letter-spacing:.2em;text-align:center;max-width:180px"><button class="pri" data-act="syncgo">Verbinden</button></div>
-      <div id="syncSt" class="mute"></div><div class="row"><button data-act="syncstop">Schliessen</button></div>`);this.host()},
+      <div id="syncSt" class="mute"></div>
+      <details id="syncQrD"><summary>Ohne Internet: per QR-Code (beide Geräte mit Kamera)</summary><div style="display:grid;gap:8px;padding-top:8px"><div class="row"><button data-act="syncqra">Gerät A: QR-Code zeigen</button><button data-act="syncqrb">Gerät B: QR-Code scannen</button></div><div id="syncQr" style="justify-self:center"></div><div id="scanBox"></div></div></details>
+      <div class="row"><button data-act="syncstop">Schliessen</button></div>`);this.host()},
   sig(id,on){if(this.ws)try{this.ws.close()}catch(e){}clearInterval(this.hb);let ws;try{ws=new WebSocket(link.sigUrl(id))}catch(e){on({type:'ERROR'});return}this.ws=ws;
     ws.onmessage=e=>{try{on(JSON.parse(e.data))}catch(x){}};ws.onerror=()=>on({type:'ERROR'});this.hb=setInterval(()=>{try{ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}')}catch(e){}},20000)},
   ssend(o){try{this.ws&&this.ws.readyState===1&&this.ws.send(JSON.stringify(o))}catch(e){}},
-  newPc(){try{this.pc&&this.pc.close()}catch(e){}const pc=new RTCPeerConnection({iceServers:[]});this.pc=pc;return pc},
-  bind(dc){this.dc=dc;this.buf='';this.sent=false;this.got=false;dc.onopen=()=>{this.ui('Verbunden. Daten werden ausgetauscht …');this.push()};
+  newPc(lan){try{this.pc&&this.pc.close()}catch(e){}const pc=new RTCPeerConnection({iceServers:lan?[]:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]});this.pc=pc;
+    pc.onconnectionstatechange=()=>{if(this.pc===pc&&pc.connectionState==='failed'&&!this.relay&&!this.got)this.ui('<span style="color:var(--red)">Direkte Verbindung im WLAN nicht möglich.</span> Versuche Ersatzweg …')};return pc},
+  bind(dc){this.dc=dc;this.buf='';this.sent=false;this.got=false;dc.onopen=()=>{if(this.relay)return;clearTimeout(this.rt);this.ui('Verbunden. Daten werden ausgetauscht …');this.push()};
     dc.onmessage=e=>{const m=e.data;if(m==='§END'){this.recv(this.buf);this.buf=''}else if(m==='§OK'){this.sent=true;this.done()}else this.buf+=m}},
+  relayPush(){const t=JSON.stringify(statsData()),N=30000,n=Math.ceil(t.length/N)||1;for(let i=0;i<n;i++)this.ssend({type:'CANDIDATE',dst:this.relay,payload:{sy:'d',i,n,c:t.slice(i*N,(i+1)*N)}})},
+  relayMsg(m){const y=m.payload;
+    if(y.sy==='start'){if(this.relay)return;this.relay=m.src;this.ui('Direkte WLAN-Verbindung klappt nicht, nutze den Ersatzweg über den Kopplungs-Server …');this.relayPush();return}
+    if(y.sy==='ok'){this.sent=true;this.done();return}
+    if(y.sy==='d'){if(!this.relay)this.relay=m.src;if(!this.parts||this.parts.length!==y.n)this.parts=Array(y.n).fill(null);this.parts[y.i]=y.c;
+      const k=this.parts.filter(x=>x!=null).length;this.ui(`Daten empfangen … ${Math.round(k/y.n*100)} %`);if(k===y.n){const t=this.parts.join('');this.parts=null;this.recv(t)}}},
   push(){const t=JSON.stringify(statsData()),N=60000;for(let i=0;i<t.length;i+=N)this.dc.send(t.slice(i,i+N));this.dc.send('§END')},
   host(tries=0){const code=String(1000+Math.floor(Math.random()*9000));
     this.sig('wg169sync-'+code,async m=>{
       if(m.type==='OPEN'){const e=$('#syncCode');if(e)e.innerHTML=`<span class="tvc">${code}</span>`;return}
       if(m.type==='ID-TAKEN'){if(tries<5)this.host(tries+1);return}
       if(m.type==='ERROR'){const e=$('#syncCode');if(e)e.innerHTML='<span class="mute">Kein Code möglich (kein Internet?).</span>';return}
-      if(m.type==='OFFER'&&m.payload&&m.payload.sdp){const pc=this.newPc();pc.ondatachannel=e=>this.bind(e.channel);await pc.setRemoteDescription(m.payload.sdp);await pc.setLocalDescription(await pc.createAnswer());await link.gathered(pc);
+      if(m.type==='CANDIDATE'&&m.payload&&m.payload.sy){this.relayMsg(m);return}
+      if(m.type==='OFFER'&&m.payload&&m.payload.sdp){this.peer=m.src;const pc=this.newPc();pc.ondatachannel=e=>this.bind(e.channel);await pc.setRemoteDescription(m.payload.sdp);await pc.setLocalDescription(await pc.createAnswer());await link.gathered(pc);
         this.ssend({type:'ANSWER',dst:m.src,payload:{sdp:{type:'answer',sdp:pc.localDescription.sdp}}});this.ui('Verbinde …')}})},
   join(code){code=String(code||'').replace(/\D/g,'');if(code.length!==4){this.ui('<span style="color:var(--red)">Bitte die 4-stellige Zahl eingeben.</span>');return}
     this.ui('Suche das andere Gerät …');
     this.sig('wg169syncp-'+Math.random().toString(36).slice(2,10),async m=>{
-      if(m.type==='OPEN'){const pc=this.newPc();this.bind(pc.createDataChannel('sync'));await pc.setLocalDescription(await pc.createOffer());await link.gathered(pc);
-        this.ssend({type:'OFFER',dst:'wg169sync-'+code,payload:{sdp:{type:'offer',sdp:pc.localDescription.sdp}}});
-        this.tm=setTimeout(()=>{if(!this.dc||this.dc.readyState!=='open')this.ui('<span style="color:var(--red)">Kein Gerät mit diesem Code gefunden. Zahl prüfen, beide im selben WLAN?</span>')},15000);return}
-      if(m.type==='ANSWER'&&m.payload&&this.pc){await this.pc.setRemoteDescription(m.payload.sdp);this.ui('Verbinde …')}
+      if(m.type==='CANDIDATE'&&m.payload&&m.payload.sy){this.relayMsg(m);return}
+      if(m.type==='OPEN'){const pc=this.newPc(),host='wg169sync-'+code;this.peer=host;this.answered=false;this.bind(pc.createDataChannel('sync'));await pc.setLocalDescription(await pc.createOffer());await link.gathered(pc);
+        this.ssend({type:'OFFER',dst:host,payload:{sdp:{type:'offer',sdp:pc.localDescription.sdp}}});
+        this.tm=setTimeout(()=>{if(!this.answered)this.ui('<span style="color:var(--red)">Kein Gerät mit diesem Code gefunden.</span> Ist auf dem anderen Gerät „Daten synchronisieren“ noch offen und die Zahl richtig?')},15000);return}
+      if(m.type==='ANSWER'&&m.payload&&this.pc){this.answered=true;clearTimeout(this.tm);await this.pc.setRemoteDescription(m.payload.sdp);this.ui('Verbinde …');
+        this.rt=setTimeout(()=>{if((!this.dc||this.dc.readyState!=='open')&&!this.got){this.ui('Direkte WLAN-Verbindung klappt nicht, nutze den Ersatzweg über den Kopplungs-Server …');this.relay=this.peer;this.ssend({type:'CANDIDATE',dst:this.peer,payload:{sy:'start'}});this.relayPush()}},8000)}
       if(m.type==='ERROR')this.ui('<span style="color:var(--red)">Server nicht erreichbar (kein Internet?).</span>')})},
   recv(txt){let d;try{d=JSON.parse(txt)}catch(e){this.ui('<span style="color:var(--red)">Daten unvollständig, bitte nochmal.</span>');return}
-    const r=syncMerge(d);this.got=r;try{this.dc.send('§OK')}catch(e){}this.done()},
+    const r=syncMerge(d);this.got=r;if(this.relay)this.ssend({type:'CANDIDATE',dst:this.relay,payload:{sy:'ok'}});else try{this.dc.send('§OK')}catch(e){}this.done()},
   done(){if(!this.sent||!this.got)return;const r=this.got;
     this.ui(!r.games&&!r.users&&!r.fines?'<b style="color:var(--green)">✓ Fertig.</b> Alles war schon auf dem gleichen Stand.':`<b style="color:var(--green)">✓ Fertig.</b> ${r.games} neue Spiele, ${r.users} neue Spieler${r.same?`, ${r.same} Spieler per Name zusammengeführt`:''}, ${r.fines} Kassen-Buchungen übernommen. Beide Geräte haben jetzt denselben Stand.`);
-    renderHome();if(!$('#stats').classList.contains('hide'))renderStats();setTimeout(()=>this.stop(true),800)},
-  stop(keepUi){clearTimeout(this.tm);clearInterval(this.hb);try{this.ws&&this.ws.close()}catch(e){}try{this.dc&&this.dc.close()}catch(e){}try{this.pc&&this.pc.close()}catch(e){}this.ws=this.dc=this.pc=null}};
+    renderHome();if(!$('#stats').classList.contains('hide'))renderStats();this.st2=setTimeout(()=>this.stop(true),800)},
+  qrA(){link.stopScan();const pc=this.newPc(true);this.bind(pc.createDataChannel('sync'));(async()=>{await pc.setLocalDescription(await pc.createOffer());await link.gathered(pc);const c=link.encode(pc.localDescription);
+    $('#syncQr').innerHTML='<div id="sqr" style="background:#fff;padding:10px;border-radius:12px"></div><p style="margin:6px 0 0">Mit Gerät B scannen. Danach zeigt B einen Code: <button data-act="syncqrscan">Antwort von B scannen</button></p>';link.qr($('#sqr'),c)})()},
+  qrB(){$('#syncQr').innerHTML='';link.scan(t=>this.qrGot(t))},
+  async qrGot(code){link.stopScan();try{const d=link.decode(code);
+    if(d.type==='offer'){const pc=this.newPc(true);pc.ondatachannel=e=>this.bind(e.channel);await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());await link.gathered(pc);
+      $('#scanBox').innerHTML='';$('#syncQr').innerHTML='<div id="sqr" style="background:#fff;padding:10px;border-radius:12px"></div><p style="margin:6px 0 0">Jetzt diesen Code mit Gerät A scannen („Antwort von B scannen“).</p>';link.qr($('#sqr'),link.encode(pc.localDescription));return}
+    if(d.type==='answer'&&this.pc){await this.pc.setRemoteDescription(d);$('#scanBox').innerHTML='';this.ui('Verbinde …')}}catch(e){this.ui('<span style="color:var(--red)">'+esc(e.message)+'</span>')}},
+  stop(keepUi){link.stopScan();clearTimeout(this.st2);clearTimeout(this.tm);clearTimeout(this.rt);this.relay=null;this.parts=null;clearInterval(this.hb);try{this.ws&&this.ws.close()}catch(e){}try{this.dc&&this.dc.close()}catch(e){}try{this.pc&&this.pc.close()}catch(e){}this.ws=this.dc=this.pc=null}};
 // merge another device's data: users with the same name are the same person, their ids are mapped onto ours
 function syncMerge(d){window.__syncing=true;try{return syncMerge0(d)}finally{window.__syncing=false}}
 function syncMerge0(d){let txt=JSON.stringify(d);const mine=new Map(users.filter(u=>!noTrack(u.id)).map(u=>[u.name.trim().toLowerCase(),u.id]));let same=0;
@@ -1966,6 +1985,9 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='scan')link.scan();
   if(a==='pasted'){const v=$('#pasteCode').value;if(v)link.got(v)}
   if(a==='guestOk'){const id='guest:'+b.dataset.n,nm=$('#gName').value.trim();cfg.gnames=cfg.gnames||{};if(nm)cfg.gnames[id]=nm;else delete cfg.gnames[id];if(!cfg.players.includes(id)&&cfg.players.length<8)cfg.players.push(id);store.set('cfg',cfg);closeMod();renderHome()}
+  if(a==='syncqra')sync.qrA();
+  if(a==='syncqrb')sync.qrB();
+  if(a==='syncqrscan')link.scan(t=>sync.qrGot(t));
   if(a==='syncgo')sync.join($('#syncIn').value);
   if(a==='syncstop'){sync.stop();closeMod()}
   if(a==='codego')link.codePhone($('#tvIn').value);
