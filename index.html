@@ -305,6 +305,19 @@ body.disp #tab-keys:not(#x),body.disp #tab-cam:not(#x),body.disp #gr:not(#x),bod
 .elo td.up{color:var(--green)}.elo td.dn{color:#ff6b6b}
 #spFav{max-width:230px}
 .pc .nm small.elo{color:var(--mute);font-weight:600;font-size:.85em}
+
+#stSel{display:none}
+body.phone #stSel{display:block;margin:4px 0 8px;font-weight:700}
+body.phone #stats .stabs{display:none!important}
+body.phone #stats>.top{flex-wrap:wrap;gap:6px}body.phone #stats>.top h2{font-size:24px}
+body.phone #stats>.top .row{flex-wrap:nowrap;gap:5px;width:100%}body.phone #stats>.top .row>*{flex:1}
+body.phone #stats>.top .row button,body.phone #stats>.top .row .btnlike{min-height:36px;padding:4px 6px;font-size:13px;width:100%;justify-content:center}
+body.phone .tabs:not(#x),body.phone #tab-cam:not(#x),body.phone #camToggle,body.phone #showHits,body.phone #miniB,body.phone #hitFx{display:none!important}
+body.phone[data-scr=game] #tab-keys:not(#x){display:flex!important}
+body.phone #modBox table{display:block;overflow-x:auto;font-size:13px;white-space:nowrap}
+body.phone .ctl{flex-wrap:wrap}body.phone .ctl>select{flex:1 1 45%;min-width:0}
+body.phone #spFav{max-width:none}
+body.phone .weak .pri{min-height:44px}
 </style>
 </head>
 <body>
@@ -321,11 +334,12 @@ body.disp #tab-keys:not(#x),body.disp #tab-cam:not(#x),body.disp #gr:not(#x),bod
             <button id="openStats">Statistik</button>
             <button id="pairPhone">Anzeige koppeln</button>
             <button id="beDisplay">Als Anzeige nutzen</button>
+            <button id="syncBtn">Daten synchronisieren</button>
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fxOn" style="width:22px;min-height:22px"> Animationen (Treffer, 120+, Sieg)</label>
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="busseOn" style="width:22px;min-height:22px"> Busse-Alarm bei Dart in der Wand</label>
             <label style="display:grid;gap:4px;font-weight:600">🎙️ Caller-Stimme<select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
             <button id="hueBtn">💡 Hue-Lampen (Polizeilicht)</button>
-            <small class="mute">Zweites Gerät im selben WLAN als großes Display: am Zähl-Gerät „Anzeige koppeln“, am anderen „Als Anzeige nutzen“. Kein Internet nötig.</small>
+            <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -346,8 +360,8 @@ body.disp #tab-keys:not(#x),body.disp #tab-cam:not(#x),body.disp #gr:not(#x),bod
       </div>
       <div><div class="lab">Spieler <span style="font-weight:400">(antippen, Reihenfolge = Wurfreihenfolge)</span></div><div id="ulist" class="chips"></div>
         <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="rnd" style="width:22px;min-height:22px"> Zufällige Startreihenfolge</label>
-        <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="team" style="width:22px;min-height:22px"> Doppel: 2 gegen 2 (Paare nach Reihenfolge: 1+2, 3+4 …)</label>
-        <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="bulloff" style="width:22px;min-height:22px"> Bull-Off um den Anwurf und im Entscheidungs-Leg</label>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="team" style="width:22px;min-height:22px"> Doppel 2 gegen 2 (Paare: 1+2, 3+4)</label>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="bulloff" style="width:22px;min-height:22px"> Bull-Off um den Anwurf</label>
         <div class="pl" style="margin-top:8px"><select id="botLvl" aria-label="Bot-Stärke"><option value="easy">Bot: Einfach</option><option value="mid" selected>Bot: Mittel</option><option value="hard">Bot: Schwer</option><option value="pro">Bot: Pro</option></select><button id="addBot">+ Bot</button><button id="addGuest" title="Gast ohne Statistik">+ Gast</button></div>
         <div class="pl" style="margin-top:8px"><input id="newU" placeholder="Neuer Spieler" aria-label="Name neuer Spieler" maxlength="24"><button id="addU">+ Anlegen</button></div></div>
       <div class="gorow"><button class="pri" id="go" style="min-height:56px;font-size:20px">Spiel starten</button><button id="tourBtn" style="min-height:56px" title="Turnier mit den gewählten Spielern">🏆 Turnier</button></div>
@@ -451,6 +465,7 @@ body.disp #tab-keys:not(#x),body.disp #tab-cam:not(#x),body.disp #gr:not(#x),bod
 
 <section id="stats" class="hide">
   <div class="top"><h2>Statistik</h2><div class="row"><button id="statsExp" title="Statistik als Datei sichern">⬇ Export</button><label id="statsImpL" style="display:inline-flex"><input type="file" id="statsImp" accept="application/json,.json" class="hide"><span role="button" tabindex="0" class="btnlike">⬆ Import</span></label><button id="statsReset">Zurücksetzen</button><button id="statsBack">Zurück</button></div></div>
+  <select id="stSel" aria-label="Bereich"><option value="ov">Spieler</option><option value="vs">Vergleich</option><option value="hm">Heatmap</option><option value="hi">Verlauf</option><option value="el">ELO-Rangliste</option><option value="ka">Bussen-Kasse</option></select>
   <div class="stabs" role="tablist"><button data-st="ov" class="on">Spieler</button><button data-st="vs">Vergleich</button><button data-st="hm">Heatmap</button><button data-st="hi">Verlauf</button><button data-st="el">ELO</button><button data-st="ka">Kasse</button></div>
   <div class="spane" id="st-ov"><div class="ctl"><select id="spU" aria-label="Spieler"></select><select id="spM" aria-label="Spielmodus"></select><select id="spFav" aria-label="Lieblings-Doppel" title="Lieblings-Doppel: Checkout-Wege enden ab Rest unter 130 wenn möglich darauf"><option value="0">Lieblings-Doppel: keins</option><option value="20">Lieblings-Doppel: D20</option><option value="19">Lieblings-Doppel: D19</option><option value="18">Lieblings-Doppel: D18</option><option value="17">Lieblings-Doppel: D17</option><option value="16">Lieblings-Doppel: D16</option><option value="15">Lieblings-Doppel: D15</option><option value="14">Lieblings-Doppel: D14</option><option value="13">Lieblings-Doppel: D13</option><option value="12">Lieblings-Doppel: D12</option><option value="11">Lieblings-Doppel: D11</option><option value="10">Lieblings-Doppel: D10</option><option value="9">Lieblings-Doppel: D9</option><option value="8">Lieblings-Doppel: D8</option><option value="7">Lieblings-Doppel: D7</option><option value="6">Lieblings-Doppel: D6</option><option value="5">Lieblings-Doppel: D5</option><option value="4">Lieblings-Doppel: D4</option><option value="3">Lieblings-Doppel: D3</option><option value="2">Lieblings-Doppel: D2</option><option value="1">Lieblings-Doppel: D1</option><option value="25">Lieblings-Doppel: Bull</option></select><button id="spDel" title="Spieler samt Statistik löschen">Spieler löschen</button></div><div id="spBox"></div></div>
   <div class="spane hide" id="st-vs"><div class="ctl"><select id="vsA" aria-label="Spieler 1"></select><span class="vs">gegen</span><select id="vsB" aria-label="Spieler 2"></select><select id="vsM" aria-label="Spielmodus"></select></div><div id="vsBox"></div></div>
@@ -1689,15 +1704,63 @@ $('#tEnd').onclick=()=>modal('<h3>Turnier beenden?</h3><p class="mute" style="ma
 window.__tour=tour;window.link=link;
 $('#go').onclick=()=>{if(!cfg.players.length)return;newGame();show('game')};
 $('#pairPhone').onclick=()=>{$('#menu').open=false;link.startPhone()};
+$('#syncBtn').onclick=()=>{$('#menu').open=false;sync.open()};
 $('#beDisplay').onclick=()=>{$('#menu').open=false;link.startDisplay()};
 $('#heatUser').onchange=renderHeat;
-$$('#stats [data-st]').forEach(b=>b.onclick=()=>{$$('#stats [data-st]').forEach(x=>x.classList.toggle('on',x===b));$$('#stats .spane').forEach(x=>x.classList.toggle('hide',x.id!=='st-'+b.dataset.st))});
+$('#stSel').onchange=()=>{const b=$(`#stats [data-st="${$('#stSel').value}"]`);if(b)b.click()};
+$$('#stats [data-st]').forEach(b=>b.onclick=()=>{$('#stSel').value=b.dataset.st;$$('#stats [data-st]').forEach(x=>x.classList.toggle('on',x===b));$$('#stats .spane').forEach(x=>x.classList.toggle('hide',x.id!=='st-'+b.dataset.st))});
 $('#openStats').onclick=()=>{$('#menu').open=false;renderStats();show('stats')};
 $('#modeSel').onchange=e=>{cfg.mode=e.target.value;store.set('cfg',cfg);renderHome()};
 document.addEventListener('click',e=>{const m=$('#menu');if(m&&m.open&&!m.contains(e.target))m.open=false});
 $('#statsBack').onclick=()=>{renderHome();show('home')};
+function statsData(){return{app:'wg169-stats',v:1,created:new Date().toISOString(),users,stats:store.get('stats',{}),games:gamesLog(),hist:store.get('hist',[]),heat:store.get('heat',{}),kasse:store.get('kasse',{b:[],p:[]}),dbl:store.get('dbl',{})}}
+/* ---------- Device sync: short code, then the data goes directly device to device ---------- */
+const sync={ws:null,pc:null,dc:null,buf:'',sent:false,got:false,
+  ui(h){const e=$('#syncSt');if(e)e.innerHTML=h},
+  open(){if(!link.ok())return modal('<h3>Hier nicht möglich</h3><p>Bitte die installierte App verwenden.</p><div class="row"><button data-act="close">OK</button></div>');
+    this.stop();modal(`<h3>Daten synchronisieren</h3><p style="margin:0">Gleicht Spiele, Spieler, Bussen-Kasse und Heatmap zwischen zwei Geräten ab. Danach haben beide denselben Stand, die ELO wird aus allen Spielen neu berechnet. Beide Geräte im selben WLAN.</p>
+      <div class="lab" style="margin-top:6px">Gerät A: diese Zahl auf dem anderen Gerät eingeben</div><div id="syncCode" class="tvcode"><span class="mute">Code wird erstellt …</span></div>
+      <div class="lab">Gerät B: Zahl vom anderen Gerät eingeben</div><div class="row" style="flex-wrap:nowrap"><input id="syncIn" inputmode="numeric" maxlength="4" placeholder="z. B. 4821" style="font:700 28px 'Barlow Condensed',sans-serif;letter-spacing:.2em;text-align:center;max-width:180px"><button class="pri" data-act="syncgo">Verbinden</button></div>
+      <div id="syncSt" class="mute"></div><div class="row"><button data-act="syncstop">Schliessen</button></div>`);this.host()},
+  sig(id,on){if(this.ws)try{this.ws.close()}catch(e){}clearInterval(this.hb);let ws;try{ws=new WebSocket(link.sigUrl(id))}catch(e){on({type:'ERROR'});return}this.ws=ws;
+    ws.onmessage=e=>{try{on(JSON.parse(e.data))}catch(x){}};ws.onerror=()=>on({type:'ERROR'});this.hb=setInterval(()=>{try{ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}')}catch(e){}},20000)},
+  ssend(o){try{this.ws&&this.ws.readyState===1&&this.ws.send(JSON.stringify(o))}catch(e){}},
+  newPc(){try{this.pc&&this.pc.close()}catch(e){}const pc=new RTCPeerConnection({iceServers:[]});this.pc=pc;return pc},
+  bind(dc){this.dc=dc;this.buf='';this.sent=false;this.got=false;dc.onopen=()=>{this.ui('Verbunden. Daten werden ausgetauscht …');this.push()};
+    dc.onmessage=e=>{const m=e.data;if(m==='§END'){this.recv(this.buf);this.buf=''}else if(m==='§OK'){this.sent=true;this.done()}else this.buf+=m}},
+  push(){const t=JSON.stringify(statsData()),N=60000;for(let i=0;i<t.length;i+=N)this.dc.send(t.slice(i,i+N));this.dc.send('§END')},
+  host(tries=0){const code=String(1000+Math.floor(Math.random()*9000));
+    this.sig('wg169sync-'+code,async m=>{
+      if(m.type==='OPEN'){const e=$('#syncCode');if(e)e.innerHTML=`<span class="tvc">${code}</span>`;return}
+      if(m.type==='ID-TAKEN'){if(tries<5)this.host(tries+1);return}
+      if(m.type==='ERROR'){const e=$('#syncCode');if(e)e.innerHTML='<span class="mute">Kein Code möglich (kein Internet?).</span>';return}
+      if(m.type==='OFFER'&&m.payload&&m.payload.sdp){const pc=this.newPc();pc.ondatachannel=e=>this.bind(e.channel);await pc.setRemoteDescription(m.payload.sdp);await pc.setLocalDescription(await pc.createAnswer());await link.gathered(pc);
+        this.ssend({type:'ANSWER',dst:m.src,payload:{sdp:{type:'answer',sdp:pc.localDescription.sdp}}});this.ui('Verbinde …')}})},
+  join(code){code=String(code||'').replace(/\D/g,'');if(code.length!==4){this.ui('<span style="color:var(--red)">Bitte die 4-stellige Zahl eingeben.</span>');return}
+    this.ui('Suche das andere Gerät …');
+    this.sig('wg169syncp-'+Math.random().toString(36).slice(2,10),async m=>{
+      if(m.type==='OPEN'){const pc=this.newPc();this.bind(pc.createDataChannel('sync'));await pc.setLocalDescription(await pc.createOffer());await link.gathered(pc);
+        this.ssend({type:'OFFER',dst:'wg169sync-'+code,payload:{sdp:{type:'offer',sdp:pc.localDescription.sdp}}});
+        this.tm=setTimeout(()=>{if(!this.dc||this.dc.readyState!=='open')this.ui('<span style="color:var(--red)">Kein Gerät mit diesem Code gefunden. Zahl prüfen, beide im selben WLAN?</span>')},15000);return}
+      if(m.type==='ANSWER'&&m.payload&&this.pc){await this.pc.setRemoteDescription(m.payload.sdp);this.ui('Verbinde …')}
+      if(m.type==='ERROR')this.ui('<span style="color:var(--red)">Server nicht erreichbar (kein Internet?).</span>')})},
+  recv(txt){let d;try{d=JSON.parse(txt)}catch(e){this.ui('<span style="color:var(--red)">Daten unvollständig, bitte nochmal.</span>');return}
+    const r=syncMerge(d);this.got=r;try{this.dc.send('§OK')}catch(e){}this.done()},
+  done(){if(!this.sent||!this.got)return;const r=this.got;
+    this.ui(!r.games&&!r.users&&!r.fines?'<b style="color:var(--green)">✓ Fertig.</b> Alles war schon auf dem gleichen Stand.':`<b style="color:var(--green)">✓ Fertig.</b> ${r.games} neue Spiele, ${r.users} neue Spieler${r.same?`, ${r.same} Spieler per Name zusammengeführt`:''}, ${r.fines} Kassen-Buchungen übernommen. Beide Geräte haben jetzt denselben Stand.`);
+    renderHome();if(!$('#stats').classList.contains('hide'))renderStats();setTimeout(()=>this.stop(true),800)},
+  stop(keepUi){clearTimeout(this.tm);clearInterval(this.hb);try{this.ws&&this.ws.close()}catch(e){}try{this.dc&&this.dc.close()}catch(e){}try{this.pc&&this.pc.close()}catch(e){}this.ws=this.dc=this.pc=null}};
+// merge another device's data: users with the same name are the same person, their ids are mapped onto ours
+function syncMerge(d){window.__syncing=true;try{return syncMerge0(d)}finally{window.__syncing=false}}
+function syncMerge0(d){let txt=JSON.stringify(d);const mine=new Map(users.filter(u=>!noTrack(u.id)).map(u=>[u.name.trim().toLowerCase(),u.id]));let same=0;
+  for(const u of d.users||[]){const k=(u.name||'').trim().toLowerCase(),id=mine.get(k);if(id&&id!==u.id&&u.id.length>=4){txt=txt.split(u.id).join(id);same++}}
+  d=JSON.parse(txt);const nU=(d.users||[]).filter(u=>!users.some(x=>x.id===u.id)).length,nG=gamesLog().length,nK=store.get('kasse',{b:[],p:[]});const k0=nK.b.length+nK.p.length;
+  for(const u of d.users||[]){const me=users.find(x=>x.id===u.id);if(me&&!me.fav&&u.fav)me.fav=u.fav}
+  impData=d;applyImport(true);const K=store.get('kasse',{b:[],p:[]});recC=null;
+  return{games:gamesLog().length-nG,users:nU,same,fines:K.b.length+K.p.length-k0}}
+window.__sync=sync;
 function statsExport(){const d=new Date(),pad=x=>String(x).padStart(2,'0'),name=`wg169-statistik-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
-  const data={app:'wg169-stats',v:1,created:d.toISOString(),users,stats:store.get('stats',{}),games:gamesLog(),hist:store.get('hist',[]),heat:store.get('heat',{}),kasse:store.get('kasse',{b:[],p:[]}),dbl:store.get('dbl',{})};
+  const data=statsData();
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),file=new File([blob],name,{type:'application/json'});
   (async()=>{try{if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)})()}
@@ -1713,7 +1776,7 @@ function applyImport(merge){const d=impData;if(!d)return;impData=null;
     const H=store.get('heat',{});for(const[k,v]of Object.entries(d.heat||{})){if(!H[k])H[k]=v;else if(add.length){const h=H[k];for(const[s2,c]of Object.entries(v.s||{}))h.s[s2]=Math.max(h.s[s2]||0,c);h.n=Math.max(h.n,v.n||0)}}store.set('heat',H)}
   if(merge&&d.dbl){const D=store.get('dbl',{});for(const[k,v]of Object.entries(d.dbl))if(!D[k])D[k]=v;store.set('dbl',D)}
   if(merge&&d.kasse){const K=store.get('kasse',{b:[],p:[]}),kb=new Set(K.b.map(x=>x.t+x.id)),kp=new Set(K.p.map(x=>x.t+x.id));K.b.push(...d.kasse.b.filter(x=>!kb.has(x.t+x.id)));K.p.push(...d.kasse.p.filter(x=>!kp.has(x.t+x.id)));store.set('kasse',K)}
-  closeMod();renderStats();renderHome()}
+  if(!window.__syncing){closeMod();renderStats();renderHome()}}
 $('#kaBox').addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const id=b.dataset.pay;
   modal(`<h3>${esc(uname(id))} bezahlt</h3><label>Betrag (${esc(fcfg().cur)})<input type="number" id="payAmt" min="0" step="0.5" value="${b.dataset.open}"></label><div class="row"><button class="pri" data-act="payOk" data-id="${id}">In die Kasse</button><button data-act="close">Abbrechen</button></div>`)});
 $('#kaBox').addEventListener('change',e=>{const t=e.target;if(!t.dataset.fine)return;cfg.fine={...fcfg(),v2:1,[t.dataset.fine]:t.dataset.fine==='cur'?(t.value.trim()||'CHF'):Math.max(0,+t.value||0)};store.set('cfg',cfg);renderKasse();$('#kaBox details').open=true});
@@ -1802,7 +1865,7 @@ function celebCheck(pi,lo0){const p=G.P[pi];
   if(G.legOver!=null&&lo0==null){const w=G.P[G.legOver],t=G.over?'gewinnt das Spiel!':'gewinnt das Leg!';setTimeout(()=>celebrate('win',w.name,t),250);return}
   const sc=p.last&&typeof p.last.score==='number'&&!p.last.darts.some(d=>d.bust)?p.last.score:0;
   if(sc>=120&&(G.cfg.mode==='x01'||SCORE_MODES.includes(G.cfg.mode)))setTimeout(()=>celebrate(sc>=180?'max':'high',String(sc),sc>=180?`Maximum! ${p.name}`:sc>=140?`Ton ${sc-100} · ${p.name}`:`Starke Aufnahme · ${p.name}`),1400)}
-function celebrate(kind,big,sub){const o=$('#celeb');if(!o)return;fxHide();clearTimeout(celT);cancelAnimationFrame(celRaf);
+function celebrate(kind,big,sub){const o=$('#celeb');if(!o)return;const scr=document.body.dataset.scr;if(scr!=='game'&&!(scr==='tour'&&kind==='win'))return;fxHide();clearTimeout(celT);cancelAnimationFrame(celRaf);
   o.className='c-'+kind;o.querySelector('.cico').textContent=kind==='win'?'🏆':kind==='max'?'🔥':'🎯';
   o.querySelector('.cbig').textContent=kind==='win'?big:big;o.querySelector('.csub').textContent=sub;
   const cv=$('#confetti'),x=cv.getContext('2d'),W0=cv.width=innerWidth,H0=cv.height=innerHeight;
@@ -1858,7 +1921,7 @@ const hue={c:store.get('hue',{ip:'',user:'',lights:[]}),
       $$('[data-hl]').forEach(x=>x.onchange=()=>{this.c.lights=$$('[data-hl]').filter(y=>y.checked).map(y=>y.dataset.hl);this.save()})}).catch(err=>{const e=$('#hueL');if(e)e.innerHTML=`<span style="color:var(--red)">Bridge nicht erreichbar (${esc(err.message||err)}). IP prüfen und den Zugriff auf das lokale Netzwerk erlauben.</span>`})}};
 $('#hueBtn').onclick=()=>{$('#menu').open=false;hue.ui()};
 $('#busseOn').checked=cfg.busse!==false;$('#busseOn').onchange=e=>{cfg.busse=e.target.checked;store.set('cfg',cfg)};
-function fxShow(){const H=hitDarts();if(!H||!H.darts.length||$('#game').classList.contains('hide'))return;const o=$('#hitFx');if(!o)return;
+function fxShow(){if(document.body.classList.contains('phone'))return;const H=hitDarts();if(!H||!H.darts.length||$('#game').classList.contains('hide'))return;const o=$('#hitFx');if(!o)return;
   clearTimeout(fxT);cancelAnimationFrame(fxRaf);
   const cols=['#1e6bd6','#f2b705','#e0e0e0'],k=H.darts.length-1,d=H.darts[k];let g='';
   H.darts.forEach((dd,i)=>{const[x,y]=dartPos(dd,i),X=x.toFixed(1),Y=(-y).toFixed(1),c=cols[i%3],nw=i===k;
@@ -1903,6 +1966,8 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='scan')link.scan();
   if(a==='pasted'){const v=$('#pasteCode').value;if(v)link.got(v)}
   if(a==='guestOk'){const id='guest:'+b.dataset.n,nm=$('#gName').value.trim();cfg.gnames=cfg.gnames||{};if(nm)cfg.gnames[id]=nm;else delete cfg.gnames[id];if(!cfg.players.includes(id)&&cfg.players.length<8)cfg.players.push(id);store.set('cfg',cfg);closeMod();renderHome()}
+  if(a==='syncgo')sync.join($('#syncIn').value);
+  if(a==='syncstop'){sync.stop();closeMod()}
   if(a==='codego')link.codePhone($('#tvIn').value);
   if(a==='linkcancel'){link.sigClose();link.stopScan();if(!link.dc||link.dc.readyState!=='open')link.close();closeMod()}
   if(a==='next')nextLeg();
@@ -1927,7 +1992,7 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
 $('#camScan').onclick=()=>cam.listCams(true);
 if(navigator.mediaDevices){navigator.mediaDevices.addEventListener?.('devicechange',()=>cam.listCams());cam.listCams()}
 $('#camSel').onchange=async e=>{store.set('camId',e.target.value);if(cam.live){cam.stopLive();await cam.startLive()}};
-window.addEventListener('resize',()=>document.body.classList.toggle('wide',innerWidth>=1000));document.body.classList.toggle('wide',innerWidth>=1000);
+const lay=()=>{document.body.classList.toggle('wide',innerWidth>=1000);document.body.classList.toggle('phone',innerWidth<=640)};window.addEventListener('resize',lay);lay();
 $('#camLive').onclick=()=>cam.live?cam.stopLive():cam.startLive();
 $('#photoBtn').onclick=()=>$('#photo').click();
 $('#photoBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#photo').click()}};
