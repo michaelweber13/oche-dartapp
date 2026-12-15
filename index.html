@@ -87,11 +87,12 @@ table.st{width:100%;border-collapse:collapse;font-size:15px}
 table.st td,table.st th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
 table.st td:first-child,table.st th:first-child{text-align:left}
 .scroll{overflow-x:auto}
+body.nocam #gr,body.nocam .tabs{display:none!important}body.nocam #tab-keys{display:block!important}
 body.disp .noDisp,body.disp .tabs,body.disp #tab-keys,body.disp #tab-cam{display:none!important}
 body.disp .pc .big{font-size:clamp(56px,14vw,160px)}body.disp .board{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;font-size:clamp(28px,5vw,56px)}
 @media(min-width:1000px){body.wide main.wrap{max-width:1600px}body.wide #gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
-body.wide #tab-cam{display:grid!important}body.wide .tabs{display:none}body.wide #tab-keys{display:block!important}body.wide #gr{position:sticky;top:12px}}
+body.wide #tab-cam{display:grid!important}body.wide .tabs{display:none}body.wide #tab-keys{display:block!important}body.wide #gr{position:sticky;top:12px}body.wide.nocam #gwrap{display:block;max-width:900px;margin:0 auto}}
 .slot.f{cursor:pointer}.slot.f:hover{outline:2px solid var(--red)}
 @media(prefers-reduced-motion:no-preference){.pc{transition:border-color .2s}}
 </style>
@@ -137,7 +138,7 @@ body.wide #tab-cam{display:grid!important}body.wide .tabs{display:none}body.wide
 <section id="game" class="hide">
   <div class="top">
     <div><h2 id="gTitle"></h2><small class="mute" id="gSub"></small> <small class="linkSt hide" style="color:var(--green);font-weight:600"></small></div>
-    <div class="row noDisp"><button id="undo">↶ Rückgängig</button><button id="quit">Beenden</button></div>
+    <div class="row noDisp"><button id="camToggle" title="Kamera ein- oder ausblenden">Kamera aus</button><button id="undo">↶ Rückgängig</button><button id="quit">Beenden</button></div>
   </div>
   <div id="gwrap"><div id="gl">
   <div class="board" id="pcs"></div>
@@ -1081,6 +1082,9 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.cla
   ['keys','cam'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab));
   $('#tab-cam').style.display=b.dataset.tab==='cam'?'grid':'';cam.draw()});
 $('#undo').onclick=undo;
+const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').textContent=v?'Kamera an':'Kamera aus';
+  if(v&&cam.live)cam.stopLive();if(!v)setTimeout(()=>cam.draw(),50)};
+$('#camToggle').onclick=()=>setNoCam(!document.body.classList.contains('nocam'));setNoCam(store.get('nocam',false));
 // correct any dart of the current (or just finished) turn: undo back to it, enter the right value, replay the rest
 let editIdx=-1,editMul=1;
 $('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link.disp)return;const i=+sl.dataset.slot,hd=!G.turn.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:G.turn;if(!td[i])return;
