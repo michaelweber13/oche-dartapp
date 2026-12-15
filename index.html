@@ -60,6 +60,11 @@ details.menu>summary::-webkit-details-marker{display:none}
 .slot{background:var(--card);border:1px dashed var(--line);border-radius:12px;min-height:58px;display:grid;place-items:center;font:700 28px "Barlow Condensed",sans-serif}
 .slot.f{border-style:solid}.slot.t{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hint{margin:8px 0;font-weight:600;min-height:24px}.hint b{color:var(--red)}
+.hintrow{display:flex;align-items:center;gap:8px}.hintrow .hint{flex:1}#showHits{min-height:36px;padding:0 10px;font-size:15px;white-space:nowrap}
+.hitbox{width:100%}.hitbox svg{width:100%;display:block}
+.dfly{animation:dfly .5s cubic-bezier(.15,.85,.3,1) both}@keyframes dfly{from{transform:translate(260px,-300px) scale(1.8);opacity:0}70%{opacity:1}to{transform:none;opacity:1}}
+.dlbl{animation:dlbl .35s ease-out both}@keyframes dlbl{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.dhit{animation:dhit .6s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes dhit{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(2.2)}}
 .tabs{display:flex;gap:6px;margin:10px 0}.tabs button{flex:1}
 .kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .kp button{font:700 24px "Barlow Condensed",sans-serif;min-height:52px}
@@ -146,13 +151,13 @@ body:not(.disp) .slot{min-height:50px}body:not(.disp) .hint{margin:6px 0}body:no
 <section id="game" class="hide">
   <div class="top">
     <div><h2 id="gTitle"></h2><small class="mute" id="gSub"></small> <small class="linkSt hide" style="color:var(--green);font-weight:600"></small></div>
-    <div class="row noDisp"><button id="camToggle" title="Kamera ein- oder ausblenden">Kamera aus</button><button id="undo">↶ Rückgängig</button><button id="quit">Beenden</button></div>
+    <div class="row noDisp"><button id="camToggle" title="Kamerabild ein- oder ausblenden, die Kamera zählt weiter">Kamerabild aus</button><button id="undo">↶ Rückgängig</button><button id="quit">Beenden</button></div>
   </div>
   <div id="gwrap"><div id="gl">
   <div class="board" id="pcs"></div>
   <div id="crk"></div>
   <div class="turn" id="turn"></div>
-  <div class="hint" id="hint"></div>
+  <div class="hintrow"><div class="hint" id="hint"></div><button id="showHits" class="noDisp" title="Treffer auf der Scheibe zeigen">🎯 Treffer</button></div>
   <div class="tabs" role="tablist">
     <button data-tab="cam">Kamera</button><button data-tab="keys" class="on">Tasten</button>
   </div>
@@ -417,7 +422,7 @@ function addDart0(d){
   snap();G.msg='';
   const p=G.P[G.cur],st=p.st,mode=G.cfg.mode;
   const pend=learn.pending;learn.pending=null;
-  d={n:d.n,m:d.n===0?1:d.m,pt:d.pt||null,src:d.src||'key',raw:d.raw||null};
+  d={n:d.n,m:d.n===0?1:d.m,pt:d.pt||null,src:d.src||'key',raw:d.raw||null,bp:d.bp||null};
   if(pend&&pend.cur===G.cur&&pend.len===G.turn.length&&Date.now()-pend.t<180000&&d.src!=='cam')learn.observe(pend.raw,d);
   G.turn.push(d);st.darts++;p.legD++;
   if(mode==='x01'){
@@ -740,14 +745,31 @@ function hfit(pairs){ // least-squares homography board->image with Hartley norm
   const mul=(A,B)=>{const C=new Array(9).fill(0);for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)C[i*3+j]+=A[i*3+k]*B[k*3+j];return C};
   const H=mul(mul(inv3(Tb),Hn),Ta);return H.map(x=>x/H[8]);
 }
-function rgClass(f,strict){const n=f.w*f.h,c=new Uint8Array(n),p=f.px,rs=strict?.62:.48,gs=strict?.5:.38;
+function rgClass(f,strict){const loose=strict==='loose';const n=f.w*f.h,c=new Uint8Array(n),p=f.px,rs=loose?.4:strict?.62:.48,gs=loose?.2:strict?.5:.38,smin=loose?16:26;
   for(let i=0;i<n;i++){const r=p[i*3],g=p[i*3+1],b=p[i*3+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx-mn;
-    if(mx<40||s<26)continue;const q=s/mx;
+    if(mx<40||s<smin)continue;const q=s/mx;
     let hue;if(mx===r)hue=((g-b)/s*60+360)%360;else if(mx===g)hue=(b-r)/s*60+120;else hue=(r-g)/s*60+240;
     if((hue<16||hue>328)&&q>=rs)c[i]=1;else if(hue>=80&&hue<=175&&q>=gs)c[i]=2}
   return c}
-function autoCal(f,up){const r1=autoCal1(f,up,false);if(r1.ok)return r1;const r2=autoCal1(f,up,true);return r2.ok||!r1.H?r2:r1}
-function autoCal1(f,up,strict){
+
+// RANSAC ellipse through the outermost red/green pixel per direction (= outer edge of the double ring); robust against logos and wall colour
+function conicFit(P){const N=Array.from({length:5},()=>new Float64Array(5)),v=new Float64Array(5);
+  for(const[x,y]of P){const r=[x*y,y*y,x,y,1],t=-x*x;for(let i=0;i<5;i++){v[i]+=r[i]*t;for(let j=0;j<5;j++)N[i][j]+=r[i]*r[j]}}
+  let q;try{q=solve(N.map(r=>[...r]),[...v])}catch(e){return null}if(!q||q.some(z=>!isFinite(z)))return null;
+  const[B,C,D,E,F]=q;if(B*B-4*C>=0)return null;const det=4*C-B*B,cx=(B*E-2*C*D)/det,cy=(B*D-2*E)/det;
+  const g=cx*cx+B*cx*cy+C*cy*cy-F;if(g<=0)return null;return{cx,cy,a:1/g,b:B/2/g,c:C/g}}
+function ellInit(pts,w){if(pts.length<20)return null;const rho=(e,[x,y])=>{const dx=x-e.cx,dy=y-e.cy;return Math.sqrt(e.a*dx*dx+2*e.b*dx*dy+e.c*dy*dy)};
+  let best=null,bn=0;for(let it=0;it<400;it++){const S=[];for(let k=0;k<5;k++)S.push(pts[(Math.random()*pts.length)|0]);const e=conicFit(S);if(!e)continue;
+    const ax=1/Math.sqrt(Math.min(e.a,e.c));if(!(ax>w*.03&&ax<w))continue;let n=0;for(const p of pts)if(Math.abs(rho(e,p)-1)<.035)n++;if(n>bn){bn=n;best=e}}
+  if(!best||bn<Math.max(16,pts.length*.3))return null;
+  let e=best;for(let r=0;r<3;r++){const inl=pts.filter(p=>Math.abs(rho(e,p)-1)<.03);const e2=conicFit(inl);if(!e2)break;e=e2}
+  // symmetric A with A^T Q A = I/170^2  ->  A = Q^(-1/2)/170
+  const tr=e.a+e.c,dt=e.a*e.c-e.b*e.b,l1=tr/2+Math.sqrt(tr*tr/4-dt),l2=tr/2-Math.sqrt(tr*tr/4-dt);let ux=e.b,uy=l1-e.a;if(Math.abs(ux)+Math.abs(uy)<1e-12){ux=1;uy=0}const un=Math.hypot(ux,uy);ux/=un;uy/=un;
+  const s1=1/Math.sqrt(l1)/170,s2=1/Math.sqrt(l2)/170;const A=[s1*ux*ux+s2*uy*uy,(s1-s2)*ux*uy,(s1-s2)*ux*uy,s1*uy*uy+s2*ux*ux];
+  return{cx:e.cx,cy:e.cy,A,n:bn}}
+function autoCal(f,up){const R=[];for(const st of [false,true,'loose'])for(const ne of [false,true]){const r=autoCal1(f,up,st,ne);if(r.ok)return r;R.push(r)}
+  return R.filter(r=>r.H).sort((a,b)=>(b.used||0)-(a.used||0))[0]||R[0]}
+function autoCal1(f,up,strict,noEll){
   const w=f.w,h=f.h,cls=rgClass(f,strict),rg=new Uint8Array(w*h);for(let i=0;i<rg.length;i++)rg[i]=cls[i]?1:0;
   let dil=rg;for(let k=Math.max(1,Math.round(w/420));k>0;k--)dil=morph(dil,w,h,1);
   const cs=group(comps(dil,w,h,30),w,Math.round(w/160));
@@ -756,12 +778,35 @@ function autoCal1(f,up,strict){
   for(const c of cs.slice(0,12)){let x0=1e9,y0=1e9,x1=-1,y1=-1,mx=0,my=0;for(const i of c.px){const x=i%w,y=(i/w)|0;mx+=x;my+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
     mx/=c.area;my/=c.area;const bw=x1-x0,bh=y1-y0;if(bw<w*.08||bh<h*.08)continue;
     const fill=c.area/(bw*bh);if(fill>.45)continue; // ring is sparse inside its box
+    // ring-likeness: pixels of a thin ring sit at a near-constant normalised radius of the blob's own ellipse
+    let qxx=0,qyy=0,qxy=0;for(const i of c.px){const dx=i%w-mx,dy=((i/w)|0)-my;qxx+=dx*dx;qyy+=dy*dy;qxy+=dx*dy}qxx/=c.area;qyy/=c.area;qxy/=c.area;
+    const qd=qxx*qyy-qxy*qxy;if(qd<=0)continue;const ia=qyy/qd,ib=-qxy/qd,ic=qxx/qd;let ok=0,k=0;
+    for(const i of c.px){if(k++%3)continue;const dx=i%w-mx,dy=((i/w)|0)-my,r2=(ia*dx*dx+2*ib*dx*dy+ic*dy*dy)/2;if(r2>.72&&r2<1.3)ok++}
+    const ring=ok/Math.ceil(c.area/3);
+    let gN=0,rN=0;for(const i of c.px){if(cls[i]===2)gN++;else if(cls[i]===1)rN++}
     const sc=bw*bh*(dil[(Math.round(my))*w+Math.round(mx)]?.3:1);if(sc>bs){bs=sc;best={c,mx,my}}}
+  // all green pixels of the frame (green hardly occurs outside the board): their centroid is close to the board centre
+  const GP=[];let gx=0,gy=0;for(let i=0;i<cls.length;i++)if(cls[i]===2){GP.push(i);gx+=i%w;gy+=(i/w)|0}
+  if(GP.length>=150){gx/=GP.length;gy/=GP.length;if(!best)best={c:{px:GP,area:GP.length},mx:gx,my:gy}}
   if(!best)return{ok:false,why:'Keine rot/grünen Ringe gefunden'};
   // affine guess: thin ring of mean r^2 E -> cov = A A^T * E/2
-  let sxx=0,syy=0,sxy=0;for(const i of best.c.px){const dx=i%w-best.mx,dy=((i/w)|0)-best.my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
-  const n=best.c.area,E=(170*170+162*162)/2;let a=2*sxx/n/E,b=2*sxy/n/E,d=2*syy/n/E;
-  const tr=a+d,det=a*d-b*b,s=Math.sqrt(Math.max(det,1e-9)),t=Math.sqrt(tr+2*s);const A=[(a+s)/t,b/t,b/t,(d+s)/t];
+  // robust outer boundary: per angle the outermost red/green pixel, then drop outliers (logos, stickers, rings merged into the blob)
+  const useG=false,srcPx=useG?GP:best.c.px;let cx=useG?gx:best.mx,cy=useG?gy:best.my,bnd=[];
+  for(let pass=0;pass<4;pass++){const NB=90,far=new Array(NB).fill(null);
+    for(const i of srcPx){if(cls[i]!==2)continue;const dx=i%w-cx,dy=((i/w)|0)-cy,dd=dx*dx+dy*dy,bi=Math.floor((Math.atan2(dy,dx)+Math.PI)/(2*Math.PI)*NB)%NB;if(!far[bi]||dd>far[bi][2])far[bi]=[dx,dy,dd]}
+    let pts=far.filter(Boolean);if(pass){const keep=bnd.length?bnd:pts;let qx=0,qy=0,qz=0;for(const[x,y]of keep){qx+=x*x;qy+=y*y;qz+=x*y}const N=keep.length;qx/=N;qy/=N;qz/=N;const D=qx*qy-qz*qz;
+      if(D>0){const ia=qy/D,ib=-qz/D,ic=qx/D;const rr=pts.map(([x,y])=>Math.sqrt((ia*x*x+2*ib*x*y+ic*y*y)/2));const sr=[...rr].sort((u,v)=>u-v),med=sr[sr.length>>1];pts=pts.filter((p,k)=>Math.abs(rr[k]/med-1)<.1)}}
+    if(pts.length<16)break;let ex=0,ey=0;for(const[x,y]of pts){ex+=x;ey+=y}ex/=pts.length;ey/=pts.length;cx+=ex;cy+=ey;bnd=pts.map(([x,y])=>[x-ex,y-ey])}
+  let a,b,d;
+  if(false&&bnd.length>=16){let qx=0,qy=0,qz=0;for(const[x,y]of bnd){qx+=x*x;qy+=y*y;qz+=x*y}const N=bnd.length,E=170*170;a=2*qx/N/E;b=2*qz/N/E;d=2*qy/N/E;best.mx=cx;best.my=cy}
+  else{let sxx=0,syy=0,sxy=0;for(const i of best.c.px){const dx=i%w-best.mx,dy=((i/w)|0)-best.my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy}
+    const n=best.c.area,E=(170*170+162*162)/2;a=2*sxx/n/E;b=2*sxy/n/E;d=2*syy/n/E}
+  let A;{const tr=a+d,det=a*d-b*b,s=Math.sqrt(Math.max(det,1e-9)),t=Math.sqrt(tr+2*s);A=[(a+s)/t,b/t,b/t,(d+s)/t]}
+  {const NB=120,far=[new Array(NB).fill(null),new Array(NB).fill(null)],ocx=GP.length>=150?gx:best.mx,ocy=GP.length>=150?gy:best.my;
+    for(let i=0;i<cls.length;i++){const c=cls[i];if(!c)continue;const dx=i%w-ocx,dy=((i/w)|0)-ocy,dd=dx*dx+dy*dy,bi=Math.floor((Math.atan2(dy,dx)+Math.PI)/(2*Math.PI)*NB)%NB,F=far[c-1];if(!F[bi]||dd>F[bi][2])F[bi]=[i%w+.5,((i/w)|0)+.5,dd]}
+    // second candidate per bin: outermost pixel of each colour that is still inside 1.3x the first guess (skips far wall pixels)
+    const gmax=far[1].map((p,k)=>Math.max(...[-2,-1,0,1,2].map(o=>{const q=far[1][(k+o+NB)%NB];return q?q[2]:0})));
+    const P=[...far[1].filter(Boolean),...far[0].filter((p,k)=>p&&gmax[k]>0&&p[2]<=gmax[k]*1.3)].map(p=>[p[0],p[1]]);const el=noEll?null:ellInit(P,w);if(el){A=el.A;best.mx=el.cx;best.my=el.cy}}
   let H=[A[0],-A[1],best.mx,A[2],-A[3],best.my,0,0,1];
   const at=(x,y)=>{const[u,v]=app(H,x,y),xi=Math.floor(u),yi=Math.floor(v);return xi<0||yi<0||xi>=w||yi>=h?-1:yi*w+xi};
   const EDGES=[[170,1],[162,-1],[107,1],[99,-1]]; // +1: red/green inside, -1: red/green outside
@@ -792,6 +837,11 @@ function autoCal1(f,up,strict){
           const l=clsAt(R,bd+de-.5)||clsAt(R,bd+de-1.25),r=clsAt(R,bd+de+.5)||clsAt(R,bd+de+1.25);
           if(l&&r&&l!==r&&(found===null||Math.abs(de)<Math.abs(found)))found=de}
         if(found!==null){const t=bd*Math.PI/180,t2=(bd+found)*Math.PI/180,q=app(H,R*Math.sin(t2),R*Math.cos(t2));for(let rep=0;rep<3;rep++)pairs.push([[R*Math.sin(t),R*Math.cos(t)],q])}}}
+      // black/white single segments: big, high-contrast wires -> strong rotation/centre constraints even at low resolution
+      const lum=(R,ad)=>{const ar=ad*Math.PI/180,[u,v]=app(H,R*Math.sin(ar),R*Math.cos(ar)),xi=Math.floor(u),yi=Math.floor(v);if(xi<0||yi<0||xi>=w||yi>=h)return null;const k=(yi*w+xi)*3;return f.px[k]+f.px[k+1]+f.px[k+2]};
+      for(let j=0;j<20;j++){const bd=bp+9+18*j;for(const R of [140,125,75,55]){let bg=0,bf=null;
+        for(let de=-4;de<=4;de+=.25){const l=lum(R,bd+de-.75),r=lum(R,bd+de+.75);if(l===null||r===null)continue;const g=Math.abs(l-r)-Math.abs(de)*6;if(g>bg){bg=g;bf=de}}
+        if(bf!==null&&bg>90){const t=bd*Math.PI/180,t2=(bd+bf)*Math.PI/180;const q=app(H,R*Math.sin(t2),R*Math.cos(t2));for(let rep=0;rep<2;rep++)pairs.push([[R*Math.sin(t),R*Math.cos(t)],q])}}}
     }
     let Hn=hfit(pairs);
     const res=pairs.map(([p,q])=>{const[u,v]=app(Hn,p[0],p[1]);return Math.hypot(u-q[0],v-q[1])});
@@ -881,7 +931,9 @@ const cam={
     const[rw,rh]=srcDims(this.sw,this.sh,this.o.rot),Wf=Math.min(1280,Math.round(rw)),k=rw/Wf;
     const f=grab(this.src,this.sw,this.sh,{...this.o,zoom:1,px:.5,py:.5},Wf);
     const r=autoCal(f,[0,-1]);
-    if(!r.ok){if(!quiet)this.status('Automatische Erkennung fehlgeschlagen: '+r.why+'. Licht verbessern, Scheibe ganz ins Bild oder manuell kalibrieren.');return r}
+    // small board in the frame: an unsure first fit is still good enough to zoom in and verify on the enlarged crop
+    const prov=!r.ok&&r.H&&r.rms<2&&r.used>=20;const o0={...this.o};
+    if(!r.ok&&!prov){if(!quiet)this.status('Automatische Erkennung fehlgeschlagen: '+r.why+'. Licht verbessern, Scheibe ganz ins Bild oder manuell kalibrieren.');return r}
     const Hr=mul3([k,0,0,0,k,0,0,0,1],r.H); // board -> rotated frame
     // auto zoom: board incl. numbers and flights (radius 260 mm) fills the frame
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let a=0;a<360;a+=10){const t=a*Math.PI/180,[u,v]=app(Hr,260*Math.sin(t),260*Math.cos(t));x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
@@ -891,7 +943,11 @@ const cam={
     this.saveO();$('#zoom').value=this.o.zoom;$('#panX').value=this.o.px;$('#panY').value=this.o.py;$('#zoomLbl').textContent=this.o.zoom.toFixed(1)+'×';$('#panRow').classList.toggle('hide',this.o.zoom<=1.01);
     this.setSource(this.src,this.sw,this.sh);
     let Hp=mul3(this.rotToProc(),Hr),fine=false;const h=this.vh();
-    if(this.o.zoom>1.15){ // second pass on the zoomed crop at higher resolution
+    if(prov){const r2=this.o.zoom>1.15?autoCal(grab(this.src,this.sw,this.sh,this.o,1280),[0,-1]):{ok:false};let okk=false;
+      if(r2.ok){const q=W/1280,H2=mul3([q,0,0,0,q,0,0,0,1],r2.H),[a1,b1]=app(H2,0,170),[a2,b2]=app(Hp,0,170);if(Math.hypot(a1-a2,b1-b2)<W*.08){Hp=H2;fine=true;okk=true}}
+      if(!okk){this.dbg2={r2why:r2.why,used:r2.used,rms:r2.rms,colorQ:r2.colorQ,phaseQ:r2.phaseQ,z:this.o.zoom};this.o={...o0};this.saveO();this.setSource(this.src,this.sw,this.sh);if(!quiet)this.status('Automatische Erkennung fehlgeschlagen: '+r.why+'. Kamera näher heranzoomen oder „Gitter anpassen“.');return r}
+      this.dbg2={fine,prov:true,used:r2.used,rms:r2.rms,colorQ:r2.colorQ,phaseQ:r2.phaseQ}}
+    if(!prov&&this.o.zoom>1.15){ // second pass on the zoomed crop at higher resolution
       const r2=autoCal(grab(this.src,this.sw,this.sh,this.o,1280),[0,-1]);
       if(r2.ok){const q=W/1280,H2=mul3([q,0,0,0,q,0,0,0,1],r2.H),[a1,b1]=app(H2,0,170),[a2,b2]=app(Hp,0,170);
         if(Math.hypot(a1-a2,b1-b2)<W*.05){Hp=H2;fine=true}}this.dbg2={fine,r2ok:r2.ok,why:r2.why,used:r2.used,rms:r2.rms,colorQ:r2.colorQ,phaseQ:r2.phaseQ}}
@@ -931,7 +987,7 @@ const cam={
     let ax=0,ay=0;{let mx=0,my=0;for(const i of c.px){mx+=i%W;my+=(i/W)|0}mx/=c.area;my/=c.area;const L=Math.hypot(t.x-mx,t.y-my);if(L>4){ax=(t.x-mx)/L;ay=(t.y-my)/L}}
     const raw={x:t.x,y:t.y,ax,ay,h:f.h};const lr=learn.get();if(lr.n&&(ax||ay)){t.x+=ax*lr.along;t.y+=ay*lr.along}
     const[bx,by]=app(this.Hi,t.x,t.y),s=scoreAt(bx,by);this.blobs.push(c.px);
-    const r=addDart({...s,pt:[t.x/W,t.y/f.h],src:'cam',raw});
+    const r=addDart({...s,pt:[t.x/W,t.y/f.h],src:'cam',raw,bp:[+bx.toFixed(1),+by.toFixed(1)]});
     this.status(`Erkannt: ${lbl(s)} (Sicherheit ${t.conf})`);return r},
   tick(){
     if(!this.live||!this.src.videoWidth)return;
@@ -1011,7 +1067,7 @@ const cam={
       if(bi<0&&this.Hi){const[bx,by]=app(this.Hi,u*W,v*c.height);if(Math.hypot(bx,by)<120)bi=4}
       this.drag=bi;this.dragFrom={u,v,h:this.cal.h.map(p=>[...p])};if(bi>=0)c.setPointerCapture(e.pointerId);this.draw();return}
     if(!this.Hi){this.status('Bitte zuerst „Scheibe erkennen“');return}
-    const[bx,by]=app(this.Hi,u*W,v*c.height),s=scoreAt(bx,by);const r=addDart({...s,pt:[u,v],src:'tap'});
+    const[bx,by]=app(this.Hi,u*W,v*c.height),s=scoreAt(bx,by);const r=addDart({...s,pt:[u,v],src:'tap',bp:[+bx.toFixed(1),+by.toFixed(1)]});
     this.status(`Manuell gesetzt: ${lbl(s)}`);if(this.last)this.ref=this.last;
     if(r&&r.ended){if(this.live)this.state='wait';else{this.ref=this.empty;this.blobs=[]}}this.draw()},
   move(e){if(this.drag<0)return;const[u,v]=this.pos(e),cl=z=>Math.min(1,Math.max(0,z));
@@ -1175,8 +1231,27 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.cla
 // user undo: also takes back the bot darts thrown since, so the bot does not just throw again
 function userUndo(){clearTimeout(botT);botT=null;let k=0;do{const d=lastDart(G);if(!hist.length)break;undo();if(!d||d.src!=='bot')break}while(++k<30)}
 $('#undo').onclick=userUndo;
-const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').textContent=v?'Kamera an':'Kamera aus';
-  if(v&&cam.live)cam.stopLive();if(!v)setTimeout(()=>cam.draw(),50)};
+// animated hits on a virtual board: current turn, or the turn that just ended
+function hitDarts(){if(!G)return null;if(G.turn.length)return{p:G.P[G.cur],darts:G.turn};if(G.hold&&G.hold.darts&&G.hold.darts.length)return{p:G.P[G.hold.p],darts:G.hold.darts};
+  let best=null;for(const p of G.P)if(p.last&&(!best||(p.last.t||0)>(best.last.t||0)))best=p;return best?{p:best,darts:best.last.darts}:null}
+function dartPos(d,k){if(d.bp)return d.bp;let h=0;const str=(d.n*7+d.m*13+k*31);h=((str*9301+49297)%233280)/233280;
+  if(d.n===0){const a=(h*300+30)*Math.PI/180;return[185*Math.sin(a),185*Math.cos(a)]}
+  if(d.n===25)return d.m===2?[(h-.5)*6,(h-.3)*5]:[11*Math.sin(h*6.28),11*Math.cos(h*6.28)];
+  const i=ORDER.indexOf(d.n),a=(i*18+(h-.5)*10)*Math.PI/180,r=d.m===3?103:d.m===2?166:(k%2?70:135);return[r*Math.sin(a),r*Math.cos(a)]}
+function showHits(){const H=hitDarts();if(!H||!H.darts.length){modal('<p style="margin:0">Noch keine Darts in dieser Aufnahme.</p><div class="row"><button data-act="close">OK</button></div>');return}
+  const cols=['#1e6bd6','#f2b705','#e0e0e0'];let g='';
+  H.darts.forEach((d,k)=>{const[x,y]=dartPos(d,k),X=x.toFixed(1),Y=(-y).toFixed(1),del=(k*.55).toFixed(2),c=cols[k%3];
+    g+=`<g transform="translate(${X} ${Y})"><circle class="dhit" r="10" fill="none" stroke="#fff" stroke-width="3" style="animation-delay:${(+del+.45).toFixed(2)}s"/>
+      <g class="dfly" style="animation-delay:${del}s"><g transform="rotate(-38)">
+        <line x1="0" y1="0" x2="16" y2="0" stroke="#c9ccd3" stroke-width="2"/><rect x="16" y="-3.2" width="30" height="6.4" rx="2" fill="#3a3d44"/>
+        <line x1="46" y1="0" x2="64" y2="0" stroke="#111" stroke-width="3"/><path d="M60 0 L88 -15 L92 -15 L80 0 L92 15 L88 15 Z" fill="${c}" stroke="#111" stroke-width="1"/></g></g>
+      <g class="dlbl" style="animation-delay:${(+del+.45).toFixed(2)}s"><rect x="-24" y="14" width="48" height="24" rx="6" fill="#111" opacity=".85"/><text x="0" y="31" fill="#fff" font-family="Barlow Condensed" font-weight="700" font-size="18" text-anchor="middle">${lbl(d)}</text></g></g>`});
+  const svg=boardSVG('hb').replace('<g id="hbM"></g>',`<g id="hbM">${g}</g>`);
+  modal(`<h3 style="margin:0">${esc(H.p.name)}: ${H.darts.map(lbl).join(' · ')}</h3><div class="hitbox">${svg}</div><div class="row"><button class="pri" id="hitAgain">Nochmal</button><button data-act="close">Schließen</button></div>`);
+  $('#hitAgain').onclick=()=>showHits()}
+$('#showHits').onclick=showHits;
+const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').textContent=v?'Kamerabild an':'Kamerabild aus';
+  if(!v)setTimeout(()=>cam.draw(),50)};
 $('#camToggle').onclick=()=>setNoCam(!document.body.classList.contains('nocam'));setNoCam(store.get('nocam',false));
 // correct any dart of the current (or just finished) turn: undo back to it, enter the right value, replay the rest
 let editIdx=-1,editMul=1;
