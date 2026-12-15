@@ -304,6 +304,7 @@ body.disp #tab-keys:not(#x),body.disp #tab-cam:not(#x),body.disp #gr:not(#x),bod
 #tvT .mq i{font-style:normal;color:var(--red)}@keyframes mq{to{transform:translateX(-50%)}}
 .elo td.up{color:var(--green)}.elo td.dn{color:#ff6b6b}
 #spFav{max-width:230px}
+.pc .nm small.elo{color:var(--mute);font-weight:600;font-size:.85em}
 </style>
 </head>
 <body>
@@ -589,7 +590,7 @@ if(!users){ // migrate from name-based version
 }
 cfg.players=(cfg.players||[]).filter(id=>noTrack(id)||users.some(u=>u.id===id));
 cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,fields:5,dtarget:16,dmin:5,...cfg};
-const uname0=id=>isBot(id)?'Bot '+botLvl(id).n:isGuest(id)?'Gast '+id.slice(6):users.find(u=>u.id===id)?.name||(window.link&&link.names&&link.names[id])||'Gast';
+const uname0=id=>isBot(id)?'Bot '+botLvl(id).n:isGuest(id)?((cfg.gnames||{})[id]||'Gast '+id.slice(6)):users.find(u=>u.id===id)?.name||(window.link&&link.names&&link.names[id])||'Gast';
 const isTeam=id=>typeof id==='string'&&id.startsWith('team:'),teamIds=id=>id.slice(5).split('+');
 const uname=id=>isTeam(id)?teamIds(id).map(uname0).join(' & '):uname0(id);
 const thrId=p=>p.members?p.members[p.mi||0]:p.id,thrName=p=>p.members?uname0(p.members[p.mi||0]):p.name;
@@ -631,6 +632,7 @@ function newGame(){
   G={cfg:JSON.parse(JSON.stringify(cfg)),cur:0,starter:0,leg:1,turn:[],over:false,legOver:null,msg:'',
     P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
+  G.nm={};G.elo={};try{const E=Object.fromEntries(eloCalc().map(r=>[r.id,Math.round(r.e)]));for(const p of G.P)for(const x of p.members||[p.id]){G.nm[x]=uname0(x);const e=isBot(x)?(BOT_ELO[x.split(':')[1]]||900):E[x];if(e!=null)G.elo[x]=e}}catch(e){}
   resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`; render();if(G.cfg.bulloff&&G.P.length>1)setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300);
 }
 function resetLeg(){
@@ -856,6 +858,7 @@ function renderHome(){
 }
 function show(id){document.body.dataset.scr=id;wake.set(id==='game');if(id!=='game'){const c=$('#celeb');if(c&&c.className!=='hide'){c.className='hide'}}['home','game','stats','tour'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
 
+const nmOf=id=>G&&G.nm&&G.nm[id]||uname0(id),eloOf=id=>G&&G.elo&&G.elo[id]!=null?` <small class="elo">(${G.elo[id]})</small>`:'';
 function render(){
   if(!G)return;setTimeout(miniBoard,0);
   const mode=G.cfg.mode,mr=maxRounds();
@@ -874,7 +877,7 @@ function render(){
     else{big=p.sc;sub=`Darts ${p.legD}`}
     const lw=+G.cfg.sets>0?(p.sl||0):p.legs,legs=(+G.cfg.sets>0?`<span class="setb">Sets ${p.sets||0}</span>`:'')+(+G.cfg.legs>1?`<span class="legs">${[...Array(+G.cfg.legs)].map((_,k)=>`<i class="${k<lw?'w':''}"></i>`).join('')}</span>`:'');
     const last=p.last?`Zuletzt: ${p.last.darts.map(lbl).join(' ')}${p.last.darts.some(d=>d.bust)?' · Bust':mode==='revier'?'':' = '+p.last.score}`:'&nbsp;';
-    return `<div class="pc ${i===G.cur&&G.legOver==null?'act':''}" style="${mode==='killer'&&p.lives<=0?'opacity:.45':''}"><div class="nm"><span>${p.members?p.members.map((m,k)=>k===(p.mi||0)&&i===G.cur?`<b class="thr">▶ ${esc(uname0(m))}</b>`:esc(uname0(m))).join(' & '):esc(p.name)}</span><span class="lgs">${legs}</span></div><div class="big num" style="${mode==='killer'?'color:var(--red);font-size:40px':''}">${big}</div><div class="lt">${sub}</div><div class="lt">${last}</div></div>`}).join('');
+    return `<div class="pc ${i===G.cur&&G.legOver==null?'act':''}" style="${mode==='killer'&&p.lives<=0?'opacity:.45':''}"><div class="nm"><span>${p.members?p.members.map((m,k)=>k===(p.mi||0)&&i===G.cur?`<b class="thr">▶ ${esc(nmOf(m))}</b>${eloOf(m)}`:esc(nmOf(m))+eloOf(m)).join(' & '):esc(p.name)+eloOf(p.id)}</span><span class="lgs">${legs}</span></div><div class="big num" style="${mode==='killer'?'color:var(--red);font-size:40px':''}">${big}</div><div class="lt">${sub}</div><div class="lt">${last}</div></div>`}).join('');
   if(mode==='cricket'){
     $('#crk').innerHTML=`<div class="scroll"><table class="cricket"><tr><th></th>${G.P.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr>${CR.map(n=>`<tr><td>${n===25?'Bull':n}</td>${G.P.map(p=>{const m=p.marks[n];return `<td class="${m>=3?'cl':''}">${['·','/','✕','Ⓧ'][m]}</td>`}).join('')}</tr>`).join('')}</table></div>`;
   }else if(mode==='split'){
@@ -1632,7 +1635,7 @@ const addUser=()=>{const n=$('#newU').value.trim();if(!n)return;
   if(!cfg.players.includes(u.id)&&cfg.players.length<8)cfg.players.push(u.id);
   store.set('cfg',cfg);$('#newU').value='';renderHome()};
 $('#addU').onclick=addUser;
-$('#addGuest').onclick=()=>{if(cfg.players.length>=8)return;let n=1;while(cfg.players.includes('guest:'+n))n++;cfg.players.push('guest:'+n);store.set('cfg',cfg);renderHome()};
+$('#addGuest').onclick=()=>{if(cfg.players.length>=8)return;let n=1;while(cfg.players.includes('guest:'+n))n++;modal(`<h3>Gast hinzufügen</h3><p class="mute" style="margin:0">Gäste spielen normal mit, landen aber nicht in der Statistik.</p><label>Name<input id="gName" maxlength="24" placeholder="Gast ${n}"></label><div class="row"><button class="pri" data-act="guestOk" data-n="${n}">Hinzufügen</button><button data-act="close">Abbrechen</button></div>`);setTimeout(()=>$('#gName')&&$('#gName').focus(),50)};
 $('#addBot').onclick=()=>{const id='bot:'+$('#botLvl').value;if(!cfg.players.includes(id)&&cfg.players.length<8)cfg.players.push(id);store.set('cfg',cfg);renderHome()};
 $('#newU').onkeydown=e=>{if(e.key==='Enter')addUser()};
 /* ---------- Tournament ---------- */
@@ -1899,6 +1902,7 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='close')closeMod();
   if(a==='scan')link.scan();
   if(a==='pasted'){const v=$('#pasteCode').value;if(v)link.got(v)}
+  if(a==='guestOk'){const id='guest:'+b.dataset.n,nm=$('#gName').value.trim();cfg.gnames=cfg.gnames||{};if(nm)cfg.gnames[id]=nm;else delete cfg.gnames[id];if(!cfg.players.includes(id)&&cfg.players.length<8)cfg.players.push(id);store.set('cfg',cfg);closeMod();renderHome()}
   if(a==='codego')link.codePhone($('#tvIn').value);
   if(a==='linkcancel'){link.sigClose();link.stopScan();if(!link.dc||link.dc.readyState!=='open')link.close();closeMod()}
   if(a==='next')nextLeg();
