@@ -35,7 +35,14 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 /* home */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
 .hero svg{width:100%;max-width:520px;display:block;margin:auto}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:300px}}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+details.menu{position:relative;background:none;border:0;padding:0}
+details.menu>summary{list-style:none;min-height:44px;display:grid;place-items:center;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);white-space:nowrap}
+details.menu>summary::-webkit-details-marker{display:none}
+.menuBox{position:absolute;right:0;top:50px;z-index:30;width:250px;display:grid;gap:8px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}#x01opt{display:contents}
+.cset>div{display:grid;gap:10px;padding:8px 0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:14px}.hero svg{max-width:190px}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px}
 .lab{font-weight:600;font-size:14px;color:var(--mute);margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -80,11 +87,11 @@ table.st{width:100%;border-collapse:collapse;font-size:15px}
 table.st td,table.st th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
 table.st td:first-child,table.st th:first-child{text-align:left}
 .scroll{overflow-x:auto}
-body.disp .noDisp,body.disp .tabs,body.disp #tab-keys,body.disp #tab-tap,body.disp #tab-cam{display:none!important}
+body.disp .noDisp,body.disp .tabs,body.disp #tab-keys,body.disp #tab-cam{display:none!important}
 body.disp .pc .big{font-size:clamp(56px,14vw,160px)}body.disp .board{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 body.disp .hint{font-size:clamp(18px,3vw,32px)}body.disp .slot{min-height:80px;font-size:clamp(28px,5vw,56px)}
 @media(min-width:1000px){body.wide main.wrap{max-width:1600px}body.wide #gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
-body.wide #tab-cam{display:grid!important}body.wide .tabs [data-tab=cam]{display:none}body.wide #gr{position:sticky;top:12px}}
+body.wide #tab-cam{display:grid!important}body.wide .tabs{display:none}body.wide #tab-keys{display:block!important}body.wide #gr{position:sticky;top:12px}}
 .slot.f{cursor:pointer}.slot.f:hover{outline:2px solid var(--red)}
 @media(prefers-reduced-motion:no-preference){.pc{transition:border-color .2s}}
 </style>
@@ -96,30 +103,32 @@ body.wide #tab-cam{display:grid!important}body.wide .tabs [data-tab=cam]{display
   <div class="hero">
     <div id="heroBoard"></div>
     <div class="panel">
-      <div>
-        <h1>WG 169</h1>
-        <p class="mute" style="margin:4px 0 0">Dartzähler mit Kamera-Erkennung, Statistik und Checkout-Hilfe.</p>
+      <div class="hdr">
+        <div><h1>WG 169</h1><p class="mute" style="margin:2px 0 0">Dartzähler mit Kamera-Erkennung</p></div>
+        <details class="menu" id="menu"><summary aria-label="Menü öffnen">☰ Menü</summary>
+          <div class="menuBox">
+            <button id="openStats">Statistik</button>
+            <button id="pairPhone">Anzeige koppeln</button>
+            <button id="beDisplay">Als Anzeige nutzen</button>
+            <small class="mute">Zweites Gerät im selben WLAN als großes Display: am Zähl-Gerät „Anzeige koppeln“, am anderen „Als Anzeige nutzen“. Kein Internet nötig.</small>
+          </div></details>
       </div>
-      <div><div class="lab">Spielmodus</div><div class="chips" id="modes"></div></div>
-      <div id="x01opt" class="row">
-        <div style="flex:1 1 120px"><div class="lab">Startpunkte</div>
-          <select id="start"><option>301</option><option selected>501</option><option>701</option><option>170</option></select></div>
-        <div style="flex:1 1 140px"><div class="lab">Check-out</div>
-          <select id="out"><option value="double" selected>Double Out</option><option value="master">Master Out</option><option value="single">Single Out</option></select></div>
-        <div style="flex:1 1 140px"><div class="lab">Check-in</div>
-          <select id="din"><option value="0" selected>Straight In</option><option value="1">Double In</option></select></div>
+      <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
+        <p id="rules" class="mute" style="margin:6px 0 0;font-size:14px"></p></div>
+      <div class="opts">
+        <div id="x01opt">
+          <div><div class="lab">Startpunkte</div><select id="start"><option>301</option><option selected>501</option><option>701</option><option>170</option></select></div>
+          <div><div class="lab">Check-out</div><select id="out"><option value="double" selected>Double Out</option><option value="master">Master Out</option><option value="single">Single Out</option></select></div>
+          <div><div class="lab">Check-in</div><select id="din"><option value="0" selected>Straight In</option><option value="1">Double In</option></select></div>
+        </div>
+        <div id="rndOpt" class="hide"><div class="lab">Runden</div><select id="rounds"></select></div>
+        <div id="elimOpt" class="hide"><div class="lab">Zielpunkte</div><select id="etarget"><option>301</option><option>501</option></select></div>
+        <div id="killOpt" class="hide"><div class="lab">Leben</div><select id="lives"><option>3</option><option>5</option></select></div>
+        <div><div class="lab">Legs zum Sieg</div><select id="legs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
       </div>
-      <div id="rndOpt" class="hide" style="max-width:200px"><div class="lab">Runden</div><select id="rounds"></select></div>
-      <div id="elimOpt" class="hide" style="max-width:200px"><div class="lab">Zielpunkte</div><select id="etarget"><option>301</option><option>501</option></select></div>
-      <div id="killOpt" class="hide" style="max-width:200px"><div class="lab">Leben</div><select id="lives"><option>3</option><option>5</option></select></div>
-      <p id="rules" class="mute" style="margin:0;font-size:15px"></p>
-      <div style="max-width:200px"><div class="lab">Legs zum Sieg</div>
-        <select id="legs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div><div class="lab">Spieler (antippen zum Auswählen, Reihenfolge = Wurfreihenfolge)</div><div id="ulist" class="chips"></div>
-        <div class="pl" style="margin-top:8px"><input id="newU" placeholder="Neuer Benutzer" aria-label="Name neuer Benutzer" maxlength="24"><button id="addU">Anlegen</button></div></div>
-      <div class="row"><button class="pri" id="go" style="flex:1">Spiel starten</button><button id="openStats">Statistik</button></div>
-      <div class="row"><button id="pairPhone" style="flex:1">Anzeige koppeln</button><button id="beDisplay" style="flex:1">Als Anzeige nutzen</button></div>
-      <small class="mute">Zweites Gerät im selben WLAN als großes Display: am Zähl-Handy „Anzeige koppeln“, am anderen Gerät „Als Anzeige nutzen“. Kein Internet nötig.</small>
+      <div><div class="lab">Spieler <span style="font-weight:400">(antippen, Reihenfolge = Wurfreihenfolge)</span></div><div id="ulist" class="chips"></div>
+        <div class="pl" style="margin-top:8px"><input id="newU" placeholder="Neuer Spieler" aria-label="Name neuer Spieler" maxlength="24"><button id="addU">+ Anlegen</button></div></div>
+      <button class="pri" id="go" style="min-height:56px;font-size:20px">Spiel starten</button>
       <small class="linkSt hide" style="color:var(--green);font-weight:600"></small>
     </div>
   </div>
@@ -136,13 +145,12 @@ body.wide #tab-cam{display:grid!important}body.wide .tabs [data-tab=cam]{display
   <div class="turn" id="turn"></div>
   <div class="hint" id="hint"></div>
   <div class="tabs" role="tablist">
-    <button data-tab="cam">Kamera</button><button data-tab="keys" class="on">Tasten</button><button data-tab="tap">Scheibe</button>
+    <button data-tab="cam">Kamera</button><button data-tab="keys" class="on">Tasten</button>
   </div>
   <div id="tab-keys">
     <div class="mul"><button data-m="1" class="on">Single</button><button data-m="2" class="d">Double</button><button data-m="3" class="t">Triple</button></div>
     <div class="kp" id="kp"></div>
   </div>
-  <div id="tab-tap" class="hide"><div class="tapb" id="tapBoard"></div><p class="mute" style="text-align:center;margin:6px 0">Tippe dorthin, wo der Dart steckt. Daneben zählt als Miss.</p></div>
   </div><div id="gr">
   <div id="tab-cam" class="hide" style="display:grid;gap:10px">
     <div class="row"><label style="flex:1 1 220px"><span class="lab">Kamera</span><select id="camSel"><option value="">Rückkamera (Standard)</option></select></label></div>
@@ -161,7 +169,7 @@ body.wide #tab-cam{display:grid!important}body.wide .tabs [data-tab=cam]{display
       <small class="mute" style="flex-basis:100%">Rote Punkte ziehen. In die Mitte der Scheibe tippen und ziehen verschiebt das ganze Gitter. Die Lupe hilft beim genauen Setzen.</small>
     </div>
     <div id="camNote" class="note hide"></div>
-    <div class="panel" style="padding:12px;gap:10px">
+    <details class="cset"><summary>Erkennung: Kameraposition, Zoom, Empfindlichkeit</summary><div>
       <div class="row">
         <div style="flex:1 1 150px"><div class="lab">Kamera steht (wird beim Erkennen gesetzt)</div>
           <select id="side"><option value="auto">Mittig / unbekannt</option><option value="left">Links von der Scheibe</option><option value="right">Rechts von der Scheibe</option><option value="bottom">Unterhalb</option><option value="top">Oberhalb</option></select></div>
@@ -178,11 +186,13 @@ body.wide #tab-cam{display:grid!important}body.wide .tabs [data-tab=cam]{display
         <small class="mute">Erkennt sie Darts nicht: höher. Erkennt sie Schatten oder Rauschen als Dart: niedriger.</small></label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dbg" style="width:22px;min-height:22px"> Erkennung anzeigen (rot = Veränderung gegenüber Referenz)</label>
       <div id="dbgInfo" class="mute" style="font-size:13px"></div>
+    </div></details>
+    <details class="cset"><summary>Lernen und Trainingsmodus</summary><div>
       <div class="row"><small id="learnInfo" class="mute" style="flex:1"></small><button id="learnReset" style="min-height:36px">Gelerntes zurücksetzen</button></div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="trainOn" style="width:22px;min-height:22px"> Trainingsmodus: Kamerabilder und richtige Punkte sammeln</label>
       <small class="mute">Spiel normal und korrigiere falsch erkannte Darts. Jede Aufnahme wird mit Bild gespeichert (nur auf diesem Gerät). Danach exportieren und die Datei an Claude schicken.</small>
       <div class="row"><small id="trainInfo" class="mute" style="flex:1"></small><button id="trainExp" style="min-height:36px">Exportieren</button><button id="trainDel" style="min-height:36px">Löschen</button></div>
-    </div>
+    </div></details>
     <details><summary>Feineinstellungen und Anleitung</summary>
       <div style="display:grid;gap:10px;padding:8px 0">
         <div class="row"><button id="rotBtn">Bild drehen ↻</button><span id="rotLbl" class="mute" style="font-size:14px"></span><small class="mute" style="flex-basis:100%">Nur nötig, wenn das Kamerabild schief/seitlich angezeigt wird. Hoch- oder Querformat stellst du ein, indem du das Handy einfach hoch oder quer hinstellst.</small></div>
@@ -449,7 +459,7 @@ function saveResult(){
 
 /* ---------- Rendering ---------- */
 function renderHome(){
-  $('#modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-mode="${k}" class="${cfg.mode===k?'on':''}">${v}</button>`).join('');
+  $('#modeSel').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${cfg.mode===k?'selected':''}>${v}</option>`).join('');
   $('#x01opt').classList.toggle('hide',cfg.mode!=='x01');
   const ro=cfg.mode==='shanghai'?[7,10,20]:cfg.mode==='high'?[5,7,10,15,20]:null;
   $('#rndOpt').classList.toggle('hide',!ro);
@@ -1050,9 +1060,11 @@ const addUser=()=>{const n=$('#newU').value.trim();if(!n)return;
 $('#addU').onclick=addUser;
 $('#newU').onkeydown=e=>{if(e.key==='Enter')addUser()};
 $('#go').onclick=()=>{if(!cfg.players.length)return;newGame();show('game')};
-$('#pairPhone').onclick=()=>link.startPhone();
-$('#beDisplay').onclick=()=>link.startDisplay();
-$('#openStats').onclick=()=>{renderStats();show('stats')};
+$('#pairPhone').onclick=()=>{$('#menu').open=false;link.startPhone()};
+$('#beDisplay').onclick=()=>{$('#menu').open=false;link.startDisplay()};
+$('#openStats').onclick=()=>{$('#menu').open=false;renderStats();show('stats')};
+$('#modeSel').onchange=e=>{cfg.mode=e.target.value;store.set('cfg',cfg);renderHome()};
+document.addEventListener('click',e=>{const m=$('#menu');if(m&&m.open&&!m.contains(e.target))m.open=false});
 $('#statsBack').onclick=()=>{renderHome();show('home')};
 $('#stT').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;
   modal(`<h3>Benutzer „${esc(uname(b.dataset.del))}“ samt Statistik löschen?</h3><div class="row"><button class="pri" data-act="deluser" data-id="${b.dataset.del}">Löschen</button><button data-act="close">Abbrechen</button></div>`)};
@@ -1065,12 +1077,8 @@ const setMul1=()=>{mul=1;$$('.mul button').forEach(x=>x.classList.toggle('on',x.
 $('#kp').onclick=e=>{const b=e.target.closest('button');if(!b)return;let n=+b.dataset.n,m=mul;
   if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
   addDart({n,m});setMul1()};
-$('#tapBoard').innerHTML=boardSVG('tb');
-$('#tb').addEventListener('click',e=>{const s=$('#tb'),r=s.getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width*450-225,y=-((e.clientY-r.top)/r.height*450-225),d=scoreAt(x,y);
-  $('#tbM').innerHTML=`<circle cx="${x}" cy="${-y}" r="6" fill="#14ff7a" stroke="#000" stroke-width="2"/>`;addDart(d)});
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  ['keys','tap','cam'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab));
+  ['keys','cam'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab));
   $('#tab-cam').style.display=b.dataset.tab==='cam'?'grid':'';cam.draw()});
 $('#undo').onclick=undo;
 // correct any dart of the current (or just finished) turn: undo back to it, enter the right value, replay the rest
