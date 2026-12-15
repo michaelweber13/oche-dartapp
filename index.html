@@ -1272,10 +1272,10 @@ function fxShow(){const H=hitDarts();if(!H||!H.darts.length||$('#game').classLis
   o.innerHTML=`<div class="fxb"><div class="fxname">${esc(H.p.name)} · Dart ${k+1}</div>${boardSVG('fxb').replace('<g id="fxbM"></g>',`<g id="fxbM">${g}</g>`)}<div class="fxlbl">${lbl(d)}${d.n?` <small>${val(d)}</small>`:''}</div></div>`;
   o.classList.remove('hide','out');const sv=$('#fxb');
   const Z=d.n===0?260:150,cx=Math.max(-225+Z/2,Math.min(225-Z/2,tx+20)),cy=Math.max(-225+Z/2,Math.min(225-Z/2,-ty-18));
-  const t0=performance.now(),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  const step=now=>{const t=Math.min(1,Math.max(0,(now-t0-550)/750)),e=ease(t),s=450+(Z-450)*e,x=-225+(cx-s/2+225)*e,y=-225+(cy-s/2+225)*e;
+  const t0=performance.now(),ease=t=>1-Math.pow(1-t,3),Z0=Z*1.18; // start zoomed in on the dart, slow TV push-in
+  const step=now=>{const t=Math.min(1,Math.max(0,(now-t0)/1400)),e=ease(t),s=Z0+(Z-Z0)*e,x=cx-s/2,y=cy-s/2;
     sv.setAttribute('viewBox',`${x.toFixed(1)} ${y.toFixed(1)} ${s.toFixed(1)} ${s.toFixed(1)}`);if(t<1)fxRaf=requestAnimationFrame(step)};
-  fxRaf=requestAnimationFrame(step);fxT=setTimeout(fxHide,2900)}
+  step(t0);fxT=setTimeout(fxHide,2900)}
 $('#hitFx').onclick=fxHide;
 $('#fxOn').checked=cfg.fx!==false;$('#fxOn').onchange=e=>{cfg.fx=e.target.checked;store.set('cfg',cfg)};
 const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').textContent=v?'Kamerabild an':'Kamerabild aus';
