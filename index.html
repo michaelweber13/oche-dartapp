@@ -111,6 +111,107 @@ body.wide #tab-cam{display:grid!important}body.wide .tabs{display:none}body.wide
 @media(max-width:999px){body:not(.disp) #game:not(.hide){display:flex;flex-direction:column}body:not(.disp) #game>.top{order:9;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 body:not(.disp) #game .top h2{font-size:22px}body:not(.disp) .board{margin:0 0 8px}body:not(.disp) .pc{padding:8px 10px}body:not(.disp) .pc .big{font-size:44px}
 body:not(.disp) .slot{min-height:50px}body:not(.disp) .hint{margin:6px 0}body:not(.disp) .tabs{margin:4px 0 6px}body:not(.disp) .tabs button,body:not(.disp) .mul button{min-height:40px}}
+
+/* ===== premium theme v2: compact, no page scrolling ===== */
+:root,:root[data-theme]{color-scheme:dark;--bg:#0a0d12;--card:#141922;--card2:#1b212c;--line:rgba(255,255,255,.08);--ink:#f3f5f9;--mute:#8d97a8;
+ --red:#e63946;--red2:#b5172b;--green:#2ecc71;--gold:#f5c542;--glow:0 0 0 1px rgba(230,57,70,.6),0 8px 30px rgba(230,57,70,.25)}
+html{background:var(--bg)}
+body{background:radial-gradient(1200px 600px at 50% -200px,#1a2130 0%,transparent 70%),var(--bg);min-height:100dvh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.wrap{padding:12px}
+button{border-radius:12px;background:var(--card2);border:1px solid var(--line);transition:transform .08s,background .15s,border-color .15s;font-weight:600;min-height:40px}
+button:active{transform:scale(.96)}
+button.pri{background:linear-gradient(180deg,var(--red),var(--red2));border:0;box-shadow:0 6px 20px rgba(230,57,70,.3)}
+button.on{background:var(--ink);color:#0a0d12}
+input,select{border-radius:12px;background:var(--card2);border:1px solid var(--line);min-height:40px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+.panel,details,.pc,.note,.mod .box,.menuBox{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);border:1px solid var(--line)}
+.panel{border-radius:20px;padding:14px;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.lab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+h1{font-size:34px;letter-spacing:.01em}h1 span{color:var(--red)}
+.chips button{min-height:36px;border-radius:999px;padding:0 12px}
+@media(max-width:760px){.hero #heroBoard{display:none}#rules{font-size:13px!important;line-height:1.3}}
+.opts{gap:8px}
+.pc{border-radius:16px;padding:8px 12px;border-width:1px;position:relative;overflow:hidden}
+.pc.act{border-color:transparent;box-shadow:var(--glow)}
+.pc.act::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.pc .big{font-size:52px;letter-spacing:-.01em}
+.pc .lt{font-size:12px}
+.board{gap:6px;margin:0 0 6px}
+.turn{gap:6px}
+.slot{border-radius:12px;min-height:46px;font-size:26px;background:var(--card);border:1px solid var(--line)}
+.slot:not(.f):not(.t){border-style:dashed}
+.slot.t{background:var(--ink);color:#0a0d12}
+.hint{margin:4px 0;min-height:22px;font-size:15px}
+.mul{gap:4px;margin-bottom:4px}.mul button{min-height:38px}
+.mul button.on{background:var(--ink);color:#0a0d12}
+.kp{gap:4px}
+.kp button{font-size:24px;min-height:40px;border-radius:10px;background:var(--card);padding:0}
+.kp button:hover{border-color:rgba(255,255,255,.25)}
+#kpUndo{background:var(--card2)}
+.tabs{margin:4px 0}.tabs button{min-height:36px}
+#game>.top{gap:6px}#game>.top h2{font-size:20px}#game>.top button{min-height:34px;padding:0 10px;font-size:14px}
+body[data-scr=game] main.wrap{padding:8px 10px}
+body[data-scr=game] #game:not(.hide){display:flex;flex-direction:column;height:calc(100dvh - 16px)}
+body[data-scr=game] #gwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+body[data-scr=game] #gl{flex:1;min-height:0;display:flex;flex-direction:column}
+body[data-scr=game] #tab-keys:not(.hide){flex:1;min-height:0;display:flex!important;flex-direction:column}
+body[data-scr=game] .kp{flex:1;min-height:0;grid-auto-rows:minmax(38px,1fr);max-height:62dvh}
+body[data-scr=game] .cam canvas{max-height:52dvh;object-fit:contain;background:#000}
+body[data-scr=game] #tab-cam:not(.hide){flex:1;min-height:0;overflow:auto}
+body[data-scr=game] #crk .cricket{font-size:18px}body[data-scr=game] #crk .cricket td,body[data-scr=game] #crk .cricket th{padding:1px 4px}
+body[data-scr=game] .rv{gap:3px;margin-bottom:6px}
+@media(max-width:999px){body:not(.disp) #game>.top{margin-top:6px;padding-top:6px}body:not(.disp) .pc .big{font-size:40px}body:not(.disp) .slot{min-height:42px}
+ body:not(.disp) .board{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
+@media(max-height:700px){.pc .big,body:not(.disp) .pc .big{font-size:34px}.pc .lt+.lt{display:none}.slot,body:not(.disp) .slot{min-height:36px;font-size:22px}}
+@media(min-width:1000px){body.wide[data-scr=game] #gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+ body.wide[data-scr=game] #gr{position:static;min-height:0;overflow:auto;height:100%}body.wide.nocam[data-scr=game] #gwrap{display:flex;max-width:900px;margin:0 auto;width:100%}}
+body.disp[data-scr=game] #game:not(.hide){height:auto}
+#stats .stabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:10px 0}
+#stats .stabs button{flex:1;min-height:34px;border:0;background:none}#stats .stabs button.on{background:var(--ink);color:#0a0d12}
+body[data-scr=stats] #stats:not(.hide){display:flex;flex-direction:column;height:calc(100dvh - 24px)}
+#stats .spane{flex:1;min-height:0;overflow:auto}
+.heatwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.heatwrap select{margin-bottom:8px}.heat{width:100%;max-width:min(460px,52dvh);display:block;margin:auto}
+.htop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.hn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.hn b{display:block;font:800 26px "Barlow Condensed",sans-serif}.hn span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.hl{list-style:none;margin:0;padding:0;display:grid;gap:5px}.hl li{position:relative;display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);overflow:hidden;font:700 18px "Barlow Condensed",sans-serif}
+.hl li i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(230,57,70,.35),rgba(245,197,66,.25));z-index:0}.hl li span,.hl li b{position:relative;z-index:1}
+@media(max-width:700px){.heatwrap{grid-template-columns:1fr}.heat{max-width:min(100%,46dvh)}}
+#celeb{position:fixed;inset:0;z-index:12;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(20,24,32,.55),rgba(0,0,0,.85));animation:fxin .25s ease-out both;pointer-events:auto;cursor:pointer}
+#celeb.out{animation:fxout .35s ease-in both}#celeb canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#celeb .cbox{position:relative;text-align:center;animation:cpop .6s cubic-bezier(.2,1.6,.4,1) both}
+#celeb .cico{font-size:clamp(56px,14vw,120px);line-height:1;filter:drop-shadow(0 10px 30px rgba(245,197,66,.45));animation:cbounce 1.4s ease-in-out .5s infinite}
+#celeb .cbig{font:800 clamp(72px,24vw,220px)/.9 "Barlow Condensed",sans-serif;background:linear-gradient(180deg,#fff 0%,#ffe08a 45%,#f5a623 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 30px rgba(230,57,70,.55));letter-spacing:.01em}
+#celeb.c-win .cbig{font-size:clamp(48px,13vw,140px)}#celeb.c-max .cbig{background:linear-gradient(180deg,#fff 0%,#ff9a9a 40%,#e63946 100%);-webkit-background-clip:text;background-clip:text;animation:cshake .5s ease-in-out .6s 2}
+#celeb .csub{margin-top:10px;display:inline-block;color:#fff;font:700 clamp(18px,4.5vw,34px) Barlow,sans-serif;padding:6px 18px;border-radius:999px;background:rgba(230,57,70,.9);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+@keyframes cpop{from{opacity:0;transform:scale(.3) rotate(-6deg)}to{opacity:1;transform:none}}@keyframes cbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes cshake{0%,100%{transform:none}25%{transform:rotate(-3deg) scale(1.05)}75%{transform:rotate(3deg) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#celeb .cbox,#celeb .cico,#celeb .cbig{animation:none}}
+.gorow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px}.seg button{flex:1;border:0;background:none;min-height:36px}.seg button.on{background:var(--ink);color:#0a0d12}
+body[data-scr=tour] #tour:not(.hide){display:flex;flex-direction:column;height:calc(100dvh - 24px)}
+.tbody{flex:1;min-height:0;overflow:auto;margin-top:10px}
+.bracket{display:flex;gap:14px;min-width:max-content;align-items:stretch}.bround{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:170px}
+.bround h4{margin:0 0 4px;font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.match{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.match.next{box-shadow:var(--glow);border-color:transparent}
+.match div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;font-weight:600}.match div+div{border-top:1px solid var(--line)}
+.match .w{color:var(--gold)}.match .l{color:var(--mute);text-decoration:line-through}.match .tbd{color:var(--mute);font-weight:400}
+.tnext{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.tnext b{font:800 24px "Barlow Condensed",sans-serif}
+.champ{text-align:center;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(245,197,66,.18),rgba(230,57,70,.12));border:1px solid rgba(245,197,66,.4);margin-bottom:12px}.champ b{display:block;font:800 40px "Barlow Condensed",sans-serif;color:var(--gold)}
+table.lg{width:100%;border-collapse:collapse;font-size:15px}table.lg th,table.lg td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:center}table.lg td:nth-child(2),table.lg th:nth-child(2){text-align:left}
+table.lg tr.top1 td{color:var(--gold);font-weight:700}
+.fx{display:grid;gap:6px;margin-top:12px}.fx div{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+#busse{position:fixed;inset:0;z-index:13;display:grid;place-items:center;pointer-events:auto;cursor:pointer;animation:police .5s steps(1) infinite}
+#busse.out{animation:fxout .3s ease-in both}
+@keyframes police{0%{background:radial-gradient(circle at 0 50%,rgba(255,20,40,.95),rgba(80,0,0,.9) 60%,#000)}50%{background:radial-gradient(circle at 100% 50%,rgba(30,90,255,.95),rgba(0,10,80,.9) 60%,#000)}}
+#busse .bbox{text-align:center;animation:cpop .45s cubic-bezier(.2,1.6,.4,1) both}
+#busse .bsir{font-size:clamp(60px,16vw,140px);line-height:1;animation:cshake .25s ease-in-out infinite}
+#busse .btxt{font:800 clamp(90px,28vw,260px)/.9 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 0 30px #fff,0 0 60px rgba(255,255,255,.6);animation:bblink .25s steps(1) infinite}
+#busse .bsub{margin-top:10px;display:inline-block;color:#000;background:#fff;font:800 clamp(18px,4.5vw,34px) Barlow,sans-serif;padding:6px 18px;border-radius:999px}
+@keyframes bblink{50%{opacity:.55}}
+.kp .wallk{font-size:18px!important;color:#ff6b6b}
+@media(prefers-reduced-motion:reduce){#busse{animation:none;background:rgba(140,0,20,.92)}#busse .bsir,#busse .btxt{animation:none}}
 </style>
 </head>
 <body>
@@ -121,13 +222,15 @@ body:not(.disp) .slot{min-height:50px}body:not(.disp) .hint{margin:6px 0}body:no
     <div id="heroBoard"></div>
     <div class="panel">
       <div class="hdr">
-        <div><h1>WG 169</h1><p class="mute" style="margin:2px 0 0">Dartzähler mit Kamera-Erkennung</p></div>
+        <div><h1>WG <span>169</span></h1><p class="mute" style="margin:2px 0 0">Dartzähler mit Kamera-Erkennung</p></div>
         <details class="menu" id="menu"><summary aria-label="Menü öffnen">☰ Menü</summary>
           <div class="menuBox">
             <button id="openStats">Statistik</button>
             <button id="pairPhone">Anzeige koppeln</button>
             <button id="beDisplay">Als Anzeige nutzen</button>
-            <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fxOn" style="width:22px;min-height:22px"> Treffer-Animation nach jedem Wurf</label>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fxOn" style="width:22px;min-height:22px"> Animationen (Treffer, 120+, Sieg)</label>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="busseOn" style="width:22px;min-height:22px"> Busse-Alarm bei Dart in der Wand</label>
+            <button id="hueBtn">💡 Hue-Lampen (Polizeilicht)</button>
             <small class="mute">Zweites Gerät im selben WLAN als großes Display: am Zähl-Gerät „Anzeige koppeln“, am anderen „Als Anzeige nutzen“. Kein Internet nötig.</small>
           </div></details>
       </div>
@@ -149,13 +252,15 @@ body:not(.disp) .slot{min-height:50px}body:not(.disp) .hint{margin:6px 0}body:no
         <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="rnd" style="width:22px;min-height:22px"> Zufällige Startreihenfolge</label>
         <div class="pl" style="margin-top:8px"><select id="botLvl" aria-label="Bot-Stärke"><option value="easy">Bot: Einfach</option><option value="mid" selected>Bot: Mittel</option><option value="hard">Bot: Schwer</option><option value="pro">Bot: Pro</option></select><button id="addBot">+ Bot</button></div>
         <div class="pl" style="margin-top:8px"><input id="newU" placeholder="Neuer Spieler" aria-label="Name neuer Spieler" maxlength="24"><button id="addU">+ Anlegen</button></div></div>
-      <button class="pri" id="go" style="min-height:56px;font-size:20px">Spiel starten</button>
+      <div class="gorow"><button class="pri" id="go" style="min-height:56px;font-size:20px">Spiel starten</button><button id="tourBtn" style="min-height:56px" title="Turnier mit den gewählten Spielern">🏆 Turnier</button></div>
       <small class="linkSt hide" style="color:var(--green);font-weight:600"></small>
     </div>
   </div>
 </section>
 
 <div id="hitFx" class="hide" role="dialog" aria-label="Treffer"></div>
+<div id="busse" class="hide" role="alert"><div class="bbox"><div class="bsir">🚨</div><div class="btxt">BUSSE!</div><div class="bsub"></div></div></div>
+<div id="celeb" class="hide" aria-live="polite"><canvas id="confetti"></canvas><div class="cbox"><div class="cico"></div><div class="cbig"></div><div class="csub"></div></div></div>
 <section id="game" class="hide">
   <div class="top">
     <div><h2 id="gTitle"></h2><small class="mute" id="gSub"></small> <small class="linkSt hide" style="color:var(--green);font-weight:600"></small></div>
@@ -234,13 +339,23 @@ body:not(.disp) .slot{min-height:50px}body:not(.disp) .hint{margin:6px 0}body:no
   </div></div>
 </section>
 
+<section id="tour" class="hide">
+  <div class="top"><div><h2 id="tTitle">Turnier</h2><small class="mute" id="tSub"></small></div><div class="row"><button id="tEnd">Turnier beenden</button><button id="tBack">Zurück</button></div></div>
+  <div id="tSetup" class="panel hide" style="margin-top:10px">
+    <div><div class="lab">Format</div><div class="seg" id="tFmt"><button data-f="ko" class="on">K.-o.-System</button><button data-f="liga">Liga (jeder gegen jeden)</button></div></div>
+    <p class="mute" id="tInfo" style="margin:0;font-size:14px"></p>
+    <button class="pri" id="tStart" style="min-height:52px">Turnier starten</button>
+  </div>
+  <div id="tBody" class="tbody"></div>
+</section>
+
 <section id="stats" class="hide">
   <div class="top"><h2>Benutzer und Statistik</h2><div class="row"><button id="statsReset">Zurücksetzen</button><button id="statsBack">Zurück</button></div></div>
-  <div class="scroll" style="margin-top:12px"><table class="st" id="stT"></table></div>
-  <h3 style="margin-top:20px">Nach Spielmodus</h3>
-  <div class="scroll" id="modeStats" style="margin-top:8px"></div>
-  <h3 style="margin-top:20px">Letzte Spiele</h3>
-  <div id="hist" style="display:grid;gap:6px;margin-top:8px"></div>
+  <div class="stabs" role="tablist"><button data-st="ov" class="on">Übersicht</button><button data-st="hm">Heatmap</button><button data-st="hi">Verlauf</button></div>
+  <div class="spane" id="st-ov"><div class="scroll"><table class="st" id="stT"></table></div>
+    <h3 style="margin-top:16px">Nach Spielmodus</h3><div class="scroll" id="modeStats" style="margin-top:8px"></div></div>
+  <div class="spane hide" id="st-hm"><div class="heatwrap"><div><select id="heatUser" aria-label="Spieler für Heatmap"></select><div id="heatBox"></div></div><div id="heatTop"></div></div></div>
+  <div class="spane hide" id="st-hi"><div id="hist" style="display:grid;gap:6px"></div></div>
 </section>
 
 </main>
@@ -425,14 +540,14 @@ function learnUI(){const L=learn.get();const e=$('#learnInfo');if(e)e.textConten
 function addDart(d){
   if(!G||G.over||G.legOver!=null)return{ended:false};
   const pi=G.cur;if(!train.mute&&!G.turn.length)train.finalize();
-  const r=addDart0(d);if(r.ended&&!train.mute)train.capture(pi);if(!train.mute&&!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
+  const lo0=G.legOver,wall=!train.mute&&(d.wall||(d.src==='cam'&&d.bp&&Math.hypot(d.bp[0],d.bp[1])>230));const r=addDart0(d);if(wall&&!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:''),50);if(r.ended&&!train.mute)train.capture(pi);if(r.ended&&!train.mute&&cfg.fx!==false&&!link.disp)celebCheck(pi,lo0);if(r.ended&&cam.live&&d.src!=='cam'){cam.state='wait';cam.status('Bitte Darts ziehen')}if(!train.mute&&!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
 function addDart0(d){
   snap();G.msg='';
   const p=G.P[G.cur],st=p.st,mode=G.cfg.mode;
   const pend=learn.pending;learn.pending=null;
   d={n:d.n,m:d.n===0?1:d.m,pt:d.pt||null,src:d.src||'key',raw:d.raw||null,bp:d.bp||null};
   if(pend&&pend.cur===G.cur&&pend.len===G.turn.length&&Date.now()-pend.t<180000&&d.src!=='cam')learn.observe(pend.raw,d);
-  G.turn.push(d);st.darts++;p.legD++;
+  G.turn.push(d);st.darts++;p.legD++;if(!isBot(p.id))(p.hd=p.hd||[]).push(d.bp?[d.n,d.m,d.bp[0],d.bp[1]]:[d.n,d.m]);
   if(mode==='x01'){
     let v=val(d);
     if(!p.inn){if(d.m===2)p.inn=true;else v=0}
@@ -528,7 +643,33 @@ const avg=st=>st.darts?(st.pts/st.darts*3):0;
 const a9=st=>st.first9.length?st.first9.reduce((a,b)=>a+b,0)/st.first9.length:0;
 
 /* ---------- Persistent stats (per user) ---------- */
-function saveResult(){
+function saveHeat(){if(!G)return;const H=store.get('heat',{});let ch=false;
+  for(const p of G.P){if(isBot(p.id)||!p.hd||!p.hd.length)continue;const h=H[p.id]||{s:{},pts:[],n:0};
+    for(const d of p.hd){const k=d[0]===0?'0':d[0]+'_'+d[1];h.s[k]=(h.s[k]||0)+1;h.n++;if(d.length>2)h.pts.push([+d[2].toFixed(1),+d[3].toFixed(1)])}
+    h.pts=h.pts.slice(-1500);H[p.id]=h;p.hd=[];ch=true}
+  if(ch)store.set('heat',H)}
+function heatSVG(h){const P=(r,a)=>{const t=a*Math.PI/180;return[(r*Math.sin(t)).toFixed(2),(-r*Math.cos(t)).toFixed(2)]};
+  const sec=(r1,r2,a1,a2,f)=>{const[a,b]=P(r2,a1),[c,d]=P(r2,a2),[e,g]=P(r1,a2),[x,y]=P(r1,a1);return `<path d="M${a} ${b}A${r2} ${r2} 0 0 1 ${c} ${d}L${e} ${g}A${r1} ${r1} 0 0 0 ${x} ${y}Z" fill="${f}" stroke="#3a3f4a" stroke-width=".8"/>`};
+  const S=h?h.s:{},mx=Math.max(1,...Object.entries(S).filter(([k])=>k!=='0').map(([k,v])=>k.endsWith('_1')?v/2:v));
+  const col=c=>{if(!c)return '#1c1f26';const t=Math.min(1,c/mx);return `hsl(${Math.round(55-55*t)} 95% ${Math.round(30+28*t)}%)`};
+  let s=`<svg viewBox="-215 -215 430 430" class="heat" role="img" aria-label="Heatmap"><circle r="215" fill="#121419"/>`;
+  ORDER.forEach((n,i)=>{const a1=i*18-9,a2=a1+18,c1=(S[n+'_1']||0)/2;
+    s+=sec(R.bo,R.ti,a1,a2,col(c1))+sec(R.ti,R.to,a1,a2,col(S[n+'_3']))+sec(R.to,R.di,a1,a2,col(c1))+sec(R.di,R.do,a1,a2,col(S[n+'_2']));
+    const[x,y]=P(192,i*18);s+=`<text x="${x}" y="${y}" fill="#9aa3b2" font-family="Barlow Condensed" font-weight="700" font-size="22" text-anchor="middle" dominant-baseline="central">${n}</text>`});
+  s+=`<circle r="${R.bo}" fill="${col(S['25_1'])}" stroke="#3a3f4a" stroke-width=".8"/><circle r="${R.bi}" fill="${col(S['25_2'])}" stroke="#3a3f4a" stroke-width=".8"/>`;
+  if(h)for(const[x,y]of h.pts.slice(-400))s+=`<circle cx="${x}" cy="${-y}" r="2.6" fill="#fff" fill-opacity=".55"/>`;
+  return s+'</svg>'}
+function heatTop(h){if(!h||!h.n)return '<p class="mute">Noch keine Würfe gespeichert. Die Heatmap füllt sich mit jedem Spiel.</p>';
+  const nm=k=>{if(k==='0')return 'Miss';const[n,m]=k.split('_').map(Number);return n===25?(m===2?'Bull':'25'):(m===3?'T':m===2?'D':'')+n};
+  const top=Object.entries(h.s).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  return `<div class="htop"><div class="hn"><b>${h.n}</b><span>Darts</span></div><div class="hn"><b>${Math.round((h.s['0']||0)/h.n*100)} %</b><span>Miss</span></div>`+
+    `<div class="hn"><b>${Math.round(Object.entries(h.s).filter(([k])=>k.endsWith('_3')).reduce((a,[,v])=>a+v,0)/h.n*100)} %</b><span>Triple</span></div><div class="hn"><b>${Math.round(Object.entries(h.s).filter(([k])=>k.endsWith('_2')).reduce((a,[,v])=>a+v,0)/h.n*100)} %</b><span>Double</span></div></div>`+
+    `<ol class="hl">${top.map(([k,v])=>`<li><span>${nm(k)}</span><b>${v}×</b><i style="width:${Math.round(v/top[0][1]*100)}%"></i></li>`).join('')}</ol>`}
+function renderHeat(){const sel=$('#heatUser');if(!sel)return;const hu=users.filter(u=>!isBot(u.id));const H=store.get('heat',{});
+  const cur=hu.some(u=>u.id===sel.value)?sel.value:(hu[0]&&hu[0].id);
+  sel.innerHTML=hu.map(u=>`<option value="${u.id}" ${u.id===cur?'selected':''}>${esc(u.name)}</option>`).join('')||'<option>–</option>';
+  const h=cur&&H[cur];$('#heatBox').innerHTML=heatSVG(h);$('#heatTop').innerHTML=heatTop(h)}
+function saveResult(){saveHeat();if(G.tourM)tour.result(G.tourM,G.P[G.legOver].id,G.P.map(p=>[p.id,p.legs]));
   const S=store.get('stats',{}),H=store.get('hist',[]),mode=G.cfg.mode;
   G.P.forEach((p,i)=>{if(isBot(p.id))return;const s=S[p.id]||{games:0,wins:0,darts:0,pts:0,x01d:0,s180:0,hiCo:0,coA:0,coH:0,bestAvg:0,bestLeg:0};
     s.modes=s.modes||{};s.name=p.name;s.games++;if(i===G.legOver)s.wins++;
@@ -557,7 +698,7 @@ function renderHome(){
   $('#go').disabled=cfg.players.length<need;
   $('#go').textContent=cfg.players.length<need?(need===2?'Mindestens 2 Spieler wählen':'Spieler wählen'):'Spiel starten';
 }
-function show(id){['home','game','stats'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
+function show(id){document.body.dataset.scr=id;['home','game','stats','tour'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
 
 function render(){
   if(!G)return;
@@ -619,7 +760,7 @@ function statRows(){
 function showLegEnd(){
   const w=G.P[G.legOver];
   modal(`<h2>${G.over?'Spiel':'Leg'} gewonnen: ${esc(w.name)}</h2><p class="mute" style="margin:0">${G.msg?esc(G.msg)+' · ':''}${w.legD} Darts im Leg</p>${statRows()}
-  <div class="row">${G.over?`<button class="pri" data-act="rematch">Revanche</button><button data-act="home">Neues Spiel</button>`:`<button class="pri" data-act="next">Nächstes Leg</button>`}<button data-act="undo">↶ Letzten Dart zurück</button></div>`);
+  <div class="row">${G.over?(G.tourM?`<button class="pri" data-act="tour">Weiter zum Turnier</button>`:`<button class="pri" data-act="rematch">Revanche</button><button data-act="home">Neues Spiel</button>`):`<button class="pri" data-act="next">Nächstes Leg</button>`}<button data-act="undo">↶ Letzten Dart zurück</button></div>`);
 }
 
 /* ---------- Stats page ---------- */
@@ -630,6 +771,7 @@ function renderStats(){
   const md=rows.filter(r=>Object.keys(r.s.modes||{}).length);
   $('#modeStats').innerHTML=md.length?`<table class="st"><tr><th>Benutzer</th><th>Modus</th><th>Spiele</th><th>Siege</th><th>Rekord</th></tr>${md.map(({u,s})=>Object.entries(s.modes).map(([k,m])=>`<tr><td>${esc(u.name)}</td><td>${MODES[k]||esc(k)}</td><td>${m.g}</td><td>${m.w}</td><td>${m.best?(k==='x01'?'Ø ':'')+m.best:'–'}</td></tr>`).join('')).join('')}</table>`:'<p class="mute">–</p>';
   const H=store.get('hist',[]);
+  renderHeat();
   $('#hist').innerHTML=H.map(h=>`<div class="note" style="border-left-color:var(--red)"><b>${esc(h.mode)}</b> · ${new Date(h.t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})} · Sieger: <b>${esc(h.win)}</b><br><small>${h.pl.map(p=>`${esc(p.n)} ${p.l}${p.a!=null?' (Ø '+p.a+')':''}${p.s!=null?' ('+p.s+' P.)':''}`).join(' · ')}</small></div>`).join('')||'<p class="mute">–</p>';
 }
 
@@ -881,7 +1023,7 @@ const cam={
   vh(){const[rw,rh]=srcDims(this.sw,this.sh,this.o.rot);return Math.round(W*rh/rw)},
   setH(){if(!this.cal||!this.sw)return;const h=this.vh();
     this.H=homog(calB(this.cal.r),this.cal.h.map(([u,v])=>[u*W,v*h]));this.Hi=inv3(this.H);
-    const roi=new Uint8Array(W*h);let n=0;for(let y=0;y<h;y++)for(let x=0;x<W;x++){const[bx,by]=app(this.Hi,x,y);if(Math.hypot(bx,by)<=230){roi[y*W+x]=1;n++}}
+    const roi=new Uint8Array(W*h);let n=0;for(let y=0;y<h;y++)for(let x=0;x<W;x++){const[bx,by]=app(this.Hi,x,y);if(Math.hypot(bx,by)<=380){roi[y*W+x]=1;n++}}
     this.roi=roi;this.roiN=n},
   defaultHandles(){const h=this.vh(),ar=h/W,r=.34;this.cal={r:this.cal?this.cal.r:0,h:[[.5,.5-r/ar],[.5+r,.5],[.5,.5+r/ar],[.5-r,.5]].map(([u,v])=>[u,Math.min(.97,Math.max(.03,v))])}},
   setSource(src,sw,sh){this.src=src;this.sw=sw;this.sh=sh;{const[rw]=srcDims(sw,sh,this.o.rot);W=Math.max(560,Math.min(900,Math.round(rw/this.o.zoom)))}const c=$('#view'),h=this.vh();c.width=W;c.height=h;base.width=W;base.height=h;
@@ -976,7 +1118,7 @@ const cam={
   tooBig(cs){return cs.reduce((a,c)=>a+c.area,0)>(this.roiN||W*W)*.08},
   // a dart covers at most ~160 x 40 mm; anything much larger (arm, body, shadow) is not a dart
   dartMax(){if(!this.H)return 1e9;const[a,b]=app(this.H,0,0),[c,d]=app(this.H,10,0),[e,g]=app(this.H,0,10);const pxmm2=Math.abs((c-a)*(g-b)-(d-b)*(e-a))/100;return Math.max(150,160*40*pxmm2*1.6)},
-  dartLike(c){if(c.area>this.dartMax())return false;let n=0,k=0;for(const i of c.px){if(k++%3)continue;const[bx,by]=app(this.Hi,i%W+.5,((i/W)|0)+.5);if(Math.hypot(bx,by)<180)n++}return n>=2},
+  dartLike(c){if(c.area>this.dartMax())return false;let n=0,k=0;for(const i of c.px){if(k++%3)continue;const[bx,by]=app(this.Hi,i%W+.5,((i/W)|0)+.5);if(Math.hypot(bx,by)<340)n++}return n>=2},
   info(t){if(this.dbg)$('#dbgInfo').textContent=t},
   register(c,f){
     const fq=this.fdS&&this.fdS[2]>=2&&Math.hypot(this.fdS[0],this.fdS[1])>this.fdS[2]*.5?[this.fdS[0]/this.fdS[2],this.fdS[1]/this.fdS[2]]:null;
@@ -994,6 +1136,7 @@ const cam={
         t.x+=vx*best;t.y+=vy*best}}
     let ax=0,ay=0;{let mx=0,my=0;for(const i of c.px){mx+=i%W;my+=(i/W)|0}mx/=c.area;my/=c.area;const L=Math.hypot(t.x-mx,t.y-my);if(L>4){ax=(t.x-mx)/L;ay=(t.y-my)/L}}
     const raw={x:t.x,y:t.y,ax,ay,h:f.h};const lr=learn.get();if(lr.n&&(ax||ay)){t.x+=ax*lr.along;t.y+=ay*lr.along}
+    if(G&&G.turn.some(d=>d.src==='cam'&&d.pt&&Math.hypot(d.pt[0]*W-t.x,d.pt[1]*f.h-t.y)<2.5)){this.status('Gleicher Dart nochmal gesehen – ignoriert');return null} // same dart seen twice (vibration)
     const[bx,by]=app(this.Hi,t.x,t.y),s=scoreAt(bx,by);this.blobs.push(c.px);
     const r=addDart({...s,pt:[t.x/W,t.y/f.h],src:'cam',raw,bp:[+bx.toFixed(1),+by.toFixed(1)]});
     this.status(`Erkannt: ${lbl(s)} (Sicherheit ${t.conf})`);return r},
@@ -1013,10 +1156,14 @@ const cam={
     this.info(`Ruhig. Veränderung zur Referenz: ${cs.length} Fleck(e)${cs.length?', größter '+cs[0].area+' px':''} · Mindestgröße ${this.minA} px`);
     if(this.state==='wait'){
       let gone=0;for(const b of this.blobs){let k=0;for(const i of b)k+=this.mask[i];if(k>b.length*.35)gone++}
-      if(!this.blobs.length||gone>=Math.ceil(this.blobs.length*.6)||!this.detect(this.empty,f).length){this.ref=f;this.empty=f;this.state='ready';this.blobs=[];this.status('Darts gezogen. Bereit!')}
+      const ce=this.detect(this.empty,f);if((this.blobs.length&&gone>=Math.ceil(this.blobs.length*.6))||!ce.length||(this.Hi&&!ce.some(c=>this.dartLike(c)))){this.ref=f;this.empty=f;this.state='ready';this.blobs=[];this.status('Darts gezogen. Bereit!')}
       else this.status('Bitte Darts ziehen (oder „Darts gezogen“ drücken)');
       return}
     if(!cs.length){this.ref=f;this.bigN=0;this.status('Bereit');return}
+    // darts pulled before the turn was complete: the undetected rest counts as Miss (a bust already ended the turn)
+    if(cs.length&&this.blobs.length&&G&&G.turn.length&&G.turn.length<3&&G.legOver==null&&!G.over){let gone=0;for(const bl of this.blobs){let k=0;for(const i of bl)k+=this.mask[i];if(k>bl.length*.35)gone++}
+      if(gone>=Math.ceil(this.blobs.length*.6)){const n=3-G.turn.length;this.blobs=[];for(let k=0;k<n;k++){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}
+        this.ref=f;this.empty=f;this.state='ready';this.blobs=[];this.status(`Darts gezogen – ${n===1?'3. Dart':'restliche Darts'} als Miss gezählt. Bereit!`);return}}
     if(this.tooBig(cs)){if(++this.bigN>=3){this.ref=f;this.empty=f;this.bigN=0;this.status('Bild/Licht hat sich verändert – Referenz erneuert.')}else this.status('Große Veränderung (Person im Bild?) – warte …');return}
     this.bigN=0;
     if(this.Hi){const big=cs.filter(c=>!this.dartLike(c));if(big.length&&big.length===cs.length){this.status('Kein Dart: Veränderung zu groß oder außerhalb der Scheibe (Person/Schatten?) – ignoriert.');return}cs=cs.filter(c=>this.dartLike(c))}
@@ -1092,7 +1239,8 @@ const train={on:store.get('trainOn',false),mute:false,pend:null,emptyJ:null,n:0,
     try{cv.getContext('2d').drawImage(c.src,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.85)}catch(e){return null}},
   snapEmpty(){if(this.on)this.emptyJ=this.jpg()},
   darts(pi){const p=G&&G.P[pi];return p&&p.last?p.last.darts.map(d=>({n:d.n,m:d.m,pt:d.pt,src:d.src})):[]},
-  capture(pi){if(!this.on||!cam.src)return;this.finalize();const img=this.jpg();if(!img)return;
+  capture(pi){if(!this.on||!cam.src)return;if(this.pend&&this.pend.pi===pi)return; // same turn ended again after undo/correction: keep the first detection
+    this.finalize();const img=this.jpg();if(!img)return;
     this.pend={t:Date.now(),pi,player:G.P[pi].name,mode:G.cfg.mode,live:!!cam.live,o:{...cam.o},cal:cam.cal,thr:cam.thr,minA:cam.minA,W,sw:cam.sw,sh:cam.sh,learn:learn.get(),empty:this.emptyJ,img,det:this.darts(pi)}},
   finalize(){const r=this.pend;if(!r)return;this.pend=null;const f=this.darts(r.pi);r.fin=f.length?f:r.det;
     r.corrected=JSON.stringify(r.fin.map(d=>[d.n,d.m]))!==JSON.stringify(r.det.map(d=>[d.n,d.m]));this.tx('readwrite',st=>st.add(r)).then(()=>this.ui()).catch(()=>{})},
@@ -1215,9 +1363,58 @@ const addUser=()=>{const n=$('#newU').value.trim();if(!n)return;
 $('#addU').onclick=addUser;
 $('#addBot').onclick=()=>{const id='bot:'+$('#botLvl').value;if(!cfg.players.includes(id)&&cfg.players.length<8)cfg.players.push(id);store.set('cfg',cfg);renderHome()};
 $('#newU').onkeydown=e=>{if(e.key==='Enter')addUser()};
+/* ---------- Tournament ---------- */
+const tour={fmt:'ko',
+  get(){return store.get('tour',null)},set(t){store.set('tour',t)},
+  setup(){const ps=cfg.players.slice();if(ps.length<3){modal('<p style="margin:0">Für ein Turnier mindestens 3 Spieler (oder Bots) auswählen.</p><div class="row"><button data-act="close">OK</button></div>');return}
+    $('#tSetup').classList.remove('hide');$('#tBody').innerHTML='';$('#tEnd').classList.add('hide');$('#tTitle').textContent='Neues Turnier';
+    $('#tSub').textContent=`${ps.length} Spieler · ${MODES[cfg.mode]}${cfg.mode==='x01'?' '+cfg.start:''} · ${cfg.legs} Leg${cfg.legs>1?'s':''} zum Sieg`;this.info();show('tour')},
+  info(){const n=cfg.players.length;$('#tInfo').textContent=this.fmt==='ko'?`Zufällige Auslosung. Wer verliert, scheidet aus. ${n} Spieler → ${Math.ceil(Math.log2(n))} Runden${n&(n-1)?', einige haben in Runde 1 ein Freilos':''}.`:`Jeder spielt einmal gegen jeden: ${n*(n-1)/2} Spiele. Sieg = 2 Punkte, danach zählt die Leg-Differenz.`},
+  create(){const ps=shuffle(cfg.players.slice()),t={fmt:this.fmt,cfg:JSON.parse(JSON.stringify(cfg)),players:ps,t:Date.now(),done:null};
+    if(this.fmt==='ko'){let size=1;while(size<ps.length)size*=2;const seeds=[...ps,...Array(size-ps.length).fill(null)];
+      // spread byes: pair player i with seed size-1-i
+      const r0=[];for(let i=0;i<size/2;i++)r0.push({a:seeds[i],b:seeds[size-1-i],w:null});t.rounds=[r0];for(let n=size/4;n>=1;n/=2)t.rounds.push([...Array(n)].map(()=>({a:null,b:null,w:null})));
+      this.advance(t)}
+    else{t.matches=[];const L=ps.slice();if(L.length%2)L.push(null);const n=L.length;
+      for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=L[i],b=L[n-1-i];if(a&&b)t.matches.push({a:r%2?b:a,b:r%2?a:b,w:null,la:0,lb:0})}L.splice(1,0,L.pop())}}
+    this.set(t);this.view()},
+  advance(t){let ch=true;while(ch){ch=false;t.rounds.forEach((R,ri)=>R.forEach((m,mi)=>{
+      if(m.w==null&&ri===0&&(m.a==null)!==(m.b==null)){m.w=m.a||m.b;m.bye=true;ch=true}
+      if(m.w!=null&&ri+1<t.rounds.length){const nx=t.rounds[ri+1][mi>>1],k=mi%2?'b':'a';if(nx[k]!==m.w){nx[k]=m.w;ch=true}}}))}
+    const fin=t.rounds[t.rounds.length-1][0];if(fin.w!=null)t.done=fin.w},
+  next(t){if(t.done)return null;if(t.fmt==='ko'){for(const[ri,R]of t.rounds.entries())for(const[mi,m]of R.entries())if(m.w==null&&m.a&&m.b)return{ri,mi,a:m.a,b:m.b};return null}
+    const i=t.matches.findIndex(m=>m.w==null);return i<0?null:{i,a:t.matches[i].a,b:t.matches[i].b}},
+  play(){const t=this.get(),n=t&&this.next(t);if(!n)return;const keep=cfg;cfg={...JSON.parse(JSON.stringify(t.cfg)),players:[n.a,n.b],rnd:false};newGame();cfg=keep;G.tourM={...n,t:t.t};G.msg=`Turnier: ${this.rname(t,n)}`;render();show('game')},
+  rname(t,n){if(t.fmt!=='ko')return `Spiel ${n.i+1} von ${t.matches.length}`;const k=t.rounds.length-n.ri;return k===1?'Finale':k===2?'Halbfinale':k===3?'Viertelfinale':`Runde ${n.ri+1}`},
+  result(M,w,legs){const t=this.get();if(!t||t.t!==M.t)return;const L=Object.fromEntries(legs);
+    if(t.fmt==='ko'){const m=t.rounds[M.ri][M.mi];m.w=w;m.la=L[m.a];m.lb=L[m.b];this.advance(t)}
+    else{const m=t.matches[M.i];m.w=w;m.la=L[m.a];m.lb=L[m.b];if(t.matches.every(x=>x.w!=null))t.done=this.table(t)[0].id}
+    this.set(t);if(t.done)setTimeout(()=>celebrate('win',uname(t.done),'ist Turniersieger!'),4600)},
+  table(t){const S={};for(const id of t.players)S[id]={id,g:0,w:0,lf:0,la:0};
+    for(const m of t.matches)if(m.w!=null){for(const[x,y,lx,ly]of[[m.a,m.b,m.la,m.lb],[m.b,m.a,m.lb,m.la]]){S[x].g++;S[x].lf+=lx||0;S[x].la+=ly||0;if(m.w===x)S[x].w++}}
+    return Object.values(S).sort((a,b)=>b.w-a.w||(b.lf-b.la)-(a.lf-a.la)||b.lf-a.lf)},
+  view(){const t=this.get();$('#tSetup').classList.add('hide');if(!t){this.setup();return}
+    $('#tEnd').classList.remove('hide');$('#tTitle').textContent=t.fmt==='ko'?'Turnier · K.-o.':'Turnier · Liga';
+    $('#tSub').textContent=`${t.players.length} Spieler · ${MODES[t.cfg.mode]}${t.cfg.mode==='x01'?' '+t.cfg.start:''} · ${t.cfg.legs} Leg${t.cfg.legs>1?'s':''} zum Sieg`;
+    const n=this.next(t),N=id=>id?esc(uname(id)):'<span class="tbd">offen</span>';
+    let h=t.done?`<div class="champ">🏆 Turniersieger<b>${esc(uname(t.done))}</b></div>`:n?`<div class="tnext"><div><small class="mute">${this.rname(t,n)}</small><br><b>${esc(uname(n.a))} – ${esc(uname(n.b))}</b></div><button class="pri" id="tPlay" style="min-height:48px">Spiel starten</button></div>`:'';
+    if(t.fmt==='ko'){h+=`<div class="bracket">${t.rounds.map((R,ri)=>`<div class="bround"><h4>${this.rname(t,{ri})}</h4>${R.map((m,mi)=>{if(m.bye)return `<div class="match"><div class="w">${N(m.w)}<span>Freilos</span></div></div>`;
+        const c=x=>m.w==null?'':m.w===x?'w':'l',isN=n&&n.ri===ri&&n.mi===mi;
+        return `<div class="match ${isN?'next':''}"><div class="${c(m.a)}">${N(m.a)}<span>${m.w!=null?m.la:''}</span></div><div class="${c(m.b)}">${N(m.b)}<span>${m.w!=null?m.lb:''}</span></div></div>`}).join('')}</div>`).join('')}</div>`}
+    else{const T=this.table(t);h+=`<table class="lg"><tr><th>#</th><th>Spieler</th><th>Sp.</th><th>S</th><th>Legs</th><th>Pkt.</th></tr>${T.map((r,i)=>`<tr class="${i===0&&t.done?'top1':''}"><td>${i+1}</td><td>${esc(uname(r.id))}</td><td>${r.g}</td><td>${r.w}</td><td>${r.lf}:${r.la}</td><td><b>${r.w*2}</b></td></tr>`).join('')}</table>
+      <div class="fx">${t.matches.map((m,i)=>`<div class="${n&&n.i===i?'next':''}"><span>${esc(uname(m.a))} – ${esc(uname(m.b))}</span><b>${m.w!=null?m.la+':'+m.lb:n&&n.i===i?'als Nächstes':'–'}</b></div>`).join('')}</div>`}
+    $('#tBody').innerHTML=h;const pb=$('#tPlay');if(pb)pb.onclick=()=>this.play();show('tour')}};
+$('#tourBtn').onclick=()=>{const t=tour.get();if(t&&!t.done)tour.view();else tour.setup()};
+$$('#tFmt button').forEach(b=>b.onclick=()=>{tour.fmt=b.dataset.f;$$('#tFmt button').forEach(x=>x.classList.toggle('on',x===b));tour.info()});
+$('#tStart').onclick=()=>tour.create();
+$('#tBack').onclick=()=>{renderHome();show('home')};
+$('#tEnd').onclick=()=>modal('<h3>Turnier beenden?</h3><p class="mute" style="margin:0">Der Turnierstand wird gelöscht. Die gespielten Spiele bleiben in der Statistik.</p><div class="row"><button class="pri" data-act="tourEnd">Beenden</button><button data-act="close">Abbrechen</button></div>');
+window.__tour=tour;
 $('#go').onclick=()=>{if(!cfg.players.length)return;newGame();show('game')};
 $('#pairPhone').onclick=()=>{$('#menu').open=false;link.startPhone()};
 $('#beDisplay').onclick=()=>{$('#menu').open=false;link.startDisplay()};
+$('#heatUser').onchange=renderHeat;
+$$('#stats [data-st]').forEach(b=>b.onclick=()=>{$$('#stats [data-st]').forEach(x=>x.classList.toggle('on',x===b));$$('#stats .spane').forEach(x=>x.classList.toggle('hide',x.id!=='st-'+b.dataset.st))});
 $('#openStats').onclick=()=>{$('#menu').open=false;renderStats();show('stats')};
 $('#modeSel').onchange=e=>{cfg.mode=e.target.value;store.set('cfg',cfg);renderHome()};
 document.addEventListener('click',e=>{const m=$('#menu');if(m&&m.open&&!m.contains(e.target))m.open=false});
@@ -1227,12 +1424,12 @@ $('#stT').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;
 $('#statsReset').onclick=()=>modal(`<h3>Alle Statistiken löschen?</h3><div class="row"><button class="pri" data-act="wipe">Löschen</button><button data-act="close">Abbrechen</button></div>`);
 
 let mul=1;
-$('#kp').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+`<button data-n="25">25</button><button data-n="50">Bull</button><button data-n="0" style="grid-column:span 2">Miss</button><button id="kpUndo" aria-label="Letzten Dart rückgängig" title="Rückgängig" style="font-size:28px">↶</button>`;
+$('#kp').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+`<button data-n="25">25</button><button data-n="50">Bull</button><button data-n="0">Miss</button><button data-n="0" data-wall="1" class="wallk" title="Dart in der Wand: zählt als Miss und löst den Busse-Alarm aus">Wand</button><button id="kpUndo" aria-label="Letzten Dart rückgängig" title="Rückgängig" style="font-size:28px">↶</button>`;
 $('.mul').onclick=e=>{const b=e.target.closest('button');if(!b)return;mul=+b.dataset.m;$$('.mul button').forEach(x=>x.classList.toggle('on',x===b))};
 const setMul1=()=>{mul=1;$$('.mul button').forEach(x=>x.classList.toggle('on',x.dataset.m==='1'))};
 $('#kp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='kpUndo'){userUndo();return}let n=+b.dataset.n,m=mul;
   if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
-  addDart({n,m});setMul1()};
+  addDart({n,m,wall:!!b.dataset.wall});setMul1()};
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   ['keys','cam'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab));
   $('#tab-cam').style.display=b.dataset.tab==='cam'?'grid':'';cam.draw()});
@@ -1261,6 +1458,55 @@ $('#showHits').onclick=showHits;
 // TV style: after every dart the board pops up big, the dart flies in, the camera zooms onto it, then it fades away
 let fxT=null,fxRaf=0;
 function fxHide(){clearTimeout(fxT);cancelAnimationFrame(fxRaf);const o=$('#hitFx');if(o){o.classList.add('out');setTimeout(()=>o.classList.add('hide'),280)}}
+let celT=0,celRaf=0;
+function celebCheck(pi,lo0){const p=G.P[pi];
+  if(G.legOver!=null&&lo0==null){const w=G.P[G.legOver];setTimeout(()=>celebrate('win',w.name,G.over?'gewinnt das Spiel!':'gewinnt das Leg!'),G.over?250:250);return}
+  const sc=p.last&&typeof p.last.score==='number'&&!p.last.darts.some(d=>d.bust)?p.last.score:0;
+  if(sc>=120&&(G.cfg.mode==='x01'||SCORE_MODES.includes(G.cfg.mode)))setTimeout(()=>celebrate(sc>=180?'max':'high',String(sc),sc>=180?`Maximum! ${p.name}`:sc>=140?`Ton ${sc-100} · ${p.name}`:`Starke Aufnahme · ${p.name}`),1400)}
+function celebrate(kind,big,sub){const o=$('#celeb');if(!o)return;fxHide();clearTimeout(celT);cancelAnimationFrame(celRaf);
+  o.className='c-'+kind;o.querySelector('.cico').textContent=kind==='win'?'🏆':kind==='max'?'🔥':'🎯';
+  o.querySelector('.cbig').textContent=kind==='win'?big:big;o.querySelector('.csub').textContent=sub;
+  const cv=$('#confetti'),x=cv.getContext('2d'),W0=cv.width=innerWidth,H0=cv.height=innerHeight;
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches,N=red?0:kind==='win'?220:kind==='max'?180:110;
+  const C=['#e63946','#f5c542','#ffffff','#2ecc71','#4dabf7'],P=[...Array(N)].map(()=>({x:W0/2+(Math.random()-.5)*W0*.3,y:H0*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-6,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,c:C[(Math.random()*C.length)|0]}));
+  const t0=performance.now(),dur=kind==='win'?4200:3000;
+  const step=now=>{x.clearRect(0,0,W0,H0);for(const q of P){q.vy+=.38;q.vx*=.99;q.x+=q.vx;q.y+=q.vy;q.a+=q.va;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.fillStyle=q.c;x.fillRect(-q.r/2,-q.r/4,q.r,q.r/2);x.restore()}
+    if(now-t0<dur)celRaf=requestAnimationFrame(step)};celRaf=requestAnimationFrame(step);
+  celT=setTimeout(()=>{o.classList.add('out');celT=setTimeout(()=>{o.className='hide';cancelAnimationFrame(celRaf)},350)},dur)}
+$('#celeb').onclick=()=>{clearTimeout(celT);cancelAnimationFrame(celRaf);$('#celeb').className='hide'};
+window.__celebrate=celebrate;
+/* ---------- Busse alarm (dart in the wall) + Philips Hue police light ---------- */
+let bT=0,bAud=null;
+function siren(sec){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=new A(),o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';g.gain.value=.06;o.connect(g).connect(ac.destination);
+  const t=ac.currentTime;for(let i=0;i<sec*2;i++){o.frequency.setValueAtTime(i%2?650:950,t+i*.5)}g.gain.setValueAtTime(.06,t+sec-.2);g.gain.linearRampToValueAtTime(0,t+sec);o.start(t);o.stop(t+sec);o.onended=()=>ac.close()}catch(e){}}
+function busse(name){const o=$('#busse');if(!o)return;fxHide();clearTimeout(bT);o.querySelector('.bsub').textContent=name?`${name} hat die Wand getroffen`:'Dart in der Wand';
+  o.className='';siren(4);hue.police(5);bT=setTimeout(()=>{o.classList.add('out');bT=setTimeout(()=>o.className='hide',300)},4200)}
+$('#busse').onclick=()=>{clearTimeout(bT);$('#busse').className='hide'};
+window.__busse=busse;
+const hue={c:store.get('hue',{ip:'',user:'',lights:[]}),
+  save(){store.set('hue',this.c)},
+  async req(path,method='GET',body){const r=await fetch(`http://${this.c.ip}/api${path}`,{method,body:body?JSON.stringify(body):undefined,targetAddressSpace:'local',cache:'no-store'});return r.json()},
+  async find(){try{const r=await fetch('https://discovery.meethue.com/');const j=await r.json();return j&&j[0]&&j[0].internalipaddress||''}catch(e){return ''}},
+  async pair(){const j=await this.req('','POST',{devicetype:'wg169#dartapp'});const x=j&&j[0];if(x&&x.success){this.c.user=x.success.username;this.save();return 'ok'}return x&&x.error?x.error.type===101?'link':x.error.description:'?'},
+  async lights(){const j=await this.req(`/${this.c.user}/lights`);if(!j||Array.isArray(j))throw new Error('Zugriff verweigert');return Object.entries(j).map(([id,l])=>({id,name:l.name,col:!!(l.state&&('hue' in l.state||'xy' in l.state))}))},
+  busy:false,
+  async police(sec){if(this.busy||!this.c.ip||!this.c.user||!this.c.lights.length)return;this.busy=true;const L=this.c.lights,api=(id,b)=>this.req(`/${this.c.user}/lights/${id}/state`,'PUT',b).catch(()=>{});
+    try{const old={};for(const id of L){try{const j=await this.req(`/${this.c.user}/lights/${id}`);old[id]=j.state}catch(e){}}
+      const RED={on:true,bri:254,hue:0,sat:254,transitiontime:0},BLUE={on:true,bri:254,hue:46920,sat:254,transitiontime:0};
+      const n=Math.round(sec*1000/450);for(let k=0;k<n;k++){await Promise.all(L.map((id,i)=>api(id,(i+k)%2?BLUE:RED)));await new Promise(r=>setTimeout(r,450))}
+      for(const id of L){const s=old[id];if(!s)continue;const b={on:s.on,transitiontime:4};if(s.on){b.bri=s.bri;if(s.colormode==='xy'&&s.xy)b.xy=s.xy;else if(s.colormode==='ct'&&s.ct)b.ct=s.ct;else if(s.hue!=null){b.hue=s.hue;b.sat=s.sat}}await api(id,b)}}
+    finally{this.busy=false}},
+  ui(msg){const c=this.c;modal(`<h3>💡 Philips Hue: Polizeilicht bei Busse</h3>
+    <p class="mute" style="margin:0;font-size:14px">Funktioniert mit der Hue Bridge im selben WLAN. Chrome fragt beim ersten Mal, ob die Seite auf Geräte im lokalen Netzwerk zugreifen darf: „Zulassen“ drücken.</p>
+    <div class="pl"><input id="hueIp" placeholder="IP der Bridge, z. B. 192.168.1.20" value="${esc(c.ip)}" aria-label="IP-Adresse der Hue Bridge"><button data-act="hueFind">Suchen</button></div>
+    ${c.user?`<p style="margin:0;color:var(--green);font-weight:600">✓ Gekoppelt</p><div id="hueL" class="mute">Lampen werden geladen …</div>`:`<p style="margin:0;font-size:14px">Zum Koppeln den runden Knopf oben auf der Bridge drücken und danach innerhalb von 30 Sekunden „Koppeln“ antippen.</p><button class="pri" data-act="huePair">Koppeln</button>`}
+    ${msg?`<p style="margin:0;color:var(--red);font-weight:600">${esc(msg)}</p>`:''}
+    <div class="row">${c.user?'<button class="pri" data-act="hueTest">🚨 Testen</button><button data-act="hueReset">Entkoppeln</button>':''}<button data-act="close">Schließen</button></div>`);
+    $('#hueIp').onchange=e=>{this.c.ip=e.target.value.trim();this.save()};
+    if(c.user)this.lights().then(ls=>{const e=$('#hueL');if(!e)return;e.classList.remove('mute');e.innerHTML=`<div class="lab">Lampen für das Polizeilicht</div>`+ls.map(l=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-hl="${esc(l.id)}" ${c.lights.includes(l.id)?'checked':''} style="width:22px;min-height:22px" ${l.col?'':'disabled'}> ${esc(l.name)}${l.col?'':' <small class="mute">(keine Farbe)</small>'}</label>`).join('');
+      $$('[data-hl]').forEach(x=>x.onchange=()=>{this.c.lights=$$('[data-hl]').filter(y=>y.checked).map(y=>y.dataset.hl);this.save()})}).catch(err=>{const e=$('#hueL');if(e)e.innerHTML=`<span style="color:var(--red)">Bridge nicht erreichbar (${esc(err.message||err)}). IP prüfen und den Zugriff auf das lokale Netzwerk erlauben.</span>`})}};
+$('#hueBtn').onclick=()=>{$('#menu').open=false;hue.ui()};
+$('#busseOn').checked=cfg.busse!==false;$('#busseOn').onchange=e=>{cfg.busse=e.target.checked;store.set('cfg',cfg)};
 function fxShow(){const H=hitDarts();if(!H||!H.darts.length||$('#game').classList.contains('hide'))return;const o=$('#hitFx');if(!o)return;
   clearTimeout(fxT);cancelAnimationFrame(fxRaf);
   const cols=['#1e6bd6','#f2b705','#e0e0e0'],k=H.darts.length-1,d=H.darts[k];let g='';
@@ -1290,8 +1536,11 @@ $('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link
     <div class="kp" id="ekp">${[...Array(20)].map((_,k)=>`<button data-en="${k+1}">${k+1}</button>`).join('')}<button data-en="25">25</button><button data-en="50">Bull</button><button data-en="0" style="grid-column:span 3">Miss</button></div>
     <div class="row"><button data-act="close">Abbrechen</button></div>`)};
 function replaceDart(i,nd){const hd=!G.turn.length&&G.hold?G.hold:null,cnt=(hd?hd.darts.length:G.turn.length)-i;if(cnt<=0)return;
+  const cs0={st:cam.state,bl:cam.blobs.slice(),ref:cam.ref,em:cam.empty};let endd=false;
   train.mute=true;try{const removed=[];for(let k=0;k<cnt;k++){removed.unshift(lastDart(G));undo()}
-  addDart(nd);for(const d of removed.slice(1))if(d)addDart({n:d.n,m:d.m,pt:d.pt,src:d.src==='cam'?'cam':d.src,raw:d.raw})}finally{train.mute=false}}
+  endd=addDart({...nd,src:'key'}).ended||endd;for(const d of removed.slice(1))if(d)endd=addDart({n:d.n,m:d.m,pt:d.pt,src:d.src==='cam'?'cam':d.src,raw:d.raw,bp:d.bp}).ended||endd}finally{train.mute=false;
+    // a correction must not change what the camera sees: keep its blobs/reference, and wait for the pull-out if the turn is over
+    cam.blobs=cs0.bl;cam.ref=cs0.ref;cam.empty=cs0.em;cam.state=(cs0.st==='wait'||endd)&&cam.live?'wait':cs0.st}}
 $('#modBox').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-en]');if(!b)return;
   if(b.dataset.em){editMul=+b.dataset.em;$$('#emul button').forEach(x=>x.classList.toggle('on',x===b));return}
   let n=+b.dataset.en,m=editMul;if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
@@ -1306,9 +1555,16 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='next')nextLeg();
   if(a==='undo')userUndo();
   if(a==='rematch'){closeMod();cfg.players=[...cfg.players.slice(1),cfg.players[0]];newGame()}
-  if(a==='home'){closeMod();cam.stopLive();G=null;link.send();renderHome();show('home')}
+  if(a==='hueFind'){hue.find().then(ip=>{if(ip){hue.c.ip=ip;hue.save();hue.ui()}else hue.ui('Keine Bridge gefunden. IP aus der Hue-App eintragen (Einstellungen → Bridges → i).')})}
+  if(a==='huePair'){const v=$('#hueIp').value.trim();hue.c.ip=v;hue.save();if(!v){hue.ui('Bitte zuerst die IP eintragen oder „Suchen“.');return}
+    hue.pair().then(r=>hue.ui(r==='ok'?'':r==='link'?'Der Knopf auf der Bridge wurde nicht gedrückt. Drücken und nochmal „Koppeln“.':'Fehler: '+r)).catch(()=>hue.ui('Bridge nicht erreichbar. IP prüfen und den Zugriff auf das lokale Netzwerk erlauben.'))}
+  if(a==='hueTest'){closeMod();busse('Test')}
+  if(a==='hueReset'){hue.c={ip:hue.c.ip,user:'',lights:[]};hue.save();hue.ui()}
+  if(a==='tourEnd'){store.set('tour',null);closeMod();renderHome();show('home')}
+  if(a==='tour'){saveHeat();closeMod();cam.stopLive();G=null;link.send();tour.view()}
+  if(a==='home'){saveHeat();closeMod();cam.stopLive();G=null;link.send();renderHome();show('home')}
   if(a==='deluser'){const id=b.dataset.id;users=users.filter(u=>u.id!==id);store.set('users',users);const S=store.get('stats',{});delete S[id];store.set('stats',S);cfg.players=cfg.players.filter(x=>x!==id);store.set('cfg',cfg);closeMod();renderStats()}
-  if(a==='wipe'){store.set('stats',{});store.set('hist',[]);closeMod();renderStats()}};
+  if(a==='wipe'){store.set('stats',{});store.set('hist',[]);store.set('heat',{});closeMod();renderStats()}};
 
 $('#camScan').onclick=()=>cam.listCams(true);
 if(navigator.mediaDevices){navigator.mediaDevices.addEventListener?.('devicechange',()=>cam.listCams());cam.listCams()}
