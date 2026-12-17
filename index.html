@@ -340,7 +340,7 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:grid;gap:4px;font-weight:600">🎙️ Caller-Stimme<select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
             <button id="hueBtn">💡 Hue-Lampen (Polizeilicht)</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v35</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v36</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -1400,7 +1400,7 @@ const cam={
       return}
     if(!cs.length){this.ref=f;this.bigN=0;this.status('Bereit');return}
     // darts pulled before the turn was complete: the undetected rest counts as Miss (a bust already ended the turn)
-    if(cs.length&&this.blobs.length&&G&&G.turn.length&&G.turn.length<3&&G.legOver==null&&!G.over){let gone=0;for(const bl of this.blobs){let k=0;for(const i of bl)k+=this.mask[i];if(k>bl.length*.35)gone++}
+    if(cs.length&&this.blobs.length&&G&&G.turn.length&&G.turn.length<3&&G.legOver==null&&!G.over){let gone=0;const me=diffMask(this.empty,f,this.thr,this.roi);for(const bl of this.blobs){let k=0,e=0;for(const i of bl){k+=this.mask[i]?1:0;e+=me[i]?1:0}if(k>bl.length*.35&&e<bl.length*.3)gone++}
       if(gone>=Math.ceil(this.blobs.length*.6)){const n=3-G.turn.length;this.blobs=[];for(let k=0;k<n;k++){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}
         this.ref=f;this.empty=f;this.state='ready';this.blobs=[];this.status(`Darts gezogen – ${n===1?'3. Dart':'restliche Darts'} als Miss gezählt. Bereit!`);return}}
     if(this.tooBig(cs)){if(++this.bigN>=3){this.ref=f;this.empty=f;this.bigN=0;this.status('Bild/Licht hat sich verändert – Referenz erneuert.')}else this.status('Große Veränderung (Person im Bild?) – warte …');return}
