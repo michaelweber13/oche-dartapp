@@ -352,7 +352,7 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="hueOn" style="width:22px;min-height:22px"> 💡 Hue-Lampen bei Busse und Verfehlt</label>
             <button id="hueBtn">💡 Hue-Lampen einrichten</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v40</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v41</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -662,7 +662,7 @@ function newGame(){
     P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
   G.nm={};G.elo={};try{const E=Object.fromEntries(eloCalc().map(r=>[r.id,Math.round(r.e)]));for(const p of G.P)for(const x of p.members||[p.id]){G.nm[x]=uname0(x);const e=isBot(x)?(BOT_ELO[x.split(':')[1]]||900):E[x];if(e!=null)G.elo[x]=e}}catch(e){}
-  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`;if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(G.cfg.bulloff&&G.P.length>1){const canCam=!document.body.classList.contains('phone')&&!link.disp;if(canCam&&!(cam.live&&cam.Hi)){G.boWait=true;G.msg=(G.msg?G.msg+' · ':'')+'Bull-Off startet, sobald die Kamera läuft (ohne Kamera einfach losspielen)';render()}else setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300)}
+  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`;if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(G.cfg.bulloff&&G.P.length>1){const canCam=!document.body.classList.contains('phone')&&!link.disp;if(canCam&&!(cam.live&&cam.Hi&&document.body.classList.contains('nocam'))){G.boWait=true;G.msg=(G.msg?G.msg+' · ':'')+'Bull-Off startet, sobald du die Kamera gestartet und „Kamerabild aus“ gedrückt hast (ohne Kamera einfach losspielen)';render()}else setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300)}
 }
 function resetLeg(){
   const nums=[...Array(20)].map((_,i)=>i+1).sort(()=>Math.random()-.5);
@@ -798,7 +798,7 @@ function endLeg(w,recorded){
 }
 function isDecider(){if(G.P.length!==2)return false;const L=+G.cfg.legs,S=+G.cfg.sets;
   if(S>0)return G.P.every(o=>(o.sets||0)===S-1&&(o.sl||0)===L-1);return L>1&&G.P.every(o=>o.legs===L-1)}
-setInterval(()=>{if(!G||!G.boWait)return;if(G.legOver!=null||G.P.some(o=>o.legD)){G.boWait=false;return}if(cam.live&&cam.Hi&&$('#mod').classList.contains('hide')){G.boWait=false;bullOff(false)}},500);
+setInterval(()=>{if(!G||!G.boWait)return;if(G.legOver!=null||G.P.some(o=>o.legD)){G.boWait=false;return}if(cam.live&&cam.Hi&&document.body.classList.contains('nocam')&&$('#mod').classList.contains('hide')){G.boWait=false;bullOff(false)}},500);
 function bullOff(dec){if(!G)return;const auto=cam.live&&!!cam.Hi;G.bo={dec,k:0,r:[],auto};boShow();if(auto)boBots()}
 function boShow(res){const b=G&&G.bo;if(!b&&!res)return;const dec=b?b.dec:res.dec,P=G.P,r=res?res.r:b.r,k=res?P.length:b.k,mm=x=>x>=900?'daneben':x.toFixed(1)+' mm';
   const rows=P.map((o,i)=>{const x=r.find(q=>q.i===i);return `<div class="bor ${res&&res.w===i?'win':''} ${!res&&i===k?'now':''}"><span>${i+1}. ${esc(o.name)}</span><b>${x?mm(x.dist):i===k&&!res?'wirft …':'–'}</b></div>`}).join('');
