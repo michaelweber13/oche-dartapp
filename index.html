@@ -324,6 +324,9 @@ body.phone .ctl{flex-wrap:wrap}body.phone .ctl>select{flex:1 1 45%;min-width:0}
 body.phone #spFav{max-width:none}
 body.phone .weak .pri{min-height:44px}
 #busse.bmiss{animation:police .5s steps(1) infinite}
+#crk .cricket td.hit{box-shadow:inset 0 0 0 2px var(--red);border-radius:10px;background:rgba(200,16,46,.10)}
+#crk .cricket td.hit.cl{box-shadow:inset 0 0 0 3px var(--red);background:rgba(200,16,46,.18)}
+#crk .cricket{border-collapse:separate;border-spacing:4px 3px}
 </style>
 </head>
 <body>
@@ -348,7 +351,7 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:grid;gap:4px;font-weight:600">🎙️ Caller-Stimme<select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
             <button id="hueBtn">💡 Hue-Lampen (Polizeilicht)</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v38</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v39</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -905,7 +908,7 @@ function render(){
     const last=p.last?`Zuletzt: ${p.last.darts.map(lbl).join(' ')}${p.last.darts.some(d=>d.bust)?' · Bust':mode==='revier'?'':' = '+p.last.score}`:'&nbsp;';
     return `<div class="pc ${i===G.cur&&G.legOver==null?'act':''}" style="${mode==='killer'&&p.lives<=0?'opacity:.45':''}"><div class="nm"><span>${p.members?p.members.map((m,k)=>k===(p.mi||0)&&i===G.cur?`<b class="thr">▶ ${esc(nmOf(m))}</b>${eloOf(m)}`:esc(nmOf(m))+eloOf(m)).join(' & '):esc(p.name)+eloOf(p.id)}</span><span class="lgs">${legs}</span></div><div class="big num" style="${mode==='killer'?'color:var(--red);font-size:40px':''}">${big}</div><div class="lt">${sub}</div><div class="lt">${last}</div></div>`}).join('');
   if(mode==='cricket'){
-    $('#crk').innerHTML=`<div class="scroll"><table class="cricket"><tr><th></th>${G.P.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr>${CR.map(n=>`<tr><td>${n===25?'Bull':n}</td>${G.P.map(p=>{const m=p.marks[n];return `<td class="${m>=3?'cl':''}">${['·','/','✕','Ⓧ'][m]}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+    $('#crk').innerHTML=`<div class="scroll"><table class="cricket"><tr><th></th>${G.P.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr>${[25,...CR.filter(x=>x!==25)].map(n=>`<tr><td>${n===25?'Bull':n}</td>${G.P.map(p=>{const m=p.marks[n];return `<td class="${m>=3?'cl ':''}${m>0?'hit':''}">${['·','/','✕','Ⓧ'][m]}</td>`}).join('')}</tr>`).join('')}</table></div>`;
   }else if(mode==='split'){
     $('#crk').innerHTML=`<div class="chips" style="margin-bottom:10px">${SPLIT.map((t,i)=>`<span class="slot ${i===G.round-1?'t':i<G.round-1?'f':''}" style="min-height:36px;font-size:18px;padding:0 10px">${t===25?'Bull':t}</span>`).join('')}</div>`;
   }else if(mode==='revier'){
