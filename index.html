@@ -318,6 +318,7 @@ body.phone #modBox table{display:block;overflow-x:auto;font-size:13px;white-spac
 body.phone .ctl{flex-wrap:wrap}body.phone .ctl>select{flex:1 1 45%;min-width:0}
 body.phone #spFav{max-width:none}
 body.phone .weak .pri{min-height:44px}
+#busse.bmiss{animation:police .5s steps(1) infinite}
 </style>
 </head>
 <body>
@@ -337,10 +338,12 @@ body.phone .weak .pri{min-height:44px}
             <button id="syncBtn">Daten synchronisieren</button>
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fxOn" style="width:22px;min-height:22px"> Animationen (Treffer, 120+, Sieg)</label>
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="busseOn" style="width:22px;min-height:22px"> Busse-Alarm bei Dart in der Wand</label>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="missOn" style="width:22px;min-height:22px"> Blaulicht bei „Dartscheibe verfehlt“</label>
+            <label style="display:grid;gap:4px;font-weight:600">Auffangring um die Scheibe: Radius ab Bull<select id="ringSel"><option value="25">25 cm</option><option value="28">28 cm</option><option value="30">30 cm</option><option value="32">32 cm</option><option value="35">35 cm</option><option value="38">38 cm</option><option value="40">40 cm</option><option value="45">45 cm</option></select><small class="mute" style="font-weight:400">Pfeile im Ring zählen als „verfehlt“, erst ausserhalb gilt Wand.</small></label>
             <label style="display:grid;gap:4px;font-weight:600">🎙️ Caller-Stimme<select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
             <button id="hueBtn">💡 Hue-Lampen (Polizeilicht)</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v36</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v37</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -547,6 +550,7 @@ function checkout(rem,left,out,fav){fav=fav&&rem<130?+fav:0;
 
 /* ---------- Bots: pick a target like a player would, then throw with a level-dependent scatter ---------- */
 const BOTS={easy:{n:'Einfach',sd:62},mid:{n:'Mittel',sd:32},hard:{n:'Schwer',sd:18},pro:{n:'Pro',sd:9}};
+const ringR=()=>(+cfg.ringR||32)*10;
 const isBot=id=>typeof id==='string'&&id.startsWith('bot:');
 const isGuest=id=>typeof id==='string'&&id.startsWith('guest:'),noTrack=id=>isBot(id)||isGuest(id);
 const favOf=id=>(users.find(u=>u.id===id)||{}).fav||0;
@@ -649,7 +653,7 @@ function newGame(){
     P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
   G.nm={};G.elo={};try{const E=Object.fromEntries(eloCalc().map(r=>[r.id,Math.round(r.e)]));for(const p of G.P)for(const x of p.members||[p.id]){G.nm[x]=uname0(x);const e=isBot(x)?(BOT_ELO[x.split(':')[1]]||900):E[x];if(e!=null)G.elo[x]=e}}catch(e){}
-  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`; render();if(G.cfg.bulloff&&G.P.length>1)setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300);
+  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`;if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(G.cfg.bulloff&&G.P.length>1)setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300);
 }
 function resetLeg(){
   const nums=[...Array(20)].map((_,i)=>i+1).sort(()=>Math.random()-.5);
@@ -676,7 +680,7 @@ function addDart(d){
   if(G&&G.bo&&!G.over&&G.legOver==null)return boDart(d);
   if(!G||G.over||G.legOver!=null)return{ended:false};
   const pi=G.cur;if(!train.mute&&!G.turn.length)train.finalize();
-  const fp=G.P[pi],fid=thrId(fp),st0=fp.tsr,lo0=G.legOver,wall=!train.mute&&(d.wall||(d.src==='cam'&&d.bp&&Math.hypot(d.bp[0],d.bp[1])>230));const r=addDart0(d);if(wall&&!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:''),50);if(!train.mute){if(wall)fineAdd(fid,'wall');if(d.floor)fineAdd(fid,'floor')}if(d.floor&&!train.mute&&!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:'','floor'),50);if(r.ended&&!train.mute)train.capture(pi);if(r.ended&&!train.mute&&cfg.fx!==false&&!link.disp)celebCheck(pi,lo0);if(r.ended&&!train.mute&&!link.disp)caller.turn(pi,lo0);if(r.ended&&cam.live&&d.src!=='cam'){cam.state='wait';cam.status('Bitte Darts ziehen')}if(!train.mute&&!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
+  const fp=G.P[pi],fid=thrId(fp),st0=fp.tsr,lo0=G.legOver,br=d.bp?Math.hypot(d.bp[0],d.bp[1]):0,wall=!train.mute&&(d.wall||(d.src==='cam'&&d.bp&&br>ringR())),ring=!train.mute&&!wall&&!d.floor&&d.n===0&&((d.src==='cam'&&d.bp&&br>170)||(!d.src&&d.miss));const r=addDart0(d);if(wall&&!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:''),50);else if(ring&&!link.disp&&cfg.busse!==false&&cfg.missAlarm!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:'','miss'),50);if(!train.mute){if(wall)fineAdd(fid,'wall');if(d.floor)fineAdd(fid,'floor')}if(d.floor&&!train.mute&&!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:'','floor'),50);if(r.ended&&!train.mute)train.capture(pi);if(r.ended&&!train.mute&&cfg.fx!==false&&!link.disp)celebCheck(pi,lo0);if(r.ended&&!train.mute&&!link.disp)caller.turn(pi,lo0);if(r.ended&&cam.live&&d.src!=='cam'){cam.state='wait';cam.status('Bitte Darts ziehen')}if(!train.mute&&!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
 function addDart0(d){
   snap();G.msg='';
   const p=G.P[G.cur],st=p.st,mode=G.cfg.mode;
@@ -807,7 +811,8 @@ const avg=st=>st.darts?(st.pts/st.darts*3):0;
 const a9=st=>st.first9.length?st.first9.reduce((a,b)=>a+b,0)/st.first9.length:0;
 
 /* ---------- Persistent stats (per user) ---------- */
-function saveHeat(){if(!G)return;fineFlush();dblFlush();const H=store.get('heat',{});let ch=false;
+const gGuest=()=>G&&G.P.some(p=>(p.members||[p.id]).some(isGuest));
+function saveHeat(){if(!G)return;fineFlush();if(gGuest()){G.hdm={};G.dbl={};return}dblFlush();const H=store.get('heat',{});let ch=false;
   for(const[id,hd]of Object.entries(G.hdm||{})){if(noTrack(id)||!hd.length)continue;const h=H[id]||{s:{},pts:[],n:0};const p={hd};
     for(const d of p.hd){const k=d[0]===0?'0':d[0]+'_'+d[1];h.s[k]=(h.s[k]||0)+1;h.n++;if(d.length>2)h.pts.push([+d[2].toFixed(1),+d[3].toFixed(1)])}
     h.pts=h.pts.slice(-1500);H[id]=h;G.hdm[id]=[];ch=true}
@@ -840,7 +845,7 @@ function logGame(){if(G.P.every(p=>(p.members||[p.id]).every(noTrack)))return;re
 function migrateLog(){const H=store.get('hist',[]),rev=Object.fromEntries(Object.entries(MODES).map(([k,v])=>[v,k])),byN=n=>(users.find(u=>u.name===n)||{}).id||null;
   return H.map(h=>{const mode=/^\d+$/.test(h.mode)?'x01':rev[h.mode]||h.mode,pl=h.pl.map(p=>({id:byN(p.n),n:p.n,legs:p.l,avg:p.a!=null?p.a:null,best:p.s||0,old:true}));
     const w=pl.find(p=>p.n===h.win);return{t:h.t,mode,start:mode==='x01'?+h.mode:null,win:w&&w.id,pl,old:true}}).filter(g=>g.pl.every(p=>p.id))}
-function saveResult(){saveHeat();try{logGame()}catch(e){}if(G.tourM)tour.result(G.tourM,G.P[G.legOver].id,G.P.map(p=>[p.id,p.legs]));
+function saveResult(){saveHeat();const gst=gGuest();if(!gst)try{logGame()}catch(e){}if(G.tourM)tour.result(G.tourM,G.P[G.legOver].id,G.P.map(p=>[p.id,p.legs]));if(gst)return;
   const S=store.get('stats',{}),H=store.get('hist',[]),mode=G.cfg.mode;
   G.P.forEach((p,i)=>{if(p.members){p.members.forEach(m=>{if(noTrack(m))return;const s=S[m]||{games:0,wins:0,darts:0,pts:0,x01d:0,s180:0,hiCo:0,coA:0,coH:0,bestAvg:0,bestLeg:0};s.modes=s.modes||{};s.games++;if(i===G.legOver)s.wins++;
       const md=s.modes[mode]||{g:0,w:0,best:0};md.g++;if(i===G.legOver)md.w++;s.modes[mode]=md;S[m]=s});return}
@@ -1262,7 +1267,7 @@ const cam={
   vh(){const[rw,rh]=srcDims(this.sw,this.sh,this.o.rot);return Math.round(W*rh/rw)},
   setH(){if(!this.cal||!this.sw)return;const h=this.vh();
     this.H=homog(calB(this.cal.r),this.cal.h.map(([u,v])=>[u*W,v*h]));this.Hi=inv3(this.H);
-    const roi=new Uint8Array(W*h);let n=0;for(let y=0;y<h;y++)for(let x=0;x<W;x++){const[bx,by]=app(this.Hi,x,y);if(Math.hypot(bx,by)<=380){roi[y*W+x]=1;n++}}
+    const roi=new Uint8Array(W*h);let n=0;for(let y=0;y<h;y++)for(let x=0;x<W;x++){const[bx,by]=app(this.Hi,x,y);if(Math.hypot(bx,by)<=Math.max(380,ringR()+110)){roi[y*W+x]=1;n++}}
     this.roi=roi;this.roiN=n},
   defaultHandles(){const h=this.vh(),ar=h/W,r=.34;this.cal={r:this.cal?this.cal.r:0,h:[[.5,.5-r/ar],[.5+r,.5],[.5,.5+r/ar],[.5-r,.5]].map(([u,v])=>[u,Math.min(.97,Math.max(.03,v))])}},
   setSource(src,sw,sh){this.src=src;this.sw=sw;this.sh=sh;{const[rw]=srcDims(sw,sh,this.o.rot);W=Math.max(560,Math.min(900,Math.round(rw/this.o.zoom)))}const c=$('#view'),h=this.vh();c.width=W;c.height=h;base.width=W;base.height=h;
@@ -1357,7 +1362,7 @@ const cam={
   tooBig(cs){return cs.reduce((a,c)=>a+c.area,0)>(this.roiN||W*W)*.08},
   // a dart covers at most ~160 x 40 mm; anything much larger (arm, body, shadow) is not a dart
   dartMax(){if(!this.H)return 1e9;const[a,b]=app(this.H,0,0),[c,d]=app(this.H,10,0),[e,g]=app(this.H,0,10);const pxmm2=Math.abs((c-a)*(g-b)-(d-b)*(e-a))/100;return Math.max(150,160*40*pxmm2*1.6)},
-  dartLike(c){if(c.area>this.dartMax())return false;let n=0,k=0;for(const i of c.px){if(k++%3)continue;const[bx,by]=app(this.Hi,i%W+.5,((i/W)|0)+.5);if(Math.hypot(bx,by)<340)n++}return n>=2},
+  dartLike(c){if(c.area>this.dartMax())return false;let n=0,k=0;for(const i of c.px){if(k++%3)continue;const[bx,by]=app(this.Hi,i%W+.5,((i/W)|0)+.5);if(Math.hypot(bx,by)<Math.max(340,ringR()+70))n++}return n>=2},
   info(t){if(this.dbg)$('#dbgInfo').textContent=t},
   register(c,f){
     const fq=this.fdS&&this.fdS[2]>=2&&Math.hypot(this.fdS[0],this.fdS[1])>this.fdS[2]*.5?[this.fdS[0]/this.fdS[2],this.fdS[1]/this.fdS[2]]:null;
@@ -1823,7 +1828,7 @@ $('.mul').onclick=e=>{const b=e.target.closest('button');if(!b)return;mul=+b.dat
 const setMul1=()=>{mul=1;$$('.mul button').forEach(x=>x.classList.toggle('on',x.dataset.m==='1'))};
 $('#kp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='kpUndo'){userUndo();return}let n=+b.dataset.n,m=mul;
   if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
-  addDart({n,m,wall:!!b.dataset.wall,floor:!!b.dataset.floor});setMul1()};
+  addDart({n,m,wall:!!b.dataset.wall,floor:!!b.dataset.floor,miss:n===0&&!b.dataset.wall&&!b.dataset.floor});setMul1()};
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   ['keys','cam'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab));
   $('#tab-cam').style.display=b.dataset.tab==='cam'?'grid':'';cam.draw()});
@@ -1920,7 +1925,7 @@ function renderKasse(){const K=store.get('kasse',{b:[],p:[]}),f=fcfg(),hu=users.
     <div class="glist">${R2.map(r=>`<div class="gi"><span class="res ${r.open>0?'l':'w'}">${r.open>0?money(r.open):r.n?'bezahlt':'sauber'}</span><div><b>${esc(r.u.name)}</b><br><small>${r.n} Busse${r.n===1?'':'n'} · ${r.w}× Wand · ${r.fl}× Boden · bezahlt ${money(r.pd)}</small></div>${r.open>0?`<button class="pri" data-pay="${r.u.id}" data-open="${r.open.toFixed(2)}">Bezahlen</button>`:'<span></span>'}</div>`).join('')||'<p class="mute">Noch keine Spieler.</p>'}</div>
     <details style="margin-top:12px"><summary>Bussen-Regeln (0 = aus)</summary><div class="kset">${Object.entries(FINE_L).map(([k,l])=>`<label>${l}<input type="number" min="0" step="0.5" data-fine="${k}" value="${f[k]}"></label>`).join('')}<label>Währung<input data-fine="cur" value="${esc(f.cur)}" maxlength="5"></label></div></details>
     <h3 style="margin-top:16px">Letzte Buchungen</h3><div class="glist">${[...K.b.map(x=>({...x,pay:0})),...K.p.map(x=>({...x,pay:1}))].sort((a,b)=>b.t-a.t).slice(0,25).map(x=>`<div class="gi"><span class="res ${x.pay?'w':'l'}">${x.pay?'+':'−'} ${money(x.a)}</span><div>${esc(uname(x.id))}<br><small>${x.pay?'Bezahlt':FL[x.k]||x.k} · ${new Date(x.t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</small></div><span></span></div>`).join('')||'<p class="mute">Noch keine Bussen. Jeder Wand-Treffer kostet '+money(f.wall)+'.</p>'}</div>`}
-function busse(name,k='wall'){const o=$('#busse');if(!o)return;fxHide();clearTimeout(bT);const fl=k==='floor';o.querySelector('.bsub').textContent=(fl?(name?`${name}: Pfeil am Boden`:'Pfeil am Boden'):(name?`${name} hat die Wand getroffen`:'Dart in der Wand'))+(+fcfg()[k]>0&&name!=='Test'?` · +${money(fcfg()[k])} in die Kasse`:'');
+function busse(name,k='wall'){const o=$('#busse');if(!o)return;fxHide();clearTimeout(bT);const fl=k==='floor',ms=k==='miss';o.querySelector('.btxt').textContent=ms?'VERFEHLT!':'BUSSE!';o.classList.toggle('bmiss',ms);if(ms){o.querySelector('.bsub').textContent=name?`${name}: Dartscheibe verfehlt`:'Dartscheibe verfehlt';o.className='bmiss';siren(2);hue.police(3);bT=setTimeout(()=>{o.classList.add('out');bT=setTimeout(()=>o.className='hide',300)},2600);return}o.querySelector('.bsub').textContent=(fl?(name?`${name}: Pfeil am Boden`:'Pfeil am Boden'):(name?`${name} hat die Wand getroffen`:'Dart in der Wand'))+(+fcfg()[k]>0&&name!=='Test'?` · +${money(fcfg()[k])} in die Kasse`:'');
   o.className='';siren(4);hue.police(5);bT=setTimeout(()=>{o.classList.add('out');bT=setTimeout(()=>o.className='hide',300)},4200)}
 $('#busse').onclick=()=>{clearTimeout(bT);$('#busse').className='hide'};
 window.__busse=busse;
@@ -1947,6 +1952,7 @@ const hue={c:store.get('hue',{ip:'',user:'',lights:[]}),
     if(c.user)this.lights().then(ls=>{const e=$('#hueL');if(!e)return;e.classList.remove('mute');e.innerHTML=`<div class="lab">Lampen für das Polizeilicht</div>`+ls.map(l=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-hl="${esc(l.id)}" ${c.lights.includes(l.id)?'checked':''} style="width:22px;min-height:22px" ${l.col?'':'disabled'}> ${esc(l.name)}${l.col?'':' <small class="mute">(keine Farbe)</small>'}</label>`).join('');
       $$('[data-hl]').forEach(x=>x.onchange=()=>{this.c.lights=$$('[data-hl]').filter(y=>y.checked).map(y=>y.dataset.hl);this.save()})}).catch(err=>{const e=$('#hueL');if(e)e.innerHTML=`<span style="color:var(--red)">Bridge nicht erreichbar (${esc(err.message||err)}). IP prüfen und den Zugriff auf das lokale Netzwerk erlauben.</span>`})}};
 $('#hueBtn').onclick=()=>{$('#menu').open=false;hue.ui()};
+$('#missOn').checked=cfg.missAlarm!==false;$('#missOn').onchange=e=>{cfg.missAlarm=e.target.checked;store.set('cfg',cfg)};$('#ringSel').value=String(cfg.ringR||32);$('#ringSel').onchange=e=>{cfg.ringR=+e.target.value;store.set('cfg',cfg);if(cam.Hi)cam.setH()};
 $('#busseOn').checked=cfg.busse!==false;$('#busseOn').onchange=e=>{cfg.busse=e.target.checked;store.set('cfg',cfg)};
 function fxShow(){if(document.body.classList.contains('phone'))return;const H=hitDarts();if(!H||!H.darts.length||$('#game').classList.contains('hide'))return;const o=$('#hitFx');if(!o)return;
   clearTimeout(fxT);cancelAnimationFrame(fxRaf);
