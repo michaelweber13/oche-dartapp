@@ -241,6 +241,11 @@ table.lg tr.top1 td{color:var(--gold);font-weight:700}
  body.nocam:not(.disp)[data-scr=game] .kp{flex:0 1 auto;max-height:none;grid-auto-rows:clamp(46px,calc((100dvh - 170px) / 5),150px);gap:6px}
  body.nocam:not(.disp)[data-scr=game] .kp button{font-size:clamp(22px,3.4vh,32px)}
  body.nocam:not(.disp)[data-scr=game] .mul{gap:6px;margin-bottom:6px}
+ body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)){grid-template-rows:auto minmax(0,1fr) auto auto}
+ body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk{max-height:none;display:flex;flex-direction:column}
+ body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk>.scroll{flex:1;min-height:0;display:flex}
+ body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket{height:100%;font-size:clamp(18px,3.2vh,34px)}
+ body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket td:first-child{font-weight:800}body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket th{font-size:clamp(16px,2.4vh,26px)}
  body.nocam:not(.disp)[data-scr=game] .mul button{min-height:clamp(40px,6vh,54px);font-size:clamp(15px,2vh,18px)}
 }
 #miniB{display:none}
@@ -343,7 +348,7 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:grid;gap:4px;font-weight:600">🎙️ Caller-Stimme<select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
             <button id="hueBtn">💡 Hue-Lampen (Polizeilicht)</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v37</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v38</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
