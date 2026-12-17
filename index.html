@@ -349,9 +349,10 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="missOn" style="width:22px;min-height:22px"> Blaulicht bei „Dartscheibe verfehlt“</label>
             <label style="display:grid;gap:4px;font-weight:600">Auffangring um die Scheibe: Radius ab Bull<select id="ringSel"><option value="25">25 cm</option><option value="28">28 cm</option><option value="30">30 cm</option><option value="32">32 cm</option><option value="35">35 cm</option><option value="38">38 cm</option><option value="40">40 cm</option><option value="45">45 cm</option></select><small class="mute" style="font-weight:400">Pfeile im Ring zählen als „verfehlt“, erst ausserhalb gilt Wand.</small></label>
             <label style="display:grid;gap:4px;font-weight:600">🎙️ Caller-Stimme<select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
-            <button id="hueBtn">💡 Hue-Lampen (Polizeilicht)</button>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="hueOn" style="width:22px;min-height:22px"> 💡 Hue-Lampen bei Busse und Verfehlt</label>
+            <button id="hueBtn">💡 Hue-Lampen einrichten</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v39</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v40</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -661,7 +662,7 @@ function newGame(){
     P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
   G.nm={};G.elo={};try{const E=Object.fromEntries(eloCalc().map(r=>[r.id,Math.round(r.e)]));for(const p of G.P)for(const x of p.members||[p.id]){G.nm[x]=uname0(x);const e=isBot(x)?(BOT_ELO[x.split(':')[1]]||900):E[x];if(e!=null)G.elo[x]=e}}catch(e){}
-  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`;if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(G.cfg.bulloff&&G.P.length>1)setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300);
+  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`;if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(G.cfg.bulloff&&G.P.length>1){const canCam=!document.body.classList.contains('phone')&&!link.disp;if(canCam&&!(cam.live&&cam.Hi)){G.boWait=true;G.msg=(G.msg?G.msg+' · ':'')+'Bull-Off startet, sobald die Kamera läuft (ohne Kamera einfach losspielen)';render()}else setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300)}
 }
 function resetLeg(){
   const nums=[...Array(20)].map((_,i)=>i+1).sort(()=>Math.random()-.5);
@@ -797,6 +798,7 @@ function endLeg(w,recorded){
 }
 function isDecider(){if(G.P.length!==2)return false;const L=+G.cfg.legs,S=+G.cfg.sets;
   if(S>0)return G.P.every(o=>(o.sets||0)===S-1&&(o.sl||0)===L-1);return L>1&&G.P.every(o=>o.legs===L-1)}
+setInterval(()=>{if(!G||!G.boWait)return;if(G.legOver!=null||G.P.some(o=>o.legD)){G.boWait=false;return}if(cam.live&&cam.Hi&&$('#mod').classList.contains('hide')){G.boWait=false;bullOff(false)}},500);
 function bullOff(dec){if(!G)return;const auto=cam.live&&!!cam.Hi;G.bo={dec,k:0,r:[],auto};boShow();if(auto)boBots()}
 function boShow(res){const b=G&&G.bo;if(!b&&!res)return;const dec=b?b.dec:res.dec,P=G.P,r=res?res.r:b.r,k=res?P.length:b.k,mm=x=>x>=900?'daneben':x.toFixed(1)+' mm';
   const rows=P.map((o,i)=>{const x=r.find(q=>q.i===i);return `<div class="bor ${res&&res.w===i?'win':''} ${!res&&i===k?'now':''}"><span>${i+1}. ${esc(o.name)}</span><b>${x?mm(x.dist):i===k&&!res?'wirft …':'–'}</b></div>`}).join('');
@@ -1944,7 +1946,7 @@ const hue={c:store.get('hue',{ip:'',user:'',lights:[]}),
   async pair(){const j=await this.req('','POST',{devicetype:'wg169#dartapp'});const x=j&&j[0];if(x&&x.success){this.c.user=x.success.username;this.save();return 'ok'}return x&&x.error?x.error.type===101?'link':x.error.description:'?'},
   async lights(){const j=await this.req(`/${this.c.user}/lights`);if(!j||Array.isArray(j))throw new Error('Zugriff verweigert');return Object.entries(j).map(([id,l])=>({id,name:l.name,col:!!(l.state&&('hue' in l.state||'xy' in l.state))}))},
   busy:false,
-  async police(sec){if(this.busy||!this.c.ip||!this.c.user||!this.c.lights.length)return;this.busy=true;const L=this.c.lights,api=(id,b)=>this.req(`/${this.c.user}/lights/${id}/state`,'PUT',b).catch(()=>{});
+  async police(sec){if(cfg.hueOn===false||this.busy||!this.c.ip||!this.c.user||!this.c.lights.length)return;this.busy=true;const L=this.c.lights,api=(id,b)=>this.req(`/${this.c.user}/lights/${id}/state`,'PUT',b).catch(()=>{});
     try{const old={};for(const id of L){try{const j=await this.req(`/${this.c.user}/lights/${id}`);old[id]=j.state}catch(e){}}
       const RED={on:true,bri:254,hue:0,sat:254,transitiontime:0},BLUE={on:true,bri:254,hue:46920,sat:254,transitiontime:0};
       const n=Math.round(sec*1000/450);for(let k=0;k<n;k++){await Promise.all(L.map((id,i)=>api(id,(i+k)%2?BLUE:RED)));await new Promise(r=>setTimeout(r,450))}
@@ -1959,10 +1961,11 @@ const hue={c:store.get('hue',{ip:'',user:'',lights:[]}),
     $('#hueIp').onchange=e=>{this.c.ip=e.target.value.trim();this.save()};
     if(c.user)this.lights().then(ls=>{const e=$('#hueL');if(!e)return;e.classList.remove('mute');e.innerHTML=`<div class="lab">Lampen für das Polizeilicht</div>`+ls.map(l=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-hl="${esc(l.id)}" ${c.lights.includes(l.id)?'checked':''} style="width:22px;min-height:22px" ${l.col?'':'disabled'}> ${esc(l.name)}${l.col?'':' <small class="mute">(keine Farbe)</small>'}</label>`).join('');
       $$('[data-hl]').forEach(x=>x.onchange=()=>{this.c.lights=$$('[data-hl]').filter(y=>y.checked).map(y=>y.dataset.hl);this.save()})}).catch(err=>{const e=$('#hueL');if(e)e.innerHTML=`<span style="color:var(--red)">Bridge nicht erreichbar (${esc(err.message||err)}). IP prüfen und den Zugriff auf das lokale Netzwerk erlauben.</span>`})}};
+$('#hueOn').checked=cfg.hueOn!==false;$('#hueOn').onchange=e=>{cfg.hueOn=e.target.checked;store.set('cfg',cfg)};
 $('#hueBtn').onclick=()=>{$('#menu').open=false;hue.ui()};
 $('#missOn').checked=cfg.missAlarm!==false;$('#missOn').onchange=e=>{cfg.missAlarm=e.target.checked;store.set('cfg',cfg)};$('#ringSel').value=String(cfg.ringR||32);$('#ringSel').onchange=e=>{cfg.ringR=+e.target.value;store.set('cfg',cfg);if(cam.Hi)cam.setH()};
 $('#busseOn').checked=cfg.busse!==false;$('#busseOn').onchange=e=>{cfg.busse=e.target.checked;store.set('cfg',cfg)};
-function fxShow(){if(document.body.classList.contains('phone'))return;const H=hitDarts();if(!H||!H.darts.length||$('#game').classList.contains('hide'))return;const o=$('#hitFx');if(!o)return;
+function fxShow(){if(document.body.classList.contains('phone')||!G||G.cfg.mode!=='x01')return;const H=hitDarts();if(!H||!H.darts.length||$('#game').classList.contains('hide'))return;const o=$('#hitFx');if(!o)return;
   clearTimeout(fxT);cancelAnimationFrame(fxRaf);
   const cols=['#1e6bd6','#f2b705','#e0e0e0'],k=H.darts.length-1,d=H.darts[k];let g='';
   H.darts.forEach((dd,i)=>{const[x,y]=dartPos(dd,i),X=x.toFixed(1),Y=(-y).toFixed(1),c=cols[i%3],nw=i===k;
