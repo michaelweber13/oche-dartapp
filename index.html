@@ -265,6 +265,7 @@ table.lg tr.top1 td{color:var(--gold);font-weight:700}
 .h2h .nm{font-weight:700;font-size:18px}.h2h .sc{font:800 clamp(44px,8vw,72px)/1 "Barlow Condensed",sans-serif}.h2h small{display:block;color:var(--mute)}
 .cmp{display:grid;gap:6px}.cmpr{display:grid;grid-template-columns:70px 1fr 120px 1fr 70px;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .cmpr b{font:800 22px "Barlow Condensed",sans-serif}.cmpr b.r{text-align:right}.cmpr .lbl{text-align:center;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+table.st.gst{width:100%;min-width:100%}table.st.gst td,table.st.gst th{text-align:center}table.st.gst td:first-child{text-align:left;white-space:nowrap}
 .bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;display:flex}.bar.l{justify-content:flex-end}.bar i{display:block;height:100%;border-radius:99px;background:var(--mute)}
 .bar.l i{background:#e63946}.bar.r i{background:#4dabf7}.cmpr .win{color:var(--gold)}
 .glist{display:grid;gap:6px;margin-top:12px}.gi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
@@ -352,7 +353,7 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="hueOn" style="width:22px;min-height:22px"> 💡 Hue-Lampen bei Busse und Verfehlt</label>
             <button id="hueBtn">💡 Hue-Lampen einrichten</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v41</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v42</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -696,7 +697,7 @@ function addDart0(d){
   const pend=learn.pending;learn.pending=null;
   d={n:d.n,m:d.n===0?1:d.m,pt:d.pt||null,src:d.src||'key',raw:d.raw||null,bp:d.bp||null,floor:d.floor||undefined};
   if(pend&&pend.cur===G.cur&&pend.len===G.turn.length&&Date.now()-pend.t<180000&&d.src!=='cam')learn.observe(pend.raw,d);
-  G.turn.push(d);st.darts++;p.legD++;{const hid=thrId(p);if(!noTrack(hid)){G.hdm=G.hdm||{};(G.hdm[hid]=G.hdm[hid]||[]).push(d.bp?[d.n,d.m,d.bp[0],d.bp[1]]:[d.n,d.m])}}
+  G.turn.push(d);st.darts++;p.legD++;{const gd=G.gd=G.gd||{};(gd[G.cur]=gd[G.cur]||[]).push([d.n,d.m])}{const hid=thrId(p);if(!noTrack(hid)){G.hdm=G.hdm||{};(G.hdm[hid]=G.hdm[hid]||[]).push(d.bp?[d.n,d.m,d.bp[0],d.bp[1]]:[d.n,d.m])}}
   if(mode==='x01'){
     let v=val(d);
     if(!p.inn){if(d.m===2)p.inn=true;else v=0}
@@ -951,10 +952,28 @@ function statRows(){
   return `<div class="scroll"><table class="st"><tr><th>Spieler</th><th>Legs</th><th>Ø</th><th>First 9</th><th>180</th><th>140+</th><th>100+</th><th>High</th><th>Checkout</th></tr>${G.P.map(p=>{const s=p.st;
     return `<tr><td>${esc(p.name)}</td><td>${p.legs}</td><td>${avg(s).toFixed(1)}</td><td>${a9(s).toFixed(1)}</td><td>${s.s180}</td><td>${s.s140}</td><td>${s.s100}</td><td>${s.hi}</td><td>${s.coH}/${s.coA}${s.hiCo?' · '+s.hiCo:''}</td></tr>`}).join('')}</table></div>`;
 }
+function gameStats(){const mode=G.cfg.mode,P=G.P,gd=G.gd||{},pc=(a,b)=>b?Math.round(a/b*100)+' %':'–',f1=x=>x.toFixed(1);
+  const D=P.map((p,i)=>gd[i]||[]),lbl=([n,m])=>n===0?'Miss':n===25?(m===2?'Bull':'Single Bull'):(m===3?'T':m===2?'D':'S')+n;
+  const rows=[['Gewonnen',P.map(p=>p===P[G.legOver]?'🏆':'')]];
+  if(+G.cfg.sets>0)rows.push(['Sets',P.map(p=>p.sets||0)]);rows.push(['Legs',P.map(p=>p.legs)],['Darts',P.map(p=>p.st.darts)]);
+  if(mode==='x01'){rows.push(['Ø (3 Darts)',P.map(p=>f1(avg(p.st)))],['Ø First 9',P.map(p=>f1(a9(p.st)))],['Höchste Aufnahme',P.map(p=>p.st.hi)],
+    ['180',P.map(p=>p.st.s180)],['140+',P.map(p=>p.st.s140)],['100+',P.map(p=>p.st.s100)],['60+',P.map(p=>p.st.scores.filter(x=>x>=60&&x<100).length)],
+    ['Checkout',P.map(p=>p.st.coA?`${p.st.coH}/${p.st.coA} (${pc(p.st.coH,p.st.coA)})`:'–')],['Höchstes Checkout',P.map(p=>p.st.hiCo||'–')],
+    ['Bestes Leg',P.map(p=>{const l=p.st.legDarts.filter(x=>x>0);return l.length?Math.min(...l)+' Darts':'–'})],
+    ['Ø Darts pro Leg',P.map(p=>{const l=p.st.legDarts.filter(x=>x>0);return l.length?f1(l.reduce((a,b)=>a+b,0)/l.length):'–'})]);}
+  if(mode==='cricket')rows.push(['MPR (Marks/Runde)',P.map(p=>p.st.darts?(p.st.marks/p.st.darts*3).toFixed(2):'–')],['Marks',P.map(p=>p.st.marks)]);
+  if(mode!=='x01'&&mode!=='cricket'&&P.some(p=>p.sc!=null))rows.push(['Punkte',P.map(p=>p.sc??'–')]);
+  rows.push(['Board getroffen',D.map(d=>pc(d.filter(x=>x[0]>0).length,d.length))],['Triples',D.map(d=>{const k=d.filter(x=>x[1]===3).length;return k?`${k} (${pc(k,d.length)})`:'0'})],
+    ['Doubles',D.map(d=>{const k=d.filter(x=>x[1]===2&&x[0]>0).length;return k?`${k} (${pc(k,d.length)})`:'0'})],['Bull',D.map(d=>d.filter(x=>x[0]===25).length)],['Daneben',D.map(d=>d.filter(x=>x[0]===0).length)],
+    ['Lieblingsfelder',D.map(d=>{const c={};for(const x of d)if(x[0]>0){const k=lbl(x);c[k]=(c[k]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${k} ×${v}`).join('<br>')||'–'})]);
+  const tl=mode==='x01'?`<h3 style="margin:6px 0 0">Aufnahmen</h3>${P.map(p=>{const sc=p.st.scores,mx=Math.max(60,...sc);return `<div style="display:grid;gap:2px"><small class="mute">${esc(p.name)}</small><div style="display:flex;align-items:flex-end;gap:2px;height:46px">${sc.map(v=>`<i title="${v}" style="flex:1;max-width:14px;min-width:3px;height:${Math.max(2,v/mx*46)}px;border-radius:2px;background:${v>=140?'var(--green)':v>=100?'#e0b040':v>=60?'var(--mute)':'var(--red)'}"></i>`).join('')}</div></div>`}).join('')}`:'';
+  modal(`<h2>📊 Spielstatistik</h2><p class="mute" style="margin:0">${esc(MODES[mode]||mode)}${mode==='x01'?' · '+G.cfg.start:''}${gGuest()?' · Spiel mit Gast (nicht gespeichert)':''}</p>
+  <div class="scroll"><table class="st gst"><tr><th></th>${P.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr>${rows.map(([k,v])=>`<tr><td class="mute">${k}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>${tl}
+  <div class="row"><button class="pri" data-act="gsback">Zurück</button></div>`)}
 function showLegEnd(){
   const w=G.P[G.legOver];
   modal(`<h2>${G.over?'Spiel':G.setWon?'Set':'Leg'} gewonnen: ${esc(w.name)}</h2>${+G.cfg.sets>0?`<p style="margin:0;font-weight:700">Sets: ${G.P.map(o=>esc(o.name)+' '+(o.sets||0)).join(' · ')}</p>`:''}<p class="mute" style="margin:0">${G.msg?esc(G.msg)+' · ':''}${w.legD} Darts im Leg</p>${statRows()}
-  <div class="row">${G.over?(G.tourM?`<button class="pri" data-act="tour">Weiter zum Turnier</button>`:`<button class="pri" data-act="rematch">Revanche</button><button data-act="home">Neues Spiel</button>`):`<button class="pri" data-act="next">Nächstes Leg</button>`}<button data-act="undo">↶ Letzten Dart zurück</button></div>`);
+  <div class="row">${G.over?(G.tourM?`<button class="pri" data-act="tour">Weiter zum Turnier</button><button data-act="gstats">📊 Spielstatistik</button>`:`<button class="pri" data-act="rematch">Revanche</button><button data-act="gstats">📊 Spielstatistik</button><button data-act="home">Neues Spiel</button>`):`<button class="pri" data-act="next">Nächstes Leg</button>`}<button data-act="undo">↶ Letzten Dart zurück</button></div>`);
 }
 
 /* ---------- Stats page ---------- */
@@ -1537,7 +1556,8 @@ const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
   sigOpen(id,on){this.sigClose();let ws;try{ws=new WebSocket(this.sigUrl(id))}catch(e){on({type:'ERROR'});return null}this.ws=ws;
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}on(m)};ws.onerror=()=>on({type:'ERROR'});
     this.hb=setInterval(()=>{try{ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}')}catch(e){}},20000);return ws},
-  sigSend(o){try{this.ws&&this.ws.readyState===1&&this.ws.send(JSON.stringify(o))}catch(e){}},
+  pj(t,o){const b={type:'data',connectionId:'dc_'+(this.cid||(this.cid=Math.random().toString(36).slice(2,12)))};if(t==='OFFER')Object.assign(b,{label:'oche',reliable:true,serialization:'binary',browser:'chrome'});if(t==='ANSWER')b.browser='chrome';if(t==='CANDIDATE')b.candidate={candidate:'candidate:0 1 udp 1 0.0.0.0 9 typ host',sdpMid:'0',sdpMLineIndex:0};return Object.assign(b,o)},
+  sigSend(o){if(o.payload)o.payload=this.pj(o.type,o.payload);try{this.ws&&this.ws.readyState===1&&this.ws.send(JSON.stringify(o))}catch(e){}},
   sigClose(){clearInterval(this.hb);clearTimeout(this.sigT);try{this.ws&&this.ws.close()}catch(e){}this.ws=null},
   codeDisplay(tries=0){const code=String(1000+Math.floor(Math.random()*9000)),id='wg169dart-'+code;
     this.sigOpen(id,async m=>{const el=$('#tvCode');
@@ -1746,13 +1766,13 @@ const sync={ws:null,pc:null,dc:null,buf:'',sent:false,got:false,relay:null,parts
     ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type!=='HEARTBEAT')this.dbg(k+':'+m.type);on(m)}catch(x){}};ws.onerror=()=>{this.dbg(k+':ws-error');on({type:'ERROR'})};
     ws.onclose=()=>{if(this[k]===ws){this.dbg(k+':closed');if(k==='hws'&&this.code&&$('#syncCode'))setTimeout(()=>{if(this[k]===ws&&$('#syncCode'))this.host(0,this.code)},1500)}};
     const hb=setInterval(()=>{if(ws.readyState>1)return clearInterval(hb);try{ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}')}catch(e){}},15000)},
-  ssend(o,ws){ws=ws||this.rws||this.hws||this.jws;try{ws&&ws.readyState===1&&ws.send(JSON.stringify(o))}catch(e){}},
+  ssend(o,ws){ws=ws||this.rws||this.hws||this.jws;if(o.payload)o.payload=link.pj(o.type,o.payload);try{ws&&ws.readyState===1&&ws.send(JSON.stringify(o))}catch(e){}},
   dbg(t){this.lg=(this.lg||[]).concat(new Date().toLocaleTimeString('de-DE')+' '+t).slice(-6);const e=$('#syncDbg');if(e)e.textContent=this.lg.join(' · ')},
   newPc(lan){try{this.pc&&this.pc.close()}catch(e){}const pc=new RTCPeerConnection({iceServers:lan?[]:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]});this.pc=pc;
     pc.onconnectionstatechange=()=>{if(this.pc===pc)this.dbg('ice:'+pc.connectionState);if(this.pc===pc&&pc.connectionState==='failed'&&!this.relay&&!this.got)this.ui('<span style="color:var(--red)">Direkte Verbindung im WLAN nicht möglich.</span> Versuche Ersatzweg …')};return pc},
   bind(dc){this.dc=dc;this.buf='';this.sent=false;this.got=false;dc.onopen=()=>{if(this.relay)return;clearTimeout(this.rt);this.ui('Verbunden. Daten werden ausgetauscht …');this.push()};
     dc.onmessage=e=>{const m=e.data;if(m==='§END'){this.recv(this.buf);this.buf=''}else if(m==='§OK'){this.sent=true;this.done()}else this.buf+=m}},
-  relayPush(){const t=JSON.stringify(statsData()),N=30000,n=Math.ceil(t.length/N)||1;for(let i=0;i<n;i++)this.ssend({type:'CANDIDATE',dst:this.relay,payload:{sy:'d',i,n,c:t.slice(i*N,(i+1)*N)}})},
+  relayPush(){const t=JSON.stringify(statsData()),N=8000,n=Math.ceil(t.length/N)||1;const to=this.relay;for(let i=0;i<n;i++)setTimeout(()=>this.ssend({type:'CANDIDATE',dst:to,payload:{sy:'d',i,n,c:t.slice(i*N,(i+1)*N)}}),i*120)},
   relayMsg(m){const y=m.payload;
     if(y.sy==='start'){if(this.relay)return;this.relay=m.src;this.ui('Direkte WLAN-Verbindung klappt nicht, nutze den Ersatzweg über den Kopplungs-Server …');this.relayPush();return}
     if(y.sy==='ok'){this.sent=true;this.done();return}
@@ -2019,6 +2039,8 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='linkcancel'){link.sigClose();link.stopScan();if(!link.dc||link.dc.readyState!=='open')link.close();closeMod()}
   if(a==='next')nextLeg();
   if(a==='undo')userUndo();
+  if(a==='gstats'){gameStats();return}
+  if(a==='gsback'){showLegEnd();return}
   if(a==='rematch'){closeMod();cfg.players=[...cfg.players.slice(1),cfg.players[0]];newGame()}
   if(a==='hueFind'){hue.find().then(ip=>{if(ip){hue.c.ip=ip;hue.save();hue.ui()}else hue.ui('Keine Bridge gefunden. IP aus der Hue-App eintragen (Einstellungen → Bridges → i).')})}
   if(a==='huePair'){const v=$('#hueIp').value.trim();hue.c.ip=v;hue.save();if(!v){hue.ui('Bitte zuerst die IP eintragen oder „Suchen“.');return}
