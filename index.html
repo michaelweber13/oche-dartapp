@@ -67,7 +67,8 @@ details.menu>summary::-webkit-details-marker{display:none}
 #hitFx .fxb{width:min(94vw,82vh,760px);position:relative}#hitFx svg{width:100%;display:block;border-radius:50%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #hitFx .fxname{color:#fff;font:600 18px Barlow,sans-serif;text-align:center;margin-bottom:8px;opacity:.85}
 #hitFx .fxlbl{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:var(--red);color:#fff;font:800 clamp(40px,9vw,84px) "Barlow Condensed",sans-serif;padding:2px 24px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:dlbl .35s ease-out .9s both}
-#hitFx .fxlbl small{font-size:.45em;opacity:.85}.hitbox svg{width:100%;display:block}
+#hitFx .fxlbl small{font-size:.45em;opacity:.85}
+#hitFx.mini{inset:auto;background:transparent}#hitFx.mini .fxb{width:var(--fxs)}#hitFx.mini .fxname{font-size:14px;margin-bottom:4px}#hitFx.mini .fxlbl{font-size:clamp(26px,calc(var(--fxs)*.12),56px);padding:0 14px}.hitbox svg{width:100%;display:block}
 .dfly{animation:dfly .5s cubic-bezier(.15,.85,.3,1) both}@keyframes dfly{from{transform:translate(260px,-300px) scale(1.8);opacity:0}70%{opacity:1}to{transform:none;opacity:1}}
 .dlbl{animation:dlbl .35s ease-out both}@keyframes dlbl{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 .dhit{animation:dhit .6s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes dhit{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(2.2)}}
@@ -354,7 +355,7 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="hueOn" style="width:22px;min-height:22px"> 💡 Hue-Lampen bei Busse und Verfehlt</label>
             <button id="hueBtn">💡 Hue-Lampen einrichten</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v43</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v44</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -659,7 +660,7 @@ let G=null, hist=[];
 
 function newStats(){return{darts:0,pts:0,scores:[],first9:[],s180:0,s140:0,s100:0,hi:0,coA:0,coH:0,hiCo:0,legDarts:[],marks:0}}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function newGame(){
+function newGame(){if(cam.wasLive&&!cam.live&&!document.body.classList.contains('phone')&&!link.disp){cam.wasLive=false;cam.startLive()}
   G={cfg:JSON.parse(JSON.stringify(cfg)),cur:0,starter:0,leg:1,turn:[],over:false,legOver:null,msg:'',
     P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
@@ -1641,7 +1642,7 @@ const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
     if(this.disp){$('#gSub').textContent='Verbindung getrennt. Neu koppeln über „Als Anzeige nutzen“.'}},
   send(){if(this.role==='phone'&&this.dc&&this.dc.readyState==='open'){try{const m={t:'s',G};try{m.recs=recLines()}catch(e){}if(!G||G.tourM){const t=tour.get();if(t){m.tour=t;m.names={};for(const id of t.players)for(const x of isTeam(id)?teamIds(id):[id])m.names[x]=uname0(x)}}this.dc.send(JSON.stringify(m))}catch(e){}}},
   msg(data){if(!this.disp)return;try{const m=JSON.parse(data);if(m.t==='s'){G=m.G;if(m.names)this.names={...this.names,...m.names};if(!G&&m.tour){closeMod();tvTick(null,m.recs);tour.view(m.tour);return}tvTick(G&&G.tourM&&m.tour?m.tour:null,m.recs);if(!G){show('game');$('#gTitle').textContent='Warte auf Spiel …';$('#pcs').innerHTML='';$('#turn').innerHTML='';$('#hint').innerHTML='';$('#crk').innerHTML='';return}
-    show('game');render();
+    show('game');render();{const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0);if(this.fxN!=null&&n>this.fxN&&G.legOver==null&&cfg.fx!==false)setTimeout(fxShow,60);else if(this.fxN!=null&&n<this.fxN)fxHide();this.fxN=n}
     if(G.legOver!=null)modal(`<h2>${G.over?'Spiel':'Leg'} gewonnen: ${esc(G.P[G.legOver].name)}</h2>${statRows()}`);else closeMod()}}catch(e){}},
 };
 let recC=null;
@@ -1987,6 +1988,8 @@ $('#hueBtn').onclick=()=>{$('#menu').open=false;hue.ui()};
 $('#missOn').checked=cfg.missAlarm!==false;$('#missOn').onchange=e=>{cfg.missAlarm=e.target.checked;store.set('cfg',cfg)};$('#ringSel').value=String(cfg.ringR||32);$('#ringSel').onchange=e=>{cfg.ringR=+e.target.value;store.set('cfg',cfg);if(cam.Hi)cam.setH()};
 $('#busseOn').checked=cfg.busse!==false;$('#busseOn').onchange=e=>{cfg.busse=e.target.checked;store.set('cfg',cfg)};
 function fxShow(){if(document.body.classList.contains('phone')||!G||G.cfg.mode!=='x01')return;const H=hitDarts();if(!H||!H.darts.length||$('#game').classList.contains('hide'))return;const o=$('#hitFx');if(!o)return;
+  if(link.disp){o.classList.remove('mini');o.style.cssText=''}else{const mb=$('#miniB');if(!mb||!mb.offsetParent)return;const r=mb.getBoundingClientRect();if(r.width<80||r.height<80)return;
+    o.classList.add('mini');o.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--fxs:${Math.min(r.width,r.height-30)}px`}
   clearTimeout(fxT);cancelAnimationFrame(fxRaf);
   const cols=['#1e6bd6','#f2b705','#e0e0e0'],k=H.darts.length-1,d=H.darts[k];let g='';
   H.darts.forEach((dd,i)=>{const[x,y]=dartPos(dd,i),X=x.toFixed(1),Y=(-y).toFixed(1),c=cols[i%3],nw=i===k;
@@ -2054,8 +2057,8 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='impMerge')applyImport(true);
   if(a==='impRepl')applyImport(false);
   if(a==='tourEnd'){store.set('tour',null);link.send();closeMod();renderHome();show('home')}
-  if(a==='tour'){saveHeat();closeMod();cam.stopLive();G=null;link.send();tour.view()}
-  if(a==='home'){saveHeat();closeMod();cam.stopLive();G=null;link.send();renderHome();show('home')}
+  if(a==='tour'){saveHeat();closeMod();cam.wasLive=cam.wasLive||cam.live;cam.stopLive();G=null;link.send();tour.view()}
+  if(a==='home'){saveHeat();closeMod();cam.wasLive=cam.wasLive||cam.live;cam.stopLive();G=null;link.send();renderHome();show('home')}
   if(a==='deluser'){const id=b.dataset.id;users=users.filter(u=>u.id!==id);store.set('users',users);const S=store.get('stats',{});delete S[id];store.set('stats',S);cfg.players=cfg.players.filter(x=>x!==id);store.set('cfg',cfg);closeMod();renderStats()}
   if(a==='wipe'){store.set('kasse',{b:[],p:[]});store.set('dbl',{});store.set('stats',{});store.set('hist',[]);store.set('games',[]);store.set('heat',{});closeMod();renderStats()}};
 
@@ -2063,7 +2066,7 @@ $('#camScan').onclick=()=>cam.listCams(true);
 if(navigator.mediaDevices){navigator.mediaDevices.addEventListener?.('devicechange',()=>cam.listCams());cam.listCams()}
 $('#camSel').onchange=async e=>{store.set('camId',e.target.value);if(cam.live){cam.stopLive();await cam.startLive()}};
 const lay=()=>{document.body.classList.toggle('wide',innerWidth>=1000);document.body.classList.toggle('phone',innerWidth<=640)};window.addEventListener('resize',lay);lay();
-$('#camLive').onclick=()=>cam.live?cam.stopLive():cam.startLive();
+$('#camLive').onclick=()=>{cam.wasLive=false;cam.live?cam.stopLive():cam.startLive()};
 $('#photoBtn').onclick=()=>$('#photo').click();
 $('#photoBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#photo').click()}};
 $('#photo').onchange=e=>{const f=e.target.files[0];if(f)cam.photo(f);e.target.value=''};
