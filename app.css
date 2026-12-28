@@ -574,3 +574,71 @@ body.phone #undo,body.wide #undo,body.nocam:not(.disp) #undo{display:none}
 .s1>i{border-color:#c07a45!important}.s2>i{border-color:#c3cad3!important}.s3>i{border-color:#f5c542!important}
 .abzneu{display:grid;gap:6px;margin:0 0 12px;text-align:left;max-height:min(210px,34vh);overflow:auto}
 .abzneu>div{padding:6px 10px}.abzneu i{width:36px;height:36px;font-size:18px}
+
+/* Bossfight */
+#boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:10px 14px;margin-bottom:10px;border:2px solid var(--line);border-radius:16px;background:radial-gradient(circle at 12% 50%,rgba(230,57,70,.28),transparent 55%),var(--card);transition:border-color .3s}
+#boss .bpic{position:relative;width:clamp(72px,13vh,130px)}
+#boss .bpic svg{display:block;width:100%}
+#boss .bdmg{position:absolute;left:0;right:0;top:20%;text-align:center;font:800 clamp(28px,6vh,56px)/1 "Barlow Condensed",sans-serif;color:#ffe08a;text-shadow:0 2px 0 #000,0 0 14px #000;opacity:0;pointer-events:none}
+#boss .bnm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 clamp(19px,3vh,30px)/1.1 "Barlow Condensed",sans-serif}
+#boss .bhp{font-variant-numeric:tabular-nums;white-space:nowrap}
+#boss .bbar{height:clamp(12px,2.2vh,20px);margin:6px 0;border-radius:99px;background:#0b0e14;overflow:hidden}
+#boss .bbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e63946,#ff7a59);transition:width .5s ease-out}
+#boss .bht{font-size:clamp(20px,3.2vh,32px);line-height:1;letter-spacing:.08em}
+#boss .bht i{font-style:normal;color:#ff4d5e}
+#boss .bht .x{color:#4a5466}
+#boss .bwk{display:grid;justify-items:center;padding:6px 12px;border:2px solid var(--gold);border-radius:14px;line-height:1.15;text-align:center}
+#boss .bwk b{font:800 clamp(38px,7.5vh,76px)/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+#boss .bwk span,#boss .bwk small{font-size:13px;white-space:nowrap}
+#boss.ok .bwk{border-color:var(--green)}
+#boss.ok .bwk b{color:var(--green)}
+#boss.rage{border-color:var(--red)}
+#boss.rage .eye{fill:#ff2a2a}
+#boss.rage .bpic svg{animation:brage 1.1s ease-in-out infinite}
+#boss.dead .bpic svg{filter:grayscale(1);opacity:.45;transform:rotate(18deg);animation:none}
+#boss.hurt .bpic svg{animation:cshake .3s ease-in-out 2}
+#boss.hurt .bdmg{animation:bdmg .9s ease-out}
+#boss.atk{animation:batk .45s ease-in-out 2}
+#boss.blk{animation:bblk .9s ease-out}
+#kp button.weakk{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+@keyframes brage{50%{transform:scale(1.07);filter:drop-shadow(0 0 12px #ff2a2a)}}
+@keyframes bdmg{0%{opacity:0;transform:translateY(14px) scale(.6)}25%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-34px)}}
+@keyframes batk{40%{transform:scale(1.03);background-color:#7a0d1a;border-color:#ff2a2a}}
+@keyframes bblk{25%{border-color:var(--green);box-shadow:0 0 30px rgba(46,204,113,.6)}}
+body.phone #boss{gap:4px 10px;padding:6px 10px;margin-bottom:6px}
+body.phone #boss .binf{display:grid;grid-template-columns:1fr auto;align-items:center}
+body.phone #boss .bnm{display:contents}
+body.phone #boss .bnm>b{grid-column:1/-1;font:800 20px/1.1 "Barlow Condensed",sans-serif}
+body.phone #boss .bbar{grid-column:1/-1;order:1;margin:4px 0}
+body.phone #boss .bht{order:2;font-size:19px;letter-spacing:.03em}
+body.phone #boss .bhp{order:3;font:700 15px "Barlow Condensed",sans-serif}
+body.phone #boss .bhp span{display:none}
+body.phone[data-scr=game]:has(#boss) #pcs:has(.pc:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+body.phone:has(#boss) .pc{padding:4px 7px}
+body.phone:has(#boss) .pc .big{font-size:28px!important}
+body.phone:has(#boss) .pc .lt,body.phone:has(#boss) .pc .elo{display:none}
+body.phone #boss .bpic{width:clamp(48px,8.5vh,72px)}
+body.phone #boss .bwk{padding:3px 8px}
+body.phone #boss .bwk b{font-size:clamp(28px,5vh,40px)}
+body.phone #boss .bwk span,body.phone #boss .bwk small{font-size:12px}
+body.disp #boss{padding:2vh 2vw;gap:2vh 2.5vw;margin:1.5vh 0}
+body.disp #boss .bpic{width:clamp(120px,24vh,300px)}
+body.disp #boss .bnm{font-size:clamp(28px,5.5vh,68px)}
+body.disp #boss .bbar{height:clamp(18px,3.5vh,44px)}
+body.disp #boss .bht{font-size:clamp(32px,6.5vh,80px)}
+body.disp #boss .bwk{padding:1vh 2vw}
+body.disp #boss .bwk b{font-size:clamp(72px,17vh,210px)}
+body.disp #boss .bwk span,body.disp #boss .bwk small{font-size:clamp(16px,2.6vh,32px)}
+body.disp #gl:has(#boss) .pc .big:not(#x){font-size:clamp(48px,13vh,150px)}
+
+/* Matchdart-Moment */
+body.md::after{content:"";position:fixed;inset:0;z-index:11;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(120,0,12,.5) 100%);box-shadow:inset 0 0 0 4px var(--gold),inset 0 0 70px 10px rgba(230,57,70,.85);animation:mdpuls 1.1s ease-in-out infinite}
+body.md[data-scr=game]{background:#07080b}
+body.md #gTitle{color:var(--gold);text-transform:uppercase;letter-spacing:.03em}
+body.md .pc:not(.act){opacity:.35}
+body.md .pc.act{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 44px rgba(245,197,66,.45)}
+body.md .pc.act .big{color:var(--gold)}
+body.disp.md #gTitle{font-size:clamp(36px,8vh,96px)}
+body:not([data-scr=game]).md::after{display:none}
+@keyframes mdpuls{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){body.md::after,#boss,#boss *{animation:none!important}}

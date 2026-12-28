@@ -63,5 +63,37 @@ test('Letzten Dart nach Spielende zurücknehmen: das Spiel zählt nur einmal',as
   await p.click('#mod [data-act=undo]');const z=await alle();A.equal((z[0]||[]).length,0);A.equal(z[1],null);A.equal((await G(p)).P[0].rem,50);
   await wurf(p,'D25');const nach=await alle();const ohneZeit=x=>JSON.stringify(x,(k,v)=>k==='t'||k==='k'||k==='pts'?undefined:v);A.equal(ohneZeit(nach),ohneZeit(vor));A.equal(nach[0].length,1);A.equal(nach[1].aaaaaaaa.s['20_3'],2);A.equal(nach[4].b.length,1);await p.ende()});
 
+const boss=(p,x)=>p.evaluate(x=>Object.assign(OCHE.G.boss,x),x);
+test('Bossfight: Schwachstelle, Abwehr, Schlag, Wut und Undo',async()=>{const p=await auf();await neu(p,{mode:'boss',boss:'mid',legs:3,sets:2,bulloff:true});let g=await G(p);
+  A.equal(g.boss.hp,600);A.equal(g.boss.need,2);A.equal(+g.cfg.legs,1);A.equal(+g.cfg.sets,0);await boss(p,{w:17});
+  await wurf(p,'S17','S20','0');g=await G(p);A.equal(g.P[0].sc,54);A.equal(g.boss.hp,546);A.equal(g.boss.k,1);A.equal(g.boss.h,5,'erst nach der Runde');
+  await wurf(p,'0','0','S17');g=await G(p);A.equal(g.boss.h,5,'abgewehrt');A.equal(g.boss.ev,'block');A.equal(g.round,2);A.equal(g.boss.k,0);A.notEqual(g.boss.w,17);
+  await wurf(p,...NIX,...NIX);A.equal((await G(p)).boss.h,4);
+  await p.click('#kpUndo');A.equal((await G(p)).boss.h,5);await wurf(p,'0');A.equal((await G(p)).boss.h,4);
+  await boss(p,{w:1,hp:210});await wurf(p,'S20');g=await G(p);A.ok(g.boss.rage);await wurf(p,'0','0',...NIX);A.equal((await G(p)).boss.h,2,'wütend kostet 2');
+  await p.waitForTimeout(50);const v=await G(p);await p.reload();A.deepEqual((await G(p)).boss,v.boss);await p.ende()});
+
+test('Bossfight: Sieg zählt für alle, nicht für ELO und Duelle, Löschen nimmt ihn zurück',async()=>{const p=await auf();await neu(p,{mode:'boss',boss:'easy'});await boss(p,{hp:50,w:1});
+  await wurf(p,'S20','0','0','T20');const g=await G(p);A.ok(g.over);A.equal(g.boss.win,true);A.equal(g.legOver,1);A.match(await p.innerText('#modBox'),/Kellergoblin besiegt/);
+  const d=await p.evaluate(()=>({g:JSON.parse(localStorage['oche.games'])[0],s:JSON.parse(localStorage['oche.stats']),e:eloCalc().map(x=>x.e)}));A.equal(d.g.win,null);A.equal(d.g.boss.w,1);A.equal(d.s.aaaaaaaa.wins,1);A.equal(d.s.bbbbbbbb.wins,1);A.deepEqual(d.e,[1000,1000]);
+  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await p.click('#openStats');A.match(await p.evaluate(()=>document.querySelector('#vsBox').textContent),/noch nicht gegeneinander/);A.match(await p.evaluate(()=>document.querySelector('#hist').textContent),/Alle zusammen/);
+  await p.evaluate(()=>document.querySelector('#stats [data-st=hi]').click());await p.click('[data-gdel]');await p.click('[data-act=delgame]');A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.stats']).aaaaaaaa.wins),0);await p.ende()});
+
+test('Bossfight: ohne Herzen gewinnt der Boss, auch allein',async()=>{const p=await auf();await neu(p,{mode:'boss',boss:'hard',players:['aaaaaaaa']});for(let i=0;i<4;i++)await wurf(p,...NIX);
+  const g=await G(p);A.ok(g.over);A.equal(g.boss.win,false);A.equal(g.round,4);A.match(await p.innerText('#modBox'),/Lord Triple gewinnt/);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.stats']).aaaaaaaa.wins),0);
+  await p.evaluate(()=>document.querySelector('[data-act=undo]').click());A.equal((await G(p)).boss.h,1);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.games']||'[]').length),0);await p.ende()});
+
+test('Matchdart: nur wenn der nächste Dart das ganze Spiel beendet',async()=>{const p=await auf(),md=()=>p.evaluate(()=>[!!OCHE.G.md,document.body.classList.contains('md')].join());
+  await neu(p,{start:170,legs:2});await wurf(p,'T20','T20');A.equal(await md(),'false,false','erstes Leg von zwei');await wurf(p,'D25');await p.click('[data-act=next]');
+  await wurf(p,...NIX,'T20','T20');A.equal(await md(),'true,true');await p.click('#kpUndo');A.equal(await md(),'false,false');await wurf(p,'T20','S10');A.equal(await md(),'false,false','Gegner ist dran');
+  await wurf(p,...NIX);A.equal(await md(),'true,true');await wurf(p,'D20');A.ok((await G(p)).over);A.equal(await md(),'false,false');
+  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{start:170,legs:1,md:false});await wurf(p,'T20','T20');A.equal(await md(),'false,false','ausgeschaltet');await p.ende()});
+
+test('Matchdart in Cricket, Around the Clock, Elimination und Killer',async()=>{const p=await auf(),md=()=>p.evaluate(()=>!!OCHE.G.md);
+  await neu(p,{mode:'cricket',legs:1});await wurf(p,'T20','T19','T18',...NIX,'T17','T16','T15',...NIX,'D25');A.equal(await md(),true);await wurf(p,'S25');A.ok((await G(p)).over);
+  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{mode:'elim',etarget:301});await wurf(p,...M180,...NIX,'T20','S1');A.equal(await md(),true);await wurf(p,'T20');A.ok((await G(p)).over);
+  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{mode:'atc'});for(let i=0;i<18;i+=3)await wurf(p,...[1,2,3].map(k=>'S'+(i+k)),...NIX);await wurf(p,'S19');A.equal(await md(),false);await wurf(p,'S20');A.equal(await md(),true);
+  await p.evaluate(()=>document.querySelector('#quit').click());await p.evaluate(()=>{const b=document.querySelector('#modBox [data-act=home]');b&&b.click()});await neu(p,{mode:'killer',lives:3});const k=(await G(p)).P[1].kn,e=(await G(p)).P[0].kn;await wurf(p,'D'+e,'D'+k,'D'+k);A.equal(await md(),false);await wurf(p,...NIX);A.equal(await md(),true);await p.ende()});
+
 test('Offline: alle Dateien liegen im Speicher',async()=>{const p=await auf({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(500);await p.context().setOffline(true);await p.reload();
   A.match(await p.innerText('#sumT'),/501/);await neu(p);await wurf(p,...M180);A.equal((await G(p)).P[0].rem,321);await p.context().setOffline(false);await p.ende()});

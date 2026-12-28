@@ -46,6 +46,7 @@
         <div id="elimOpt" class="hide"><div class="lab">Zielpunkte</div><select id="etarget"><option>301</option><option>501</option></select></div>
         <div id="killOpt" class="hide"><div class="lab">Leben</div><select id="lives"><option>3</option><option>5</option></select></div>
         <div id="drOpt" class="hide" style="display:contents"><div><div class="lab">Ziel-Doppel</div><select id="dtarget"></select></div><div><div class="lab">Dauer</div><select id="dmin"><option value="3">3 Minuten</option><option value="5">5 Minuten</option><option value="10">10 Minuten</option></select></div></div>
+        <div id="bossOpt" class="hide"><div class="lab">Boss</div><select id="bossLv"><option value="easy">Leicht</option><option value="mid">Mittel</option><option value="hard">Schwer</option></select></div>
         <div id="rvOpt" class="hide"><div class="lab">Felder zum Sieg</div><select id="fields"><option>3</option><option>4</option><option>5</option><option>7</option></select></div>
         <div><div class="lab">Sets</div><select id="sets"><option value="0">Ohne Sets</option><option value="2">First to 2 Sets</option><option value="3">First to 3 Sets</option><option value="4">First to 4 Sets</option></select></div>
         <div><div class="lab" id="legsLab">Legs zum Sieg</div><select id="legs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
@@ -68,7 +69,8 @@
   <div class="sgrid">
     <div class="panel"><h3>Ton und Effekte</h3>
       <label class="sw"><span>Caller-Stimme</span><select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
-      <label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" id="fxOn" data-cfg="fx"></label></div>
+      <label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" id="fxOn" data-cfg="fx"></label>
+      <label class="sw"><span>Matchdart-Moment<small>Rot-goldene Anzeige und Ansage</small></span><input type="checkbox" data-cfg="md"></label></div>
     <div class="panel"><h3>Bussen</h3>
       <label class="sw"><span>Alarm bei Dart in der Wand</span><input type="checkbox" id="busseOn" data-cfg="busse"></label>
       <label class="sw"><span>Sirene<small>Ton beim Alarm</small></span><input type="checkbox" data-cfg="siren"></label>
@@ -174,6 +176,7 @@
   <div class="shh"><h3 id="shPlayT" style="margin:0">Einstellungen</h3><button data-shx>Fertig</button></div>
   <div><div class="lab">Caller-Stimme</div><div class="seg" id="playCaller"><button data-c="off">Aus</button><button data-c="en">Englisch</button><button data-c="de">Deutsch</button></div></div>
   <div><label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" data-cfg="fx"></label>
+  <label class="sw"><span>Matchdart-Moment<small>Rot-goldene Anzeige und Ansage</small></span><input type="checkbox" data-cfg="md"></label>
   <label class="sw"><span>Alarm bei Dart in der Wand</span><input type="checkbox" data-cfg="busse"></label>
   <label class="sw"><span>Sirene<small>Ton beim Alarm</small></span><input type="checkbox" data-cfg="siren"></label>
   <label class="sw"><span>Blaulicht bei „verfehlt“<small>Nur mit Kamera</small></span><input type="checkbox" data-cfg="missAlarm"></label>
@@ -219,6 +222,8 @@
 <script src="lib/pisync.js?v=51"></script>
 <script src="js/basis.js?v=51"></script>
 <script src="js/spiel.js?v=51"></script>
+<script src="js/boss.js?v=51"></script>
+<script src="js/matchdart.js?v=51"></script>
 <script src="js/anzeige.js?v=51"></script>
 <script src="js/statistik.js?v=51"></script>
 <script src="js/bilderkennung.js?v=51"></script>

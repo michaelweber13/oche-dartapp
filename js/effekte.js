@@ -17,19 +17,25 @@ const caller={
     try{this.stop();if(this.ac.state==='suspended')this.ac.resume();let t=this.ac.currentTime+.05;
       for(const k of keys){const[o,d]=this.idx[k],sn=this.ac.createBufferSource();sn.buffer=this.buf;sn.connect(this.ac.destination);sn.start(t,o,d);this.srcs.push(sn);t+=d+.15}return true}catch(e){return false}},
   turn(pi){const lang=cfg.caller||'en';if(lang==='off')return;const p=G.P[pi],mode=G.cfg.mode,de=lang==='de';
+    if(isBoss()&&G.legOver!=null){this.call(G.boss.win?'bosswin':'bosslose');return}
     if(G.legOver!=null){const w=G.P[G.legOver];if(!de&&this.play([G.over?'match':'leg']))return;
       this.say(de?(G.over?`Spiel, Satz und Sieg: ${w.name}!`:`Leg für ${w.name}!`):(G.over?'Game shot, and the match!':'Game shot, and the leg!'));return}
     if(!p.last)return;const bust=p.last.darts.some(d=>d.bust),sc=p.last.score,scoring=mode==='x01'||SCORE_MODES.includes(mode);
     const nx=G.P[G.cur],req=mode==='x01'&&nx&&nx.rem<=170&&nx.rem>1&&nx.inn&&checkout(nx.rem,3,G.cfg.out)?nx.rem:0;
-    const keys=[];if(scoring){if(bust||sc===0)keys.push('s0');else if(sc>0&&sc<=180)keys.push('s'+sc)}if(req)keys.push('r'+req);
+    const keys=[];if(scoring){if(bust||sc===0)keys.push('s0');else if(sc>0&&sc<=180)keys.push('s'+sc)}if(G.md)keys.push('md2');if(req)keys.push('r'+req);if(isBoss()){if(G.boss.rn)keys.push('bossrage');if(G.cur===G.starter&&G.boss.ev==='hit')keys.push('bosshit')}
     if(!de&&keys.length){setTimeout(()=>{this.play(keys)||this.fallback(keys)},300);return}
     let t='';if(scoring){t=bust||!sc?(de?'Kein Score':'No score'):de?(sc===180?'Hundertachtzig!':sc>=100?`${sc}!`:String(sc)):this.en(Math.abs(sc));if(sc<0&&!bust)t=de?`minus ${-sc}`:`minus ${this.en(-sc)}`}
+    for(const k of keys)if(this.txt[k])t+=(t?'. ':'')+this.txt[k][1];
     if(req)t+=de?`. Du brauchst ${req}.`:`. You require ${this.en(req)}.`;if(t)setTimeout(()=>this.say(t),350)},
-  fallback(keys){const t=keys.map(k=>k==='s0'?'No score':k[0]==='s'?this.en(+k.slice(1)):'You require '+this.en(+k.slice(1))).join('. ');this.say(t)}};
+  // Ansagen ohne Zahl: [englisch, deutsch]
+  txt:{md1:['Match dart!','Matchdart!'],md2:['This, for the match!','Jetzt um das Spiel!'],boss:['Here comes the boss!','Der Boss kommt!'],bosshit:['The boss strikes back!','Der Boss schlägt zurück!'],bossrage:['The boss is furious!','Der Boss ist wütend!'],bosswin:['The boss is down! What a victory!','Der Boss ist besiegt!'],bosslose:['Game over! The boss wins!','Vorbei! Der Boss gewinnt!']},
+  call(k){const l=cfg.caller||'en';if(l==='off'||link.disp)return;setTimeout(()=>{if(l==='de'||!this.play([k]))this.say(this.txt[k][l==='de'?1:0])},200)},
+  fallback(keys){const t=keys.map(k=>this.txt[k]?this.txt[k][0]:k==='s0'?'No score':k[0]==='s'?this.en(+k.slice(1)):'You require '+this.en(+k.slice(1))).join('. ');this.say(t)}};
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
 const setCaller=c=>{cfg.caller=c;saveCfg();swUI();caller.stop();if(cfg.caller==='en'){caller.unlock();(caller.loading||Promise.resolve()).then(()=>{caller.play(['s180'])||caller.say('One hundred and eighty!')})}else if(cfg.caller==='de')caller.say('Hundertachtzig!')};$('#callerSel').onchange=e=>setCaller(e.target.value);
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>caller.unlock(),{passive:true}));
 function celebCheck(pi){const p=G.P[pi];
+  if(isBoss()){if(G.legOver!=null){if(G.boss.win)setTimeout(()=>celebrate('win','Sieg!',`${BOSSE[G.boss.lv].n} ist besiegt!`),250)}else if(p.last&&p.last.score>=120)setTimeout(()=>celebrate('high',String(p.last.score),`Schaden · ${p.name}`),1400);return}
   if(G.legOver!=null){const w=G.P[G.legOver],t=G.over?'gewinnt das Spiel!':'gewinnt das Leg!';setTimeout(()=>celebrate('win',w.name,t),250);return}
   const sc=p.last&&typeof p.last.score==='number'&&!p.last.darts.some(d=>d.bust)?p.last.score:0;
   if(sc>=120&&(G.cfg.mode==='x01'||SCORE_MODES.includes(G.cfg.mode)))setTimeout(()=>celebrate(sc>=180?'max':'high',String(sc),sc>=180?`Maximum! ${p.name}`:sc>=140?`Ton ${sc-100} · ${p.name}`:`Starke Aufnahme · ${p.name}`),1400)}

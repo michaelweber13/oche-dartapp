@@ -14,7 +14,7 @@ const ABZ=[
   {k:'mpr',i:'🦗',n:'Cricket-Könner',z:[1.5,2.5,3.5],f:(g,p)=>g.mode==='cricket'&&p.darts>=9&&p.mpr||0,t:v=>`${String(v).replace('.',',')} Marks pro Runde`},
   {k:'bob',i:'🛡️',n:"Bob's 27",z:[50,200,500],f:(g,p)=>g.mode==='bobs'&&p.best||0,t:v=>`${v} Punkte erreicht`},
   {k:'win',i:'🏆',n:'Siege',z:[5,25,100],s:1,team:1,f:(g,p)=>g.pl.length>1&&g.win===p.id?1:0,t:v=>`${v} Siege gegen andere`},
-  {k:'run',i:'🚀',n:'Siegesserie',z:[3,5,10],team:1,r:1,f:(g,p)=>g.pl.length>1?g.win===p.id?1:0:null,t:v=>`${v} Siege in Folge`},
+  {k:'run',i:'🚀',n:'Siegesserie',z:[3,5,10],team:1,r:1,f:(g,p)=>g.pl.length>1&&!g.boss?g.win===p.id?1:0:null,t:v=>`${v} Siege in Folge`},
   {k:'all',i:'🎲',n:'Allrounder',z:[3,6,9],team:1,m:1,f:(g,p)=>g.pl.length>1&&g.win===p.id?1:0,t:v=>`In ${v} Spielmodi gewonnen`},
   {k:'dau',i:'🎖️',n:'Stammgast',z:[10,100,500],s:1,team:1,f:()=>1,t:v=>`${v} Spiele gespielt`}];
 /* Liste je Spieler: {k, i, n, st: erreichte Stufe 0 bis 3, wert, ziel: nächste Schwelle, t: Zeit der letzten Stufe} */

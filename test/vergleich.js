@@ -14,7 +14,7 @@ for(const[n,d]of[['alt',path.resolve(process.argv[2])],['neu',path.resolve(proce
      if(k%37===0){document.querySelector('#undo').click();continue}
      let n=Math.floor(R()*21),mm=1+Math.floor(R()*3);const pl=G.P[G.cur];if(R()<.35){if(m==='x01'&&pl.rem<=40&&pl.rem%2===0){n=pl.rem/2;mm=2}else if(m==='atc'||m==='bobs'){n=pl.ti<20?pl.ti+1:25;mm=2}else if(m==='killer'){n=G.P[Math.floor(R()*G.P.length)].kn;mm=2}else if(m==='cricket'){n=15+Math.floor(R()*7);if(n===21)n=25;mm=Math.min(mm,2)}}
      OCHE.addDart({n,m:n?mm:1,wall:R()<.01});if(k%25===0)st.push(document.querySelector('#pcs').innerText+document.querySelector('#hint').innerText)}
-   const g=JSON.parse(JSON.stringify(OCHE.G));delete g.abz;document.querySelector('.abzneu')?.remove();L.push([m,k,g.over,JSON.stringify(g),st.join('|'),document.querySelector('#modBox').innerText]);document.querySelector('[data-act=home]')?.click()}
+   const g=JSON.parse(JSON.stringify(OCHE.G));delete g.abz;delete g.md;delete g.mdA;document.querySelector('.abzneu')?.remove();L.push([m,k,g.over,JSON.stringify(g),st.join('|'),document.querySelector('#modBox').innerText]);document.querySelector('[data-act=home]')?.click()}
   document.querySelector('#openStats').click();const ab=document.querySelector('.abz');if(ab){ab.previousElementSibling.remove();ab.remove()}const S={};for(const k of Object.keys(localStorage).sort())if(!/lauf/.test(k))S[k]=localStorage[k];
   return{L,S:JSON.stringify(S),st:document.querySelector('#stats').innerText}},MODES);
  await p.waitForTimeout(300);
