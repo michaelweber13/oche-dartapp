@@ -563,6 +563,13 @@ body.phone #pcs:has(.pc:nth-child(5)) .nm span:first-child,body.phone #pcs:has(.
  body.phone .rvf b{font-size:17px}
  body.phone .rvf i{font-size:9px}
 }
+/* v50: Einstellungen direkt im Spiel */
+.sw:has(input:disabled){opacity:.45;cursor:default}
+#playSet{display:inline-grid;place-items:center;min-width:44px}
+#shPlay{padding:0;background:none}
+#shPlay .box{position:absolute;width:min(360px,calc(100vw - 16px));gap:8px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.65);border-color:rgba(255,255,255,.18);border-radius:20px}
+#shPlay .seg button{min-height:44px}
+#shPlay .lab{margin-bottom:6px}
 body.phone #undo,body.wide #undo,body.nocam:not(.disp) #undo{display:none}
 </style>
 </head>
@@ -618,13 +625,14 @@ body.phone #undo,body.wide #undo,body.nocam:not(.disp) #undo{display:none}
   <div class="sgrid">
     <div class="panel"><h3>Ton und Effekte</h3>
       <label class="sw"><span>Caller-Stimme</span><select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
-      <label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" id="fxOn"></label></div>
+      <label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" id="fxOn" data-cfg="fx"></label></div>
     <div class="panel"><h3>Bussen</h3>
-      <label class="sw"><span>Alarm bei Dart in der Wand</span><input type="checkbox" id="busseOn"></label>
-      <label class="sw"><span>Blaulicht bei „Dartscheibe verfehlt“<small>Nur mit Kamera</small></span><input type="checkbox" id="missOn"></label>
+      <label class="sw"><span>Alarm bei Dart in der Wand</span><input type="checkbox" id="busseOn" data-cfg="busse"></label>
+      <label class="sw"><span>Sirene<small>Ton beim Alarm</small></span><input type="checkbox" data-cfg="siren"></label>
+      <label class="sw"><span>Blaulicht bei „Dartscheibe verfehlt“<small>Nur mit Kamera</small></span><input type="checkbox" id="missOn" data-cfg="missAlarm"></label>
       <label class="sw"><span>Auffangring um die Scheibe<small>Radius ab Bull. Pfeile im Ring zählen als „verfehlt“, erst ausserhalb gilt Wand.</small></span><select id="ringSel"><option value="25">25 cm</option><option value="28">28 cm</option><option value="30">30 cm</option><option value="32">32 cm</option><option value="35">35 cm</option><option value="38">38 cm</option><option value="40">40 cm</option><option value="45">45 cm</option></select></label></div>
     <div class="panel"><h3>Hue-Lampen</h3>
-      <label class="sw"><span>Lampen bei Busse und Verfehlt</span><input type="checkbox" id="hueOn"></label>
+      <label class="sw"><span>Lampen bei Busse und Verfehlt</span><input type="checkbox" id="hueOn" data-cfg="hueOn"></label>
       <button class="nav" id="hueBtn"><span>Hue-Lampen einrichten</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <div class="panel"><h3>Geräte</h3>
       <button class="nav" id="pairPhone"><span>Anzeige koppeln<small>Am Handy: die 4-stellige Zahl vom grossen Bildschirm eingeben</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -632,7 +640,7 @@ body.phone #undo,body.wide #undo,body.nocam:not(.disp) #undo{display:none}
       <button class="nav" id="syncBtn"><span>Daten synchronisieren</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </div>
-  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v49</p>
+  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v50</p>
 </section>
 
 <div id="hitFx" class="hide" role="dialog" aria-label="Treffer"></div>
@@ -641,7 +649,7 @@ body.phone #undo,body.wide #undo,body.nocam:not(.disp) #undo{display:none}
 <section id="game" class="hide">
   <div class="top">
     <div><h2 id="gTitle"></h2><small class="mute" id="gSub"></small> <small class="linkSt hide" style="color:var(--green);font-weight:600"></small></div>
-    <div class="row noDisp"><button id="camToggle" title="Kamerabild ein- oder ausblenden, die Kamera zählt weiter">Kamerabild aus</button><button id="undo">↶ Rückgängig</button><button id="quit">Beenden</button></div>
+    <div class="row noDisp"><button id="camToggle" title="Kamerabild ein- oder ausblenden, die Kamera zählt weiter">Kamerabild aus</button><button id="undo">↶ Rückgängig</button><button id="playSet" data-sh="shPlay" aria-haspopup="dialog" aria-label="Einstellungen" title="Ton, Animationen und Alarm"><svg class="gic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button id="quit">Beenden</button></div>
   </div>
   <div id="gwrap"><div id="gl">
   <div class="board" id="pcs"></div>
@@ -716,6 +724,16 @@ body.phone #undo,body.wide #undo,body.nocam:not(.disp) #undo{display:none}
   </div>
   </div></div>
 </section>
+
+<div class="sheet hide" id="shPlay" role="dialog" aria-modal="true" aria-labelledby="shPlayT"><div class="box">
+  <div class="shh"><h3 id="shPlayT" style="margin:0">Einstellungen</h3><button data-shx>Fertig</button></div>
+  <div><div class="lab">Caller-Stimme</div><div class="seg" id="playCaller"><button data-c="off">Aus</button><button data-c="en">Englisch</button><button data-c="de">Deutsch</button></div></div>
+  <div><label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" data-cfg="fx"></label>
+  <label class="sw"><span>Alarm bei Dart in der Wand</span><input type="checkbox" data-cfg="busse"></label>
+  <label class="sw"><span>Sirene<small>Ton beim Alarm</small></span><input type="checkbox" data-cfg="siren"></label>
+  <label class="sw"><span>Blaulicht bei „verfehlt“<small>Nur mit Kamera</small></span><input type="checkbox" data-cfg="missAlarm"></label>
+  <label class="sw" id="playHue"><span>Hue-Lampen beim Alarm</span><input type="checkbox" data-cfg="hueOn"></label></div>
+</div></div>
 
 <section id="tour" class="hide">
   <div class="top"><div><h2 id="tTitle">Turnier</h2><small class="mute" id="tSub"></small></div><div class="row"><button id="tEnd">Turnier beenden</button><button id="tBack">Zurück</button></div></div>
@@ -1900,9 +1918,9 @@ const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
     linkBadge()},
   lost(){if(!this.pc&&!this.dc)return;this.close();linkBadge();
     if(this.disp){$('#gSub').textContent='Verbindung getrennt. Neu koppeln über „Als Anzeige nutzen“.'}},
-  send(){if(this.role==='phone'&&this.dc&&this.dc.readyState==='open'){try{const m={t:'s',G};try{m.recs=recLines()}catch(e){}if(!G||G.tourM){const t=tour.get();if(t){m.tour=t;m.names={};for(const id of t.players)for(const x of isTeam(id)?teamIds(id):[id])m.names[x]=uname0(x)}}this.dc.send(JSON.stringify(m))}catch(e){}}},
+  send(){if(this.role==='phone'&&this.dc&&this.dc.readyState==='open'){try{const m={t:'s',G,fx:cfg.fx!==false};try{m.recs=recLines()}catch(e){}if(!G||G.tourM){const t=tour.get();if(t){m.tour=t;m.names={};for(const id of t.players)for(const x of isTeam(id)?teamIds(id):[id])m.names[x]=uname0(x)}}this.dc.send(JSON.stringify(m))}catch(e){}}},
   msg(data){if(!this.disp)return;try{const m=JSON.parse(data);if(m.t==='s'){G=m.G;if(m.names)this.names={...this.names,...m.names};if(!G&&m.tour){closeMod();tvTick(null,m.recs);tour.view(m.tour);return}tvTick(G&&G.tourM&&m.tour?m.tour:null,m.recs);if(!G){show('game');$('#gTitle').textContent='Warte auf Spiel …';$('#pcs').innerHTML='';$('#turn').innerHTML='';$('#hint').innerHTML='';$('#crk').innerHTML='';return}
-    show('game');render();{const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0);if(this.fxN!=null&&n>this.fxN&&G.legOver==null&&cfg.fx!==false)setTimeout(fxShow,60);else if(this.fxN!=null&&n<this.fxN)fxHide();this.fxN=n}
+    show('game');render();{const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0);if(this.fxN!=null&&n>this.fxN&&G.legOver==null&&(m.fx??cfg.fx)!==false)setTimeout(fxShow,60);else if(this.fxN!=null&&n<this.fxN)fxHide();this.fxN=n}
     if(G.legOver!=null)modal(`<h2>${G.over?'Spiel':'Leg'} gewonnen: ${esc(G.P[G.legOver].name)}</h2>${statRows()}`);else closeMod()}}catch(e){}},
 };
 let recC=null;
@@ -2198,9 +2216,10 @@ const caller={
   load(){if(this.buf||this.loading||this.failed||location.protocol==='file:')return this.loading;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;this.ac=this.ac||new A();
     this.loading=fetch('voice/caller-en.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>this.ac.decodeAudioData(b,ok,no))).then(b=>{this.buf=b;return b}).catch(()=>{this.loading=null;this.failed=true;return null});return this.loading},
   unlock(){if((cfg.caller||'en')!=='en')return;this.load();if(this.ac&&this.ac.state==='suspended')this.ac.resume().catch(()=>{})},
-  play(keys){keys=keys.filter(k=>this.idx[k]);if(!keys.length)return false;if(!this.buf){this.load();return false}
-    try{if(this.src)try{this.src.stop()}catch(e){}if(this.ac.state==='suspended')this.ac.resume();let t=this.ac.currentTime+.05;
-      for(const k of keys){const[o,d]=this.idx[k],sn=this.ac.createBufferSource();sn.buffer=this.buf;sn.connect(this.ac.destination);sn.start(t,o,d);this.src=sn;t+=d+.15}return true}catch(e){return false}},
+  stop(){for(const s of this.srcs||[])try{s.stop()}catch(e){}this.srcs=[];if(window.speechSynthesis)speechSynthesis.cancel()},
+  play(keys){if((cfg.caller||'en')!=='en')return false;keys=keys.filter(k=>this.idx[k]);if(!keys.length)return false;if(!this.buf){this.load();return false}
+    try{this.stop();if(this.ac.state==='suspended')this.ac.resume();let t=this.ac.currentTime+.05;
+      for(const k of keys){const[o,d]=this.idx[k],sn=this.ac.createBufferSource();sn.buffer=this.buf;sn.connect(this.ac.destination);sn.start(t,o,d);this.srcs.push(sn);t+=d+.15}return true}catch(e){return false}},
   turn(pi){const lang=cfg.caller||'en';if(lang==='off')return;const p=G.P[pi],mode=G.cfg.mode,de=lang==='de';
     if(G.legOver!=null){const w=G.P[G.legOver];if(!de&&this.play([G.over?'match':'leg']))return;
       this.say(de?(G.over?`Spiel, Satz und Sieg: ${w.name}!`:`Leg für ${w.name}!`):(G.over?'Game shot, and the match!':'Game shot, and the leg!'));return}
@@ -2212,7 +2231,7 @@ const caller={
     if(req)t+=de?`. Du brauchst ${req}.`:`. You require ${this.en(req)}.`;if(t)setTimeout(()=>this.say(t),350)},
   fallback(keys){const t=keys.map(k=>k==='s0'?'No score':k[0]==='s'?this.en(+k.slice(1)):'You require '+this.en(+k.slice(1))).join('. ');this.say(t)}};
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
-$('#callerSel').value=cfg.caller||'en';$('#callerSel').onchange=e=>{cfg.caller=e.target.value;saveCfg();if(cfg.caller==='en'){caller.unlock();(caller.loading||Promise.resolve()).then(()=>{caller.play(['s180'])||caller.say('One hundred and eighty!')})}else if(cfg.caller==='de')caller.say('Hundertachtzig!')};
+const setCaller=c=>{cfg.caller=c;saveCfg();swUI();caller.stop();if(cfg.caller==='en'){caller.unlock();(caller.loading||Promise.resolve()).then(()=>{caller.play(['s180'])||caller.say('One hundred and eighty!')})}else if(cfg.caller==='de')caller.say('Hundertachtzig!')};$('#callerSel').onchange=e=>setCaller(e.target.value);
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>caller.unlock(),{passive:true}));
 function celebCheck(pi){const p=G.P[pi];
   if(G.legOver!=null){const w=G.P[G.legOver],t=G.over?'gewinnt das Spiel!':'gewinnt das Leg!';setTimeout(()=>celebrate('win',w.name,t),250);return}
@@ -2231,7 +2250,7 @@ function celebrate(kind,big,sub){const o=$('#celeb');if(!o)return;const scr=docu
 $('#celeb').onclick=()=>{clearTimeout(celT);cancelAnimationFrame(celRaf);$('#celeb').className='hide'};
 /* ---------- Busse alarm (dart in the wall) + Philips Hue police light ---------- */
 let bT=0;
-function siren(sec){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=new A(),o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';g.gain.value=.06;o.connect(g).connect(ac.destination);
+function siren(sec){if(cfg.siren===false)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=new A(),o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';g.gain.value=.06;o.connect(g).connect(ac.destination);
   const t=ac.currentTime;for(let i=0;i<sec*2;i++){o.frequency.setValueAtTime(i%2?650:950,t+i*.5)}g.gain.setValueAtTime(.06,t+sec-.2);g.gain.linearRampToValueAtTime(0,t+sec);o.start(t);o.stop(t+sec);o.onended=()=>ac.close()}catch(e){}}
 const FINE_L={wall:'Dart in der Wand',floor:'Dart am Boden'},FL={...FINE_L,bust10:'Bust unter 10 Rest',bull:'Bull-Finish verpasst'};
 const fcfg=()=>({cur:'CHF',wall:5,floor:2,...(cfg.fine&&cfg.fine.v2?cfg.fine:{cur:(cfg.fine||{}).cur||'CHF'})});
@@ -2290,7 +2309,14 @@ function fxShow(){if(document.body.classList.contains('phone')||!G||G.cfg.mode!=
     sv.setAttribute('viewBox',`${x.toFixed(1)} ${y.toFixed(1)} ${s.toFixed(1)} ${s.toFixed(1)}`);if(t<1)fxRaf=requestAnimationFrame(step)};
   step(t0);fxT=setTimeout(fxHide,2900)}
 $('#hitFx').onclick=fxHide;
-for(const[id,k]of[['hueOn','hueOn'],['missOn','missAlarm'],['busseOn','busse'],['fxOn','fx']]){const e=$('#'+id);e.checked=cfg[k]!==false;e.onchange=()=>{cfg[k]=e.checked;saveCfg()}}
+// Schalter mit data-cfg gibt es auf der Einstellungsseite und im Menü während des Spiels, beide zeigen denselben Wert
+const swUI=()=>{$$('[data-cfg]').forEach(e=>{e.checked=cfg[e.dataset.cfg]!==false});$$('[data-cfg=siren],[data-cfg=missAlarm]').forEach(e=>e.disabled=cfg.busse===false);const c=cfg.caller||'en';$('#callerSel').value=c;
+  $$('#playCaller button').forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#playHue').classList.toggle('hide',!hue.c.user)};
+$$('[data-cfg]').forEach(e=>e.onchange=()=>{const k=e.dataset.cfg;cfg[k]=e.checked;saveCfg();swUI();if(k==='fx'){if(!e.checked){fxHide();$('#celeb').click()}link.send()}});
+$('#playCaller').onclick=e=>{const b=e.target.closest('button');if(b)setCaller(b.dataset.c)};
+$('#playSet').addEventListener('click',()=>{swUI();const r=$('#playSet').getBoundingClientRect(),b=$('#shPlay .box'),up=r.top>innerHeight/2;
+  b.style.cssText=`right:${Math.max(8,Math.min(innerWidth-r.right,innerWidth-368))}px;${up?`bottom:${innerHeight-r.top+8}px;max-height:${r.top-16}px`:`top:${r.bottom+8}px;max-height:${innerHeight-r.bottom-16}px`}`});
+window.addEventListener('resize',()=>$('#shPlay').classList.add('hide'));swUI();
 const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').textContent=v?'Kamerabild an':'Kamerabild aus';
   if(!v)setTimeout(()=>cam.draw(),50)};
 $('#camToggle').onclick=()=>setNoCam(!document.body.classList.contains('nocam'));setNoCam(store.get('nocam',false));
