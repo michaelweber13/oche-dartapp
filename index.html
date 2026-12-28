@@ -40,6 +40,7 @@ details.menu{position:relative;background:none;border:0;padding:0}
 details.menu>summary{list-style:none;min-height:44px;display:grid;place-items:center;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);white-space:nowrap}
 details.menu>summary::-webkit-details-marker{display:none}
 .menuBox{position:absolute;right:0;top:50px;z-index:30;width:250px;display:grid;gap:8px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#statsMenu .menuBox button{text-align:left}#statsMenu .del{color:var(--red);margin-top:4px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}#x01opt{display:contents}
 .cset>div{display:grid;gap:10px;padding:8px 0}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:14px}.hero svg{max-width:190px}}
@@ -318,9 +319,7 @@ body.disp #tab-keys:not(#x),body.disp #tab-cam:not(#x),body.disp #gr:not(#x),bod
 #stSel{display:none}
 body.phone #stSel{display:block;margin:4px 0 8px;font-weight:700}
 body.phone #stats .stabs{display:none!important}
-body.phone #stats>.top{flex-wrap:wrap;gap:6px}body.phone #stats>.top h2{font-size:24px}
-body.phone #stats>.top .row{flex-wrap:nowrap;gap:5px;width:100%}body.phone #stats>.top .row>*{flex:1}
-body.phone #stats>.top .row button,body.phone #stats>.top .row .btnlike{min-height:36px;padding:4px 6px;font-size:13px;width:100%;justify-content:center}
+body.phone #stats>.top h2{font-size:24px}body.phone #stats>.top{position:relative}body.phone #statsMenu{position:static}
 body.phone .tabs:not(#x),body.phone #tab-cam:not(#x),body.phone #camToggle,body.phone #showHits,body.phone #miniB,body.phone #hitFx{display:none!important}
 body.phone[data-scr=game] #tab-keys:not(#x){display:flex!important}
 body.phone #modBox table{display:block;overflow-x:auto;font-size:13px;white-space:nowrap}
@@ -357,7 +356,7 @@ body.phone .weak .pri{min-height:44px}
             <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="hueOn" style="width:22px;min-height:22px"> 💡 Hue-Lampen bei Busse und Verfehlt</label>
             <button id="hueBtn">💡 Hue-Lampen einrichten</button>
             <small class="mute">Fernseher oder Laptop als großes Display: dort „Als Anzeige nutzen“ öffnen, am Handy „Anzeige koppeln“ und die 4-stellige Zahl eingeben. Beide im selben WLAN.</small>
-            <small class="mute" id="appVer" style="font-size:11px">Version v45</small>
+            <small class="mute" id="appVer" style="font-size:11px">Version v46</small>
           </div></details>
       </div>
       <div><div class="lab">Spielmodus</div><select id="modeSel" aria-label="Spielmodus"></select>
@@ -482,7 +481,13 @@ body.phone .weak .pri{min-height:44px}
 </section>
 
 <section id="stats" class="hide">
-  <div class="top"><h2>Statistik</h2><div class="row"><button id="statsExp" title="Statistik als Datei sichern">⬇ Export</button><label id="statsImpL" style="display:inline-flex"><input type="file" id="statsImp" accept="application/json,.json" class="hide"><span role="button" tabindex="0" class="btnlike">⬆ Import</span></label><button id="statsReset">Zurücksetzen</button><button id="statsBack">Zurück</button></div></div>
+  <div class="top"><h2>Statistik</h2><div class="row"><input type="file" id="statsImp" accept="application/json,.json" class="hide"><details class="menu" id="statsMenu"><summary aria-label="Menü für Statistik-Daten öffnen">Daten ▾</summary>
+    <div class="menuBox">
+      <button id="statsImpBtn">⬆ Importieren</button>
+      <button id="statsExp">⬇ Exportieren</button>
+      <button id="statsSync">🔄 Synchronisieren</button>
+      <button id="statsReset" class="del">🗑 Alle Statistiken löschen</button>
+    </div></details><button id="statsBack">Zurück</button></div></div>
   <select id="stSel" aria-label="Bereich"><option value="ov">Spieler</option><option value="vs">Vergleich</option><option value="hm">Heatmap</option><option value="hi">Verlauf</option><option value="el">ELO-Rangliste</option><option value="ka">Bussen-Kasse</option></select>
   <div class="stabs" role="tablist"><button data-st="ov" class="on">Spieler</button><button data-st="vs">Vergleich</button><button data-st="hm">Heatmap</button><button data-st="hi">Verlauf</button><button data-st="el">ELO</button><button data-st="ka">Kasse</button></div>
   <div class="spane" id="st-ov"><div class="ctl"><select id="spU" aria-label="Spieler"></select><select id="spM" aria-label="Spielmodus"></select><select id="spFav" aria-label="Lieblings-Doppel" title="Lieblings-Doppel: Checkout-Wege enden ab Rest unter 130 wenn möglich darauf"><option value="0">Lieblings-Doppel: keins</option><option value="20">Lieblings-Doppel: D20</option><option value="19">Lieblings-Doppel: D19</option><option value="18">Lieblings-Doppel: D18</option><option value="17">Lieblings-Doppel: D17</option><option value="16">Lieblings-Doppel: D16</option><option value="15">Lieblings-Doppel: D15</option><option value="14">Lieblings-Doppel: D14</option><option value="13">Lieblings-Doppel: D13</option><option value="12">Lieblings-Doppel: D12</option><option value="11">Lieblings-Doppel: D11</option><option value="10">Lieblings-Doppel: D10</option><option value="9">Lieblings-Doppel: D9</option><option value="8">Lieblings-Doppel: D8</option><option value="7">Lieblings-Doppel: D7</option><option value="6">Lieblings-Doppel: D6</option><option value="5">Lieblings-Doppel: D5</option><option value="4">Lieblings-Doppel: D4</option><option value="3">Lieblings-Doppel: D3</option><option value="2">Lieblings-Doppel: D2</option><option value="1">Lieblings-Doppel: D1</option><option value="25">Lieblings-Doppel: Bull</option></select><button id="spDel" title="Spieler samt Statistik löschen">Spieler löschen</button></div><div id="spBox"></div></div>
@@ -1851,7 +1856,10 @@ $('#kaBox').addEventListener('click',e=>{const b=e.target.closest('[data-pay]');
   modal(`<h3>${esc(uname(id))} bezahlt</h3><label>Betrag (${esc(fcfg().cur)})<input type="number" id="payAmt" min="0" step="0.5" value="${b.dataset.open}"></label><div class="row"><button class="pri" data-act="payOk" data-id="${id}">In die Kasse</button><button data-act="close">Abbrechen</button></div>`)});
 $('#kaBox').addEventListener('change',e=>{const t=e.target;if(!t.dataset.fine)return;cfg.fine={...fcfg(),v2:1,[t.dataset.fine]:t.dataset.fine==='cur'?(t.value.trim()||'CHF'):Math.max(0,+t.value||0)};store.set('cfg',cfg);renderKasse();$('#kaBox details').open=true});
 $('#statsExp').onclick=statsExport;$('#statsImp').onchange=e=>{const f=e.target.files[0];if(f)statsImport(f);e.target.value=''};
-$('#statsImpL span').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#statsImp').click()};
+$('#statsImpBtn').onclick=()=>$('#statsImp').click();$('#statsSync').onclick=()=>sync.open();
+$('#statsMenu .menuBox').addEventListener('click',e=>{if(e.target.closest('button'))$('#statsMenu').open=false});
+document.addEventListener('click',e=>{if(!e.target.closest('#statsMenu'))$('#statsMenu').open=false});
+document.addEventListener('keydown',e=>{const m=$('#statsMenu');if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus()}});
 $('#spU').onchange=$('#spM').onchange=renderPlayer;
 $('#spFav').onchange=()=>{const u=users.find(x=>x.id===$('#spU').value);if(!u)return;u.fav=+$('#spFav').value||0;store.set('users',users)};
 $('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-drill]');if(!b)return;cfg.mode='drill';cfg.dtarget=+b.dataset.drill;cfg.dmin=5;cfg.players=[b.dataset.u];cfg.team=false;cfg.sets=0;cfg.legs=1;cfg.bulloff=false;store.set('cfg',cfg);newGame();show('game')});$('#vsA').onchange=$('#vsB').onchange=$('#vsM').onchange=renderVs;
