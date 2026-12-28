@@ -3,17 +3,17 @@
 function sumHome(){const m=cfg.mode,tx=id=>{const e=$('#'+id);return e.selectedIndex<0?'':e.options[e.selectedIndex].text},legs=+cfg.legs,a=[];
   if(m==='x01'){a.push(tx('out'));if(+cfg.din)a.push('Double In')}
   else if(m==='shanghai'||m==='high')a.push((+cfg.rounds[m])+' Runden');else if(m==='elim')a.push('Ziel '+cfg.etarget);else if(m==='killer')a.push(cfg.lives+' Leben');
-  else if(m==='revier')a.push(cfg.fields+' Felder zum Sieg');else if(m==='drill')a.push('Ziel '+tx('dtarget'),tx('dmin'));
-  if(+cfg.sets>0)a.push(cfg.sets+' Sets',legs+(legs===1?' Leg pro Set':' Legs pro Set'));else a.push(legs+(legs===1?' Leg':' Legs')+' zum Sieg');
+  else if(m==='revier')a.push(cfg.fields+' Felder zum Sieg');else if(m==='boss')a.push('Stufe '+tx('bossLv'));else if(m==='drill')a.push('Ziel '+tx('dtarget'),tx('dmin'));
+  if(m==='boss')a.push(cfg.players.length+' gegen einen');else if(+cfg.sets>0)a.push(cfg.sets+' Sets',legs+(legs===1?' Leg pro Set':' Legs pro Set'));else a.push(legs+(legs===1?' Leg':' Legs')+' zum Sieg');
   $('#sumT').textContent=m==='x01'?cfg.start:MODES[m];$('#sumS').textContent=a.filter(Boolean).join(', ');
-  $('#sumO').textContent=[cfg.rnd?'Zufällig':'Wie angetippt',cfg.team?'Doppel 2 gegen 2':'jeder für sich',cfg.bulloff?'mit Bull-Off':''].filter(Boolean).join(', ')}
+  $('#sumO').textContent=[cfg.rnd?'Zufällig':'Wie angetippt',m==='boss'?'alle gemeinsam':cfg.team?'Doppel 2 gegen 2':'jeder für sich',cfg.bulloff&&m!=='boss'?'mit Bull-Off':''].filter(Boolean).join(', ')}
 function renderHome(){
   $('#modeSel').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${cfg.mode===k?'selected':''}>${v}</option>`).join('');
   $('#x01opt').classList.toggle('hide',cfg.mode!=='x01');
   const ro=cfg.mode==='shanghai'?[7,10,20]:cfg.mode==='high'?[5,7,10,15,20]:null;
   $('#rndOpt').classList.toggle('hide',!ro);
   if(ro){$('#rounds').innerHTML=ro.map(r=>`<option ${+cfg.rounds[cfg.mode]===r?'selected':''}>${r}</option>`).join('')}
-  $('#elimOpt').classList.toggle('hide',cfg.mode!=='elim');$('#killOpt').classList.toggle('hide',cfg.mode!=='killer');$('#rvOpt').classList.toggle('hide',cfg.mode!=='revier');$('#drOpt').classList.toggle('hide',cfg.mode!=='drill');$('#dtarget').value=cfg.dtarget||16;$('#dmin').value=cfg.dmin||5;$('#fields').value=cfg.fields;$('#rnd').checked=!!cfg.rnd;
+  $('#elimOpt').classList.toggle('hide',cfg.mode!=='elim');$('#killOpt').classList.toggle('hide',cfg.mode!=='killer');$('#rvOpt').classList.toggle('hide',cfg.mode!=='revier');$('#drOpt').classList.toggle('hide',cfg.mode!=='drill');$('#bossOpt').classList.toggle('hide',cfg.mode!=='boss');for(const k of['sets','legs'])$('#'+k).parentElement.classList.toggle('hide',cfg.mode==='boss');$('#bossLv').value=cfg.boss||'mid';$('#dtarget').value=cfg.dtarget||16;$('#dmin').value=cfg.dmin||5;$('#fields').value=cfg.fields;$('#rnd').checked=!!cfg.rnd;
   $('#rules').textContent=RULES[cfg.mode];
   $('#start').value=cfg.start;$('#out').value=cfg.out;$('#din').value=cfg.din;$('#legs').value=cfg.legs;$('#sets').value=cfg.sets||0;$('#legsLab').textContent=+cfg.sets>0?'Legs pro Set (First to)':'Legs zum Sieg';$('#team').checked=!!cfg.team;$('#bulloff').checked=!!cfg.bulloff;$('#etarget').value=cfg.etarget;$('#lives').value=cfg.lives;
   $('#ulist').innerHTML=(users.length?users.map(u=>{const k=cfg.players.indexOf(u.id);return `<button data-u="${u.id}" class="${k>=0?'on':''}">${k>=0&&!cfg.rnd?(k+1)+'. ':''}${esc(u.name)}</button>`}).join(''):'<span class="mute">Noch keine Spieler. Lege mit dem Knopf darunter den ersten an.</span>')+cfg.players.filter(isGuest).map(id=>`<button data-u="${id}" class="on bot" title="Gast: zählt nicht in der Statistik. Antippen zum Entfernen">${cfg.rnd?'':(cfg.players.indexOf(id)+1)+'. '}👤 ${uname0(id)} ✕</button>`).join('')+cfg.players.filter(isBot).map(id=>`<button data-u="${id}" class="on bot" title="Antippen zum Entfernen">${cfg.rnd?'':(cfg.players.indexOf(id)+1)+'. '}🤖 ${botLvl(id).n} ✕</button>`).join('');
@@ -21,7 +21,7 @@ function renderHome(){
   const need=cfg.mode==='killer'||cfg.mode==='elim'?2:1;
   $('#go').disabled=cfg.players.length<need;
   $('#go').textContent=cfg.players.length<need?(need===2?'Mindestens 2 Spieler wählen':'Spieler wählen'):'Spiel starten';
-  if(cfg.team&&(cfg.players.length<4||cfg.players.length%2)){$('#go').disabled=true;$('#go').textContent='Doppel: 4, 6 oder 8 Spieler wählen'}
+  if(cfg.team&&cfg.mode!=='boss'&&(cfg.players.length<4||cfg.players.length%2)){$('#go').disabled=true;$('#go').textContent='Doppel: 4, 6 oder 8 Spieler wählen'}
 }
 function show(id){document.body.dataset.scr=id;wake.set(id==='game');if(id!=='game'){const c=$('#celeb');if(c&&c.className!=='hide'){c.className='hide'}}$$('.sheet').forEach(x=>x.classList.add('hide'));['home','game','stats','tour','settings'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0);lauf.merken()}
 
@@ -30,7 +30,7 @@ function render(){
   if(!G)return;setTimeout(miniBoard,0);
   const mode=G.cfg.mode,mr=maxRounds();if(G.legOver==null)kpBuild(kpKeys());
   $('#gTitle').textContent=mode==='x01'?G.cfg.start+' · '+({double:'Double Out',master:'Master Out',single:'Single Out'}[G.cfg.out]):MODES[mode];
-  $('#gSub').textContent=(+G.cfg.sets>0?`Set ${G.set||1} · Leg ${G.leg} · First to ${G.cfg.sets} Sets (${G.cfg.legs} Legs pro Set)`:`Leg ${G.leg} · First to ${G.cfg.legs}`)+(mr?` · Runde ${Math.min(G.round,mr)}/${mr}`:'');
+  $('#gSub').textContent=mode==='boss'?`Runde ${G.round} · Stufe ${BOSSE[G.boss.lv].l}`:(+G.cfg.sets>0?`Set ${G.set||1} · Leg ${G.leg} · First to ${G.cfg.sets} Sets (${G.cfg.legs} Legs pro Set)`:`Leg ${G.leg} · First to ${G.cfg.legs}`)+(mr?` · Runde ${Math.min(G.round,mr)}/${mr}`:'');
   $('#pcs').innerHTML=G.P.map((p,i)=>{
     let big,sub;
     if(mode==='x01'){big=p.rem;sub=`Ø ${avg(p.st).toFixed(1)} · Darts ${p.legD}`}
@@ -41,6 +41,7 @@ function render(){
     else if(mode==='killer'){big=p.lives>0?'♥'.repeat(p.lives):'✕';sub=`Zahl <b>${p.kn}</b> · ${p.lives<=0?'raus':p.killer?'Killer':'noch kein Killer'}`}
     else if(mode==='elim'){big=p.sc;sub=`Noch ${G.cfg.etarget-p.sc}`}
     else if(mode==='revier'){big=`<span style="color:${RVC[i%RVC.length]}">${rvOwn(i)}</span><small style="font-size:.45em"> / ${G.cfg.fields}</small>`;sub=`Felder · ${Object.values(G.rv||{}).filter(f=>f.o===i&&f.n<3).length} im Aufbau`}
+    else if(mode==='boss'){big=p.sc;sub=`Schaden · Darts ${p.legD}`}
     else{big=p.sc;sub=`Darts ${p.legD}`}
     const lw=+G.cfg.sets>0?(p.sl||0):p.legs,legs=(+G.cfg.sets>0?`<span class="setb">Sets ${p.sets||0}</span>`:'')+(+G.cfg.legs>1?`<span class="legs">${[...Array(+G.cfg.legs)].map((_,k)=>`<i class="${k<lw?'w':''}"></i>`).join('')}</span>`:'');
     const last=p.last?`Zuletzt: ${p.last.darts.map(lbl).join(' ')}${p.last.darts.some(d=>d.bust)?' · Bust':mode==='revier'?'':' = '+p.last.score}`:'&nbsp;';
@@ -52,7 +53,7 @@ function render(){
   }else if(mode==='revier'){
     $('#crk').innerHTML=`<div class="lab">Reviere</div><div class="rv">${ATC.map(n=>{const f=(G.rv||{})[n],c=f&&f.o>=0?RVC[f.o%RVC.length]:'';const full=f&&f.n>=3;
       return `<div class="rvf" style="${c?(full?`background:${c};color:#fff;border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${bu(n)}</b><i>${f&&f.o>=0?(full?Object.entries(f.a||{}).filter(([,v])=>v>0).map(([x,v])=>`<span style="color:${RVC[x%RVC.length]};background:#fff;border-radius:4px;padding:0 2px">⚔${v}</span>`).join(' ')||'●●●':'●'.repeat(f.n)+'○'.repeat(3-f.n)):''}</i></div>`}).join('')}</div>`;
-  }else $('#crk').innerHTML='';
+  }else if(mode==='boss')bossRender();else $('#crk').innerHTML='';
   const t=G.turn;
   const hd=!t.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:t;
   $('#turn').innerHTML=[0,1,2].map(i=>`<div class="slot ${td[i]?'f':''}" data-slot="${i}" title="${td[i]?'Klicken zum Korrigieren':''}" style="${hd?'border-color:var(--red)':''}">${td[i]?lbl(td[i]):''}</div>`).join('')+`<div class="slot t" style="${hd?'background:var(--red);border-color:var(--red);color:#fff':''}">${hd?hd.score:t.length?turnScore():'–'}</div>`;
@@ -69,12 +70,13 @@ function render(){
   else if(mode==='split')h=`${nm} wirft auf <b>${splitLbl(SPLIT[G.round-1])}</b>`;
   else if(mode==='killer')h=p.killer?`${nm} ist Killer: triff das Double einer Gegnerzahl`:`${nm}: triff <b>D${p.kn}</b>, um Killer zu werden`;
   else if(mode==='revier')h=`${nm} ist dran · noch ${Math.max(0,G.cfg.fields-rvOwn(G.cur))} Feld${G.cfg.fields-rvOwn(G.cur)===1?'':'er'} bis zum Sieg`;
+  else if(mode==='boss')h=`${nm} ist dran`+(G.msg?'':` · die <b>${G.boss.w}</b> zählt doppelt`);
   else h=`${nm} ist dran`;
   if(G.msg)h=`<b>${esc(G.msg)}</b> · `+h;
   if(hd&&G.legOver==null)h=`<b>${esc(G.P[hd.p].name)}: ${esc(String(hd.score))}${hd.darts.some(d=>d.bust)?' (Bust)':''}</b> · `+h;
   $('#hint').innerHTML=h;
   $('#undo').disabled=!hist.length;if($('#kpUndo'))$('#kpUndo').disabled=!hist.length;
-  cam.draw();
+  bossKeys();mdRender();cam.draw();
   link.send();botTick();lauf.merken();
 }
 
@@ -87,21 +89,21 @@ const piBull=()=>{if(G)piNet.cmd('ended')};
 function statRows(){
   const mode=G.cfg.mode;
   if(mode!=='x01'){const sc=SCORE_MODES.includes(mode);
-    return `<table class="st"><tr><th>Spieler</th><th>Legs</th>${sc?'<th>Punkte</th>':''}<th>Darts</th></tr>${G.P.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.legs}</td>${sc?`<td>${p.sc}</td>`:''}<td>${p.st.darts}</td></tr>`).join('')}</table>`}
+    return `<table class="st"><tr><th>Spieler</th>${isBoss()?'<th>Schaden</th>':`<th>Legs</th>${sc?'<th>Punkte</th>':''}`}<th>Darts</th></tr>${G.P.map(p=>`<tr><td>${esc(p.name)}</td>${isBoss()?'':`<td>${p.legs}</td>`}${sc?`<td>${p.sc}</td>`:''}<td>${p.st.darts}</td></tr>`).join('')}</table>`}
   return `<div class="scroll"><table class="st"><tr><th>Spieler</th><th>Legs</th><th>Ø</th><th>First 9</th><th>180</th><th>140+</th><th>100+</th><th>High</th><th>Checkout</th></tr>${G.P.map(p=>{const s=p.st;
     return `<tr><td>${esc(p.name)}</td><td>${p.legs}</td><td>${avg(s).toFixed(1)}</td><td>${a9(s).toFixed(1)}</td><td>${s.s180}</td><td>${s.s140}</td><td>${s.s100}</td><td>${s.hi}</td><td>${s.coH}/${s.coA}${s.hiCo?' · '+s.hiCo:''}</td></tr>`}).join('')}</table></div>`;
 }
 function gameStats(){const mode=G.cfg.mode,P=G.P,gd=G.gd||{},pc=(a,b)=>b?Math.round(a/b*100)+' %':'–',f1=x=>x.toFixed(1);
   const D=P.map((p,i)=>gd[i]||[]),lbl=([n,m])=>n===0?(TGM.includes(mode)?'0':'Miss'):n===25?(m===2?'Bull':'Single Bull'):(m===3?'T':m===2?'D':'S')+n;
-  const rows=[['Gewonnen',P.map(p=>p===P[G.legOver]?'🏆':'')]];
-  if(+G.cfg.sets>0)rows.push(['Sets',P.map(p=>p.sets||0)]);rows.push(['Legs',P.map(p=>p.legs)],['Darts',P.map(p=>p.st.darts)]);
+  const rows=[['Gewonnen',P.map(p=>(isBoss()?G.boss.win:p===P[G.legOver])?'🏆':'')]];
+  if(+G.cfg.sets>0)rows.push(['Sets',P.map(p=>p.sets||0)]);if(!isBoss())rows.push(['Legs',P.map(p=>p.legs)]);rows.push(['Darts',P.map(p=>p.st.darts)]);
   if(mode==='x01'){rows.push(['Ø (3 Darts)',P.map(p=>f1(avg(p.st)))],['Ø First 9',P.map(p=>f1(a9(p.st)))],['Höchste Aufnahme',P.map(p=>p.st.hi)],
     ['180',P.map(p=>p.st.s180)],['140+',P.map(p=>p.st.s140)],['100+',P.map(p=>p.st.s100)],['60+',P.map(p=>p.st.scores.filter(x=>x>=60&&x<100).length)],
     ['Checkout',P.map(p=>p.st.coA?`${p.st.coH}/${p.st.coA} (${pc(p.st.coH,p.st.coA)})`:'–')],['Höchstes Checkout',P.map(p=>p.st.hiCo||'–')],
     ['Bestes Leg',P.map(p=>{const l=p.st.legDarts.filter(x=>x>0);return l.length?Math.min(...l)+' Darts':'–'})],
     ['Ø Darts pro Leg',P.map(p=>{const l=p.st.legDarts.filter(x=>x>0);return l.length?f1(l.reduce((a,b)=>a+b,0)/l.length):'–'})]);}
   if(mode==='cricket')rows.push(['MPR (Marks/Runde)',P.map(p=>p.st.darts?(p.st.marks/p.st.darts*3).toFixed(2):'–')],['Marks',P.map(p=>p.st.marks)]);
-  if(mode!=='x01'&&mode!=='cricket'&&P.some(p=>p.sc!=null))rows.push(['Punkte',P.map(p=>p.sc??'–')]);
+  if(mode!=='x01'&&mode!=='cricket'&&P.some(p=>p.sc!=null))rows.push([isBoss()?'Schaden':'Punkte',P.map(p=>p.sc??'–')]);
   rows.push(['Board getroffen',D.map(d=>pc(d.filter(x=>x[0]>0).length,d.length))],['Triples',D.map(d=>{const k=d.filter(x=>x[1]===3).length;return k?`${k} (${pc(k,d.length)})`:'0'})],
     ['Doubles',D.map(d=>{const k=d.filter(x=>x[1]===2&&x[0]>0).length;return k?`${k} (${pc(k,d.length)})`:'0'})],['Bull',D.map(d=>d.filter(x=>x[0]===25).length)],['Daneben',D.map(d=>d.filter(x=>x[0]===0).length)],
     ['Lieblingsfelder',D.map(d=>{const c={};for(const x of d)if(x[0]>0){const k=lbl(x);c[k]=(c[k]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${k} ×${v}`).join('<br>')||'–'})]);
@@ -111,6 +113,6 @@ function gameStats(){const mode=G.cfg.mode,P=G.P,gd=G.gd||{},pc=(a,b)=>b?Math.ro
   <div class="row"><button class="pri" data-act="gsback">Zurück</button></div>`)}
 function showLegEnd(){
   const w=G.P[G.legOver];
-  modal(`<h2>${G.over?'Spiel':G.setWon?'Set':'Leg'} gewonnen: ${esc(w.name)}</h2>${+G.cfg.sets>0?`<p style="font-weight:700">Sets: ${G.P.map(o=>esc(o.name)+' '+(o.sets||0)).join(' · ')}</p>`:''}<p class="mute">${G.msg?esc(G.msg)+' · ':''}${w.legD} Darts im Leg</p>${G.over?abzNeuHTML(G.abz):''}${statRows()}
+  modal(`<h2>${isBoss()?bossTitle():`${G.over?'Spiel':G.setWon?'Set':'Leg'} gewonnen: ${esc(w.name)}`}</h2>${+G.cfg.sets>0?`<p style="font-weight:700">Sets: ${G.P.map(o=>esc(o.name)+' '+(o.sets||0)).join(' · ')}</p>`:''}${isBoss()?bossSum():`<p class="mute">${G.msg?esc(G.msg)+' · ':''}${w.legD} Darts im Leg</p>`}${G.over?abzNeuHTML(G.abz):''}${statRows()}
   <div class="row">${G.over?(G.tourM?`<button class="pri" data-act="tour">Weiter zum Turnier</button><button data-act="gstats">📊 Spielstatistik</button>`:`<button class="pri" data-act="rematch">Revanche</button><button data-act="gstats">📊 Spielstatistik</button><button data-act="home">Neues Spiel</button>`):`<button class="pri" data-act="next">Nächstes Leg</button>`}<button data-act="undo">↶ Letzten Dart zurück</button></div>`);
 }

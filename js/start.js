@@ -13,6 +13,7 @@ $('#home').addEventListener('change',e=>{const t=e.target;
   if(['start','din','legs','etarget','lives','fields','sets','dtarget','dmin'].includes(t.id)){cfg[t.id]=+t.value;if(t.id==='sets')renderHome()}
   if(t.id==='team'||t.id==='bulloff'){cfg[t.id]=t.checked;renderHome()}
   if(t.id==='out')cfg.out=t.value;
+  if(t.id==='bossLv')cfg.boss=t.value;
   if(t.id==='rnd'){cfg.rnd=t.checked;renderHome()}
   if(t.id==='rounds')cfg.rounds[cfg.mode]=+t.value;
   saveCfg();sumHome()});

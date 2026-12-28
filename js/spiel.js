@@ -1,7 +1,8 @@
 /* Spiel-Engine: Regeln aller Modi, Undo, Bull-Off, Ergebnis speichern */
 /* ---------- Game engine ---------- */
-const MODES={x01:'X01',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',elim:'Elimination',high:'Highscore',killer:'Killer',split:'Split Score',revier:'Revier',bobs:"Bob's 27",drill:'Doppel-Challenge'};
+const MODES={x01:'X01',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',elim:'Elimination',high:'Highscore',killer:'Killer',split:'Split Score',revier:'Revier',bobs:"Bob's 27",drill:'Doppel-Challenge',boss:'Bossfight'};
 const RULES={
+  boss:'Alle spielen zusammen gegen den Boss. Jeder geworfene Punkt ist Schaden, Treffer auf die Schwachstelle zählen doppelt. Nach jeder Runde schlägt der Boss zurück und kostet euch ein gemeinsames Herz. Ihr wehrt den Schlag ab, wenn ihr die Schwachstelle zusammen so oft trefft, wie ihr Spieler seid (Double zählt 2, Triple 3). Im letzten Drittel wird er wütend, dann kostet jeder Schlag 2 Herzen.',
   drill:'Training: Ein Ziel-Doppel, eine feste Zeit (Standard 5 Minuten). Die Uhr startet mit dem ersten Dart. Jeder Treffer im Ziel-Doppel zählt einen Punkt. Läuft die Zeit ab, wird die Runde noch fertig geworfen. Mehr Treffer gewinnt.',
   bobs:'Doppel-Training: Start mit 27 Punkten. Pro Aufnahme der Reihe nach D1 bis D20, zum Schluss Bull. Jeder Treffer addiert den Doppelwert. Triffst du mit allen 3 Darts nicht, wird der Doppelwert abgezogen. Unter 0 = Game Over.',
   x01:'Von der Startzahl auf genau 0 herunterspielen.',
@@ -20,7 +21,7 @@ const splitLbl=t=>t==='D'?'beliebiges Double':t==='T'?'beliebiges Triple':bu(t);
 const splitHit=(t,d)=>t==='D'?d.m===2:t==='T'?d.m===3:d.n===t;
 const RVC=['#c8102e','#1e6bd6','#0a8a4a','#d69a1e','#7a3cc8','#e0601e','#11898a','#8a5a2b'];
 const rvOwn=i=>Object.values(G.rv||{}).filter(f=>f.o===i&&f.n>=3).length;
-const SCORE_MODES=['shanghai','elim','high','split','bobs','drill'];
+const SCORE_MODES=['shanghai','elim','high','split','bobs','drill','boss'];
 function dClock(){if(!G||G.cfg.mode!=='drill')return'';if(!G.dend)return `${G.cfg.dmin||5}:00 · startet mit dem ersten Dart`;const l=Math.max(0,G.dend-Date.now()),m=Math.floor(l/60000),s2=Math.floor(l%60000/1000);return l>0?`${m}:${String(s2).padStart(2,'0')}`:'0:00 · Runde fertig werfen'}
 setInterval(()=>{if(G&&G.cfg.mode==='drill'&&G.legOver==null){const e=document.getElementById('dclock');if(e)e.textContent=dClock()}},500);
 function dblRec(p,k,h){const id=thrId(p);if(noTrack(id)||train.mute)return;G.dbl=G.dbl||{};const o=G.dbl[id]=G.dbl[id]||{},a=o[k]=o[k]||[0,0];a[0]++;if(h)a[1]++}
@@ -33,16 +34,17 @@ function newStats(){return{darts:0,pts:0,scores:[],first9:[],s180:0,s140:0,s100:
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newGame(){lauf.fertig();lauf.verwerfen();if(cam.wasLive&&!cam.live&&!document.body.classList.contains('phone')&&!link.disp){cam.wasLive=false;cam.startLive()}
   G={cfg:JSON.parse(JSON.stringify(cfg)),cur:0,starter:0,leg:1,turn:[],over:false,legOver:null,msg:'',
-    P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
+    P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&cfg.mode!=='boss'&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
+  if(isBoss())Object.assign(G.cfg,{legs:1,sets:0,bulloff:false,team:false});
   G.nm={};G.elo={};try{const E=Object.fromEntries(eloCalc().map(r=>[r.id,Math.round(r.e)]));for(const p of G.P)for(const x of p.members||[p.id]){G.nm[x]=uname0(x);const e=isBot(x)?(BOT_ELO[x.split(':')[1]]||900):E[x];if(e!=null)G.elo[x]=e}}catch(e){}
-  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`;if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(G.cfg.bulloff&&G.P.length>1){const canCam=!document.body.classList.contains('phone')&&!link.disp;if(canCam&&!piNet.cam()&&!(cam.live&&cam.Hi&&document.body.classList.contains('nocam'))){G.boWait=true;G.msg=(G.msg?G.msg+' · ':'')+'Bull-Off startet, sobald du die Kamera gestartet und „Kamerabild aus“ gedrückt hast (ohne Kamera einfach losspielen)';render()}else setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300)}
+  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`;if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(isBoss())caller.call('boss');if(G.cfg.bulloff&&G.P.length>1){const canCam=!document.body.classList.contains('phone')&&!link.disp;if(canCam&&!piNet.cam()&&!(cam.live&&cam.Hi&&document.body.classList.contains('nocam'))){G.boWait=true;G.msg=(G.msg?G.msg+' · ':'')+'Bull-Off startet, sobald du die Kamera gestartet und „Kamerabild aus“ gedrückt hast (ohne Kamera einfach losspielen)';render()}else setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300)}
 }
 function resetLeg(){
   const nums=ATC.slice(0,20).sort(()=>Math.random()-.5);
   G.P.forEach((p,i)=>{p.rem=G.cfg.start;p.tsr=G.cfg.start;p.inn=!+G.cfg.din;p.marks={};CR.forEach(n=>p.marks[n]=0);p.cp=0;p.ti=0;p.legD=0;p.legTurns=0;p.last=null;
     p.sc=G.cfg.mode==='split'?40:G.cfg.mode==='bobs'?27:0;p.tsc=p.sc;p.kn=nums[i];p.lives=G.cfg.mode==='bobs'?1:+G.cfg.lives;p.killer=false});
-  G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';G.rv={};G.dend=null;
+  G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';G.rv={};G.dend=null;delete G.mdA;if(isBoss())bossInit();
 }
 function snap(){hist.push(JSON.stringify(G));if(hist.length>200)hist.shift()}
 function lastDart(g){if(g.turn.length)return g.turn[g.turn.length-1];let best=null;for(const p of g.P)if(p.last&&p.last.darts.length&&(!best||p.last.t>best.t))best={d:p.last.darts[p.last.darts.length-1],t:p.last.t||0};return best&&best.d}
@@ -74,7 +76,8 @@ function addDart(d){
   const alarm=k=>{if(!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:'',k),50)};
   if(wall){alarm('wall');fineAdd(fid,'wall')}else if(miss&&cfg.missAlarm!==false)alarm('miss');
   if(d.floor){alarm('floor');fineAdd(fid,'floor')}
-  if(r.ended){train.capture(pi);if(!link.disp){if(cfg.fx!==false)celebCheck(pi);caller.turn(pi)}if(d.src!=='bot')piNet.cmd('ended')}
+  if(r.ended){train.capture(pi);if(!link.disp){if(cfg.fx!==false)celebCheck(pi);caller.turn(pi);if(G.md)G.mdA=true}if(d.src!=='bot')piNet.cmd('ended')}
+  else if(G.md&&!G.mdA&&!link.disp){G.mdA=true;caller.call('md1')}
   if(!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
 function addDart0(d){
   snap();G.msg='';
@@ -113,6 +116,7 @@ function addDart0(d){
       const ms=new Set(G.turn.filter(x=>x.n===G.round).map(x=>x.m));
       if(ms.has(1)&&ms.has(2)&&ms.has(3)){G.msg='Shanghai!';return endLeg(G.cur)}}
   }else if(mode==='high'){p.sc+=val(d)}
+  else if(mode==='boss'){const r=bossDart(p,d);if(r)return r}
   else if(mode==='split'){if(splitHit(SPLIT[G.round-1],d))p.sc+=val(d)}
   else if(mode==='elim'){
     const ns=p.sc+val(d),T=+G.cfg.etarget;
@@ -165,11 +169,12 @@ function endTurn(){
   if(G.cfg.mode==='split'&&p.last)p.last.score=p.sc-p.tsc;
   if(G.cfg.mode==='elim'&&!G.turn.some(d=>d.bust)&&p.sc>0)G.P.forEach(o=>{if(o!==p&&o.sc===p.sc){o.sc=0;o.tsc=0;G.msg=`${p.name} schickt ${o.name} zurück auf 0!`}});
   G.hold={p:G.cur,darts:G.turn,score:p.last?p.last.score:'',t:Date.now()};setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3050);
-  p.tsr=p.rem;p.tsc=p.sc;G.turn=[];
+  p.tsr=p.rem;p.tsc=p.sc;G.turn=[];delete G.mdA;
   const N=G.P.length;let nx=G.cur;
   do{nx=(nx+1)%N;if(nx===G.starter)G.round++}while((G.cfg.mode==='killer'&&G.P[nx].lives<=0)||(G.cfg.mode==='bobs'&&bobDone(G.P[nx])&&!G.P.every(bobDone)));
   if(G.cfg.mode==='bobs'&&G.P.every(bobDone)){let w=0;G.P.forEach((o,i)=>{const a=G.P[w];if((o.lives>0)-(a.lives>0)>0||((o.lives>0)===(a.lives>0)&&(o.lives>0?o.sc>a.sc:o.ti>a.ti)))w=i});G.cur=w;return endLeg(w,true)}
   if(G.cfg.mode==='drill'&&G.dend&&Date.now()>=G.dend&&nx===G.starter){const w=topSc();G.msg='Zeit abgelaufen!';G.cur=w;return endLeg(w,true)}
+  if(isBoss()&&nx===G.starter&&bossStrike()){G.round--;return bossEnd(false,true)}
   G.cur=nx;
   const mr=maxRounds();
   if(mr&&G.round>mr){const w=topSc();if(G.P.filter(o=>o.sc===G.P[w].sc).length>1)G.msg='Gleichstand, der Erste in der Wurfreihenfolge gewinnt';G.cur=w;return endLeg(w,true)}
@@ -238,7 +243,7 @@ function renderHeat(){const sel=$('#heatUser');if(!sel)return;const hu=users.fil
   sel.innerHTML=hu.map(u=>`<option value="${u.id}" ${u.id===cur?'selected':''}>${esc(u.name)}</option>`).join('')||'<option>–</option>';
   const h=cur&&H[cur];$('#heatBox').innerHTML=heatSVG(h);$('#heatTop').innerHTML=heatTop(h)}
 function logGame(){if(G.P.every(p=>(p.members||[p.id]).every(noTrack)))return;recC=null;const L=store.get('games',null)||migrateLog(),mode=G.cfg.mode;
-  L.unshift({t:Date.now(),mode,start:mode==='x01'?+G.cfg.start:null,dt:mode==='drill'?+G.cfg.dtarget:undefined,win:G.P[G.legOver].id,k:G.hk,h:G.ghs,d:G.gdb,pl:G.P.map(p=>{const st=p.st,bl=Math.min(...st.legDarts.filter(x=>x>0),1e9);
+  L.unshift({t:Date.now(),mode,start:mode==='x01'?+G.cfg.start:null,dt:mode==='drill'?+G.cfg.dtarget:undefined,win:isBoss()?null:G.P[G.legOver].id,boss:isBoss()?{w:G.boss.win?1:0,lv:G.boss.lv,hp:G.boss.hp}:undefined,k:G.hk,h:G.ghs,d:G.gdb,pl:G.P.map(p=>{const st=p.st,bl=Math.min(...st.legDarts.filter(x=>x>0),1e9);
     return{id:p.id,n:p.name,members:p.members||undefined,sets:+G.cfg.sets>0?p.sets||0:undefined,legs:p.legs,avg:mode==='x01'&&st.darts?+avg(st).toFixed(2):null,darts:st.darts,s180:st.s180,s140:st.s140,s100:st.s100,hiCo:st.hiCo,coA:st.coA,coH:st.coH,bl:bl<1e9?bl:null,best:p.best||0,mpr:mode==='cricket'&&st.darts?+(st.marks/st.darts*3).toFixed(2):null}})});
   store.set('games',L.slice(0,1500));piNet.op('game',{g:L[0]});try{G.abz=abzNeu(G.P.flatMap(p=>p.members||[p.id]))}catch(e){}}
 function migrateLog(){const H=store.get('hist',[]),rev=Object.fromEntries(Object.entries(MODES).map(([k,v])=>[v,k])),byN=n=>(users.find(u=>u.name===n)||{}).id||null;
@@ -248,12 +253,12 @@ function saveResult(){lauf.ende();saveHeat();const gst=gGuest();if(!gst)try{logG
   const S=store.get('stats',{}),H=store.get('hist',[]),mode=G.cfg.mode;
   G.P.forEach((p,i)=>{for(const id of p.members||[p.id]){if(noTrack(id))continue;
     const s=S[id]=S[id]||{games:0,wins:0,darts:0,pts:0,x01d:0,s180:0,hiCo:0,coA:0,coH:0,bestAvg:0,bestLeg:0};s.modes=s.modes||{};
-    const md=s.modes[mode]=s.modes[mode]||{g:0,w:0,best:0};s.games++;md.g++;if(i===G.legOver){s.wins++;md.w++}
+    const md=s.modes[mode]=s.modes[mode]||{g:0,w:0,best:0};s.games++;md.g++;if(isBoss()?G.boss.win:i===G.legOver){s.wins++;md.w++}
     if(p.members)continue; // im Doppel zählen nur Spiele und Siege
     s.name=p.name;s.darts+=p.st.darts;if(SCORE_MODES.includes(mode)&&mode!=='elim')md.best=Math.max(md.best,p.best||0);
     if(mode==='x01'){s.x01d+=p.st.darts;s.pts+=p.st.pts;s.s180+=p.st.s180;s.hiCo=Math.max(s.hiCo,p.st.hiCo);s.coA+=p.st.coA;s.coH+=p.st.coH;
       s.bestAvg=Math.max(s.bestAvg,avg(p.st));const bl=Math.min(...p.st.legDarts.filter(x=>x>0),1e9);if(bl<1e9&&(!s.bestLeg||bl<s.bestLeg))s.bestLeg=bl;md.best=Math.max(md.best,+avg(p.st).toFixed(1))}}});
-  H.unshift({t:Date.now(),mode:mode==='x01'?G.cfg.start+'':MODES[mode],win:G.P[G.legOver].name,
+  H.unshift({t:Date.now(),mode:mode==='x01'?G.cfg.start+'':MODES[mode],win:isBoss()?undefined:G.P[G.legOver].name,
     pl:G.P.map(p=>({n:p.name,l:p.legs,a:mode==='x01'?+avg(p.st).toFixed(1):null,s:SCORE_MODES.includes(mode)?p.best:null}))});
   store.set('stats',S);store.set('hist',H.slice(0,40));
   const own={};for(const p of G.P)for(const m of p.members||[p.id])if(S[m])own[m]=S[m];piNet.op('stat',{s:own})

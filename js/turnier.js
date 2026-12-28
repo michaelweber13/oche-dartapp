@@ -2,7 +2,7 @@
 /* ---------- Tournament ---------- */
 const tour={fmt:'ko',
   get(){return store.get('tour',null)},set(t){store.set('tour',t)},
-  setup(){const ps=cfg.players.slice();if(cfg.team&&(ps.length<6||ps.length%2)){note('Für ein Doppel-Turnier mindestens 3 Teams wählen, also 6 oder 8 Spieler.');return}if(ps.length<3){note('Für ein Turnier mindestens 3 Spieler (oder Bots) auswählen.');return}
+  setup(){if(cfg.mode==='boss'){note('Beim Bossfight spielen alle zusammen, deshalb geht er nicht als Turnier. Bitte einen anderen Spielmodus wählen.');return}const ps=cfg.players.slice();if(cfg.team&&(ps.length<6||ps.length%2)){note('Für ein Doppel-Turnier mindestens 3 Teams wählen, also 6 oder 8 Spieler.');return}if(ps.length<3){note('Für ein Turnier mindestens 3 Spieler (oder Bots) auswählen.');return}
     $('#tSetup').classList.remove('hide');$('#tBody').innerHTML='';$('#tEnd').classList.add('hide');$('#tTitle').textContent='Neues Turnier';
     $('#tSub').textContent=`${ps.length} Spieler · ${MODES[cfg.mode]}${cfg.mode==='x01'?' '+cfg.start:''} · ${cfg.legs} Leg${cfg.legs>1?'s':''} zum Sieg`;this.info();show('tour')},
   info(){const n=cfg.team?cfg.players.length/2:cfg.players.length;$('#tInfo').textContent=this.fmt==='ko'?`Zufällige Auslosung. Wer verliert, scheidet aus. ${n} Spieler → ${Math.ceil(Math.log2(n))} Runden${n&(n-1)?', einige haben in Runde 1 ein Freilos':''}.`:`Jeder spielt einmal gegen jeden: ${n*(n-1)/2} Spiele. Sieg = 2 Punkte, danach zählt die Leg-Differenz.`},

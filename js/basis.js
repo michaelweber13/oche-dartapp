@@ -84,6 +84,7 @@ function botTarget(){
   if(mode==='atc'){const n=ATC[p.ti];return n===25?T(25,1):T(n,1)}
   if(mode==='bobs'){const n=ATC[p.ti];return T(n,2)}
   if(mode==='drill')return T(+G.cfg.dtarget,2);
+  if(mode==='boss'){const B=G.boss;return T(B.k<B.need||B.w>10?B.w:20,3)}
   if(mode==='shanghai')return T(G.round,3);
   if(mode==='split'){const t=SPLIT[G.round-1];return t==='D'?T(20,2):t==='T'?T(20,3):t===25?T(25,2):T(t,3)}
   if(mode==='elim'){const need=+G.cfg.etarget-p.sc;if(need>=60)return T(20,3);
