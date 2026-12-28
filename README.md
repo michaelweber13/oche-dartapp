@@ -10,4 +10,25 @@ Offline-fähige Web-App (PWA) zum Darts-Zählen: X01 (301/501/701), Cricket, Aro
 ## Bibliotheken
 - [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)
 - [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0)
+- Caller-Stimme: computererzeugt mit [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-2.0), keine Nachahmung einer echten Person
 - Schriften Barlow / Barlow Condensed (SIL Open Font License)
+
+## Aufbau
+Die App braucht keinen Bauschritt. `index.html` lädt die Dateien aus `js/` der Reihe nach, sie teilen sich einen gemeinsamen Namensraum. Die Reihenfolge ist wichtig.
+
+| Datei | Inhalt |
+|---|---|
+| `js/basis.js` | Speicher, Scheibe, Checkout-Wege, Bots, Spieler |
+| `js/spiel.js` | Spiel-Engine mit allen Regeln |
+| `js/bilderkennung.js`, `js/kamera.js` | Scheibe und Darts erkennen, Kamera am Gerät |
+| `js/lauf.js` | Laufendes Spiel sichern und fortsetzen |
+| `js/abzeichen.js`, `js/statistik.js` | Abzeichen und Statistik |
+| `js/pi.js` | Verbindung zum Raspberry Pi, ohne Pi ohne Wirkung |
+| übrige | Anzeige, Eingabe, Turnier, Effekte, Geräteabgleich |
+
+Der App-Code ist für Web und Raspberry Pi derselbe: `bash pi-paket.sh <Ordner dart-pi>` kopiert ihn hinüber.
+
+## Ändern und testen
+- Neue Version: `node test/version.js 52`. Neue Dateien in `js/` auch in `sw.js` eintragen.
+- `node --test test/app.test.js` prüft Regeln, laufendes Spiel, Abzeichen und Offline-Betrieb.
+- `node test/vergleich.js <alter Stand>` vergleicht alle 11 Modi mit einem früheren Stand.
