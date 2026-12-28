@@ -29,7 +29,7 @@ $('#modBox').addEventListener('click',e=>{const b=e.target.closest('[data-em],[d
   let n=+b.dataset.en,m=editMul;if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
   closeMod();replaceDart(editIdx,{n,m});if(G.hold)G.hold.t=Date.now();render();setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3100)});
 $('#quit').onclick=()=>modal(`<h3>Spiel beenden?</h3><p class="mute">Nicht beendete Spiele werden nicht in die Statistik übernommen.</p>${G?statRows():''}<div class="row"><button class="pri" data-act="home">Beenden</button><button data-act="close">Weiterspielen</button></div>`);
-function leaveGame(){saveHeat();closeMod();cam.wasLive=cam.wasLive||cam.live;cam.stopLive();G=null;link.send();lauf.jetzt()}
+function leaveGame(){saveHeat();closeMod();cam.wasLive=cam.wasLive||cam.live;cam.stopLive();G=null;link.send();lauf.jetzt();lauf.fertig()}
 $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='mod'&&!(G&&G.legOver!=null))closeMod();return}
   const a=b.dataset.act;
   if(a==='close')closeMod();

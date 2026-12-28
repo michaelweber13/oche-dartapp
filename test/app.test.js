@@ -57,5 +57,11 @@ test('Abzeichen: 180 und 170er-Finish nach dem Spiel und in der Statistik',async
   await p.evaluate(()=>document.querySelector('#stats [data-st=hi]').click());await p.click('[data-gdel]');await p.click('[data-act=delgame]');
   A.match(await p.evaluate(()=>document.querySelector('.abz').textContent),/180erNoch offen/);await p.ende()});
 
+test('Letzten Dart nach Spielende zurücknehmen: das Spiel zählt nur einmal',async()=>{const p=await auf();await neu(p,{start:170});
+  const alle=()=>p.evaluate(()=>['games','heat','dbl','stats','kasse','hist'].map(k=>JSON.parse(localStorage['oche.'+k]||'null')));
+  await wurf(p,'T20','T20');await p.evaluate(()=>OCHE.addDart({n:0,m:1,floor:true}));await wurf(p,...NIX,'0','D25');const vor=await alle();A.ok((await G(p)).over);
+  await p.click('#mod [data-act=undo]');const z=await alle();A.equal((z[0]||[]).length,0);A.equal(z[1],null);A.equal((await G(p)).P[0].rem,50);
+  await wurf(p,'D25');const nach=await alle();const ohneZeit=x=>JSON.stringify(x,(k,v)=>k==='t'||k==='k'||k==='pts'?undefined:v);A.equal(ohneZeit(nach),ohneZeit(vor));A.equal(nach[0].length,1);A.equal(nach[1].aaaaaaaa.s['20_3'],2);A.equal(nach[4].b.length,1);await p.ende()});
+
 test('Offline: alle Dateien liegen im Speicher',async()=>{const p=await auf({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(500);await p.context().setOffline(true);await p.reload();
   A.match(await p.innerText('#sumT'),/501/);await neu(p);await wurf(p,...M180);A.equal((await G(p)).P[0].rem,321);await p.context().setOffline(false);await p.ende()});

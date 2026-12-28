@@ -8,6 +8,13 @@ const lauf={t:null,mein:false,offen:null,
     if(G&&!G.over){this.mein=true;this.offen=null;store.set('lauf',{t:Date.now(),G,h:hist.slice(-12),cam:cam.live||undefined});try{sessionStorage.setItem('oche.lauf','1')}catch(e){}}
     else if(this.mein)this.weg()},
   weg(){this.mein=false;this.offen=null;try{localStorage.removeItem('oche.lauf');sessionStorage.removeItem('oche.lauf')}catch(e){}},
+  /* Spielende: Stand von vorher aufheben, damit „Letzten Dart zurück“ das Ergebnis wieder ganz aus der Statistik nimmt.
+     Der Pi bekommt das Ergebnis erst, wenn das Ende-Fenster verlassen ist. Bis dahin wartet es im Speicher des Geräts. */
+  vor:null,VK:['games','heat','dbl','stats','hist','kasse','tour','piq'],
+  ende(){this.vor={s:this.VK.map(k=>[k,localStorage.getItem('oche.'+k)]),seq:piNet.st&&piNet.st.seq}},
+  zurueck(){const v=this.vor;if(!v)return;this.vor=null;for(const[k,x]of v.s)if(x==null)localStorage.removeItem('oche.'+k);else localStorage.setItem('oche.'+k,x);
+    if(piNet.st&&v.seq!=null){piNet.st.seq=v.seq;piNet.save()}recC=null},
+  fertig(){if(!this.vor)return;this.vor=null;piNet.sync()},
   start(){if(this.aus())return;const L=store.get('lauf',null);if(!L||!L.G||!Array.isArray(L.G.P)||!L.G.cfg||!MODES[L.G.cfg.mode]||L.G.over)return;this.offen=L;
     let tab=false;try{tab=!!sessionStorage.getItem('oche.lauf')}catch(e){}if(tab)this.weiter();else this.ui()},
   weiter(){const L=this.offen;if(!L)return;this.offen=null;G=L.G;hist=L.h||[];G.hold=null;if(G.dend)G.dend+=Math.max(0,Date.now()-L.t); // die Uhr der Doppel-Challenge stand still

@@ -13,11 +13,11 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   async first(){this.st={dev:uid()+uid(),srv:null,rev:0,seq:0};this.save();
     try{localStorage.setItem('oche.vorPi',JSON.stringify(statsData()))}catch(e){} // Sicherheitskopie von vor dem ersten Abgleich
     this.base()},
-  async sync(){if(this.tv||!this.can()||!this.st)return;if(this.busy){this.again=true;return}this.busy=true;this.again=false;
+  async sync(){if(this.tv||!this.can()||!this.st||lauf.vor)return;if(this.busy){this.again=true;return}this.busy=true;this.again=false;
     try{const r=await this.post('sync',{dev:this.st.dev,name:this.name(),srv:this.st.srv,rev:this.st.rev,ops:this.q()});
       if(r.neu){this.st.srv=null;this.st.rev=0;this.save();this.base();this.again=true} // Pi neu aufgesetzt: eigenen Stand komplett schicken
       else{store.set('piq',this.q().filter(o=>o.q>r.ack));this.st.srv=r.srv;
-        if(!r.state)this.st.rev=r.rev;else if(G&&!G.over)this.late=true;else{this.apply(r.state);this.st.rev=r.rev;this.late=false}
+        if(!r.state)this.st.rev=r.rev;else if(G&&!G.over||lauf.vor)this.late=true;else{this.apply(r.state);this.st.rev=r.rev;this.late=false}
         if(r.abgelehnt)note('Auf dem Pi ist eine PIN festgelegt. Die Statistik bleibt erhalten und ist auch hier wieder da.','Nicht gelöscht');
         this.st.pin=!!r.pin;this.st.t=Date.now();this.save();if(this.q().length)this.again=true}
       if(!this.es)this.connect()}
@@ -37,7 +37,7 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
     on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.ui()});on('wurf',d=>this.wurf(d));
     on('taken',()=>{if(this.mine)this.weg();this.ui()});
     es.onerror=()=>{es.close();if(this.es===es)this.es=null;this.on=false;this.ui();clearTimeout(this.ct);this.ct=setTimeout(()=>{if(document.visibilityState==='visible'||this.tv)this.connect()},this.wait);this.wait=Math.min(this.tv||this.mine?5000:60000,this.wait*1.6)}},
-  weg(){this.mine=false;clearTimeout(botT);botT=null;G=null;hist=[];lauf.jetzt();closeMod();renderHome();show('home')}, // ein anderes Gerät zählt jetzt
+  weg(){this.mine=false;clearTimeout(botT);botT=null;G=null;hist=[];lauf.jetzt();lauf.fertig();closeMod();renderHome();show('home')}, // ein anderes Gerät zählt jetzt
   wakeUp(){this.wait=2000;if(!this.st&&!this.tv){this.start();return}if(!this.es)this.connect();if(this.q().length||this.late)this.sync()},
   /* --- PIN fürs Löschen und Ersetzen --- */
   gesperrt(b){if(!this.st||!this.st.pin||this.tok)return false;this.pinFuer={...b.dataset};

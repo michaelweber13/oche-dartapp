@@ -31,7 +31,7 @@ let G=null, hist=[];
 
 function newStats(){return{darts:0,pts:0,scores:[],first9:[],s180:0,s140:0,s100:0,hi:0,coA:0,coH:0,hiCo:0,legDarts:[],marks:0}}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function newGame(){lauf.verwerfen();if(cam.wasLive&&!cam.live&&!document.body.classList.contains('phone')&&!link.disp){cam.wasLive=false;cam.startLive()}
+function newGame(){lauf.fertig();lauf.verwerfen();if(cam.wasLive&&!cam.live&&!document.body.classList.contains('phone')&&!link.disp){cam.wasLive=false;cam.startLive()}
   G={cfg:JSON.parse(JSON.stringify(cfg)),cur:0,starter:0,leg:1,turn:[],over:false,legOver:null,msg:'',
     P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
@@ -46,7 +46,7 @@ function resetLeg(){
 }
 function snap(){hist.push(JSON.stringify(G));if(hist.length>200)hist.shift()}
 function lastDart(g){if(g.turn.length)return g.turn[g.turn.length-1];let best=null;for(const p of g.P)if(p.last&&p.last.darts.length&&(!best||p.last.t>best.t))best={d:p.last.darts[p.last.darts.length-1],t:p.last.t||0};return best&&best.d}
-function undo(){if(!hist.length)return;const removed=lastDart(G);G=JSON.parse(hist.pop());
+function undo(){if(!hist.length)return;const removed=lastDart(G);if(G.over)lauf.zurueck();G=JSON.parse(hist.pop());
   if(removed&&removed.src==='cam'&&removed.raw)learn.pending={raw:removed.raw,cur:G.cur,len:G.turn.length,t:Date.now()};else learn.pending=null;
   G.hold=null;closeMod();render();cam.afterUndo();if(!train.mute&&!(removed&&removed.src==='bot')){piNet.cmd('undo',{k:removed&&removed.src==='cam'?1:0,id:removed&&removed.pid||''});if(removed&&removed.pid)piNet.offen.push({id:removed.pid,gid:G.gid,cur:G.cur,len:G.turn.length})}}
 // learning from corrections: how far the real tip lies along the dart axis from the detected one
@@ -244,7 +244,7 @@ function logGame(){if(G.P.every(p=>(p.members||[p.id]).every(noTrack)))return;re
 function migrateLog(){const H=store.get('hist',[]),rev=Object.fromEntries(Object.entries(MODES).map(([k,v])=>[v,k])),byN=n=>(users.find(u=>u.name===n)||{}).id||null;
   return H.map(h=>{const mode=/^\d+$/.test(h.mode)?'x01':rev[h.mode]||h.mode,pl=h.pl.map(p=>({id:byN(p.n),n:p.n,legs:p.l,avg:p.a!=null?p.a:null,best:p.s||0,old:true}));
     const w=pl.find(p=>p.n===h.win);return{t:h.t,mode,start:mode==='x01'?+h.mode:null,win:w&&w.id,pl,old:true}}).filter(g=>g.pl.every(p=>p.id))}
-function saveResult(){saveHeat();const gst=gGuest();if(!gst)try{logGame()}catch(e){}if(G.tourM)tour.result(G.tourM,G.P[G.legOver].id,G.P.map(p=>[p.id,p.legs]));if(gst)return;
+function saveResult(){lauf.ende();saveHeat();const gst=gGuest();if(!gst)try{logGame()}catch(e){}if(G.tourM)tour.result(G.tourM,G.P[G.legOver].id,G.P.map(p=>[p.id,p.legs]));if(gst)return;
   const S=store.get('stats',{}),H=store.get('hist',[]),mode=G.cfg.mode;
   G.P.forEach((p,i)=>{for(const id of p.members||[p.id]){if(noTrack(id))continue;
     const s=S[id]=S[id]||{games:0,wins:0,darts:0,pts:0,x01d:0,s180:0,hiCo:0,coA:0,coH:0,bestAvg:0,bestLeg:0};s.modes=s.modes||{};
