@@ -29,7 +29,7 @@ $('#modBox').addEventListener('click',e=>{const b=e.target.closest('[data-em],[d
   let n=+b.dataset.en,m=editMul;if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
   closeMod();replaceDart(editIdx,{n,m});if(G.hold)G.hold.t=Date.now();render();setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3100)});
 $('#quit').onclick=()=>modal(`<h3>Spiel beenden?</h3><p class="mute">Nicht beendete Spiele werden nicht in die Statistik übernommen.</p>${G?statRows():''}<div class="row"><button class="pri" data-act="home">Beenden</button><button data-act="close">Weiterspielen</button></div>`);
-function leaveGame(){saveHeat();closeMod();cam.wasLive=cam.wasLive||cam.live;cam.stopLive();G=null;link.send()}
+function leaveGame(){saveHeat();closeMod();cam.wasLive=cam.wasLive||cam.live;cam.stopLive();G=null;link.send();lauf.jetzt()}
 $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='mod'&&!(G&&G.legOver!=null))closeMod();return}
   const a=b.dataset.act;
   if(a==='close')closeMod();
@@ -43,6 +43,8 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='syncstop'){sync.stop();closeMod()}
   if(a==='codego')link.codePhone($('#tvIn').value);
   if(a==='linkcancel'){link.sigClose();link.stopScan();if(!link.dc||link.dc.readyState!=='open')link.close();closeMod()}
+  if(a==='laufWeg'){lauf.verwerfen();closeMod()}
+  if(a==='laufNeu'){closeMod();newGame();show('game')}
   if(a==='next')nextLeg();
   if(a==='undo')userUndo();
   if(a==='gstats'){gameStats();return}
@@ -107,5 +109,5 @@ document.addEventListener('keydown',e=>{if($('#game').classList.contains('hide')
 
 try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-piNet.start();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')piNet.wakeUp()});window.addEventListener('online',()=>piNet.wakeUp());setInterval(()=>{if(document.visibilityState==='visible'&&piNet.st&&(piNet.late&&!(G&&!G.over)||(piNet.on&&piNet.q().length)))piNet.sync()},15000);
+lauf.start();piNet.start();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')piNet.wakeUp()});window.addEventListener('online',()=>piNet.wakeUp());setInterval(()=>{if(document.visibilityState==='visible'&&piNet.st&&(piNet.late&&!(G&&!G.over)||(piNet.on&&piNet.q().length)))piNet.sync()},15000);
 window.OCHE={get cfg(){return cfg},get G(){return G},newGame,addDart}; // für die automatischen Tests

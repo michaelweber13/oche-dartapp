@@ -42,7 +42,7 @@ function renderPlayer(){const L=gamesLog(),id=userOpts($('#spU'),$('#spU').value
   const a=agg(id,mode,L),gl=L.filter(g=>(mode==='all'||g.mode===mode)&&inG(g,id)).slice(0,10);
   const fc=L.filter(g=>g.mode==='x01'&&g.pl.some(p=>p.id===id&&p.avg!=null)).slice(0,20).reverse().map(g=>g.pl.find(p=>p.id===id).avg);
   $('#spBox').innerHTML=(['all','x01','bobs','drill'].includes(mode)&&!isBot(id)?weakHTML(id):'')+(mode==='all'||mode==='x01'?formCurve(fc):'')+`<div class="kpis">${kpiList(a,mode).map(([k,v])=>`<div class="kpi"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-    <h3 style="margin-top:16px">Letzte Spiele</h3><div class="glist">${gl.map(g=>gameRow(g,id)).join('')||'<p class="mute">Noch keine Spiele in diesem Modus.</p>'}</div>`}
+    ${mode==='all'?abzHTML(id):''}<h3 style="margin-top:16px">Letzte Spiele</h3><div class="glist">${gl.map(g=>gameRow(g,id)).join('')||'<p class="mute">Noch keine Spiele in diesem Modus.</p>'}</div>`}
 function renderVs(){const L=gamesLog(),A=userOpts($('#vsA'),$('#vsA').value),B=userOpts($('#vsB'),$('#vsB').value,A);
   if(!A||!B||A===B){modeOpts($('#vsM'),L,null,'all');$('#vsBox').innerHTML='<p class="mute">Zwei verschiedene Spieler wählen.</p>';return}
   modeOpts($('#vsM'),L.filter(g=>g.pl.some(p=>p.id===A)&&g.pl.some(p=>p.id===B)),null,$('#vsM').value);const mode=$('#vsM').value||'all';

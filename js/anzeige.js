@@ -23,7 +23,7 @@ function renderHome(){
   $('#go').textContent=cfg.players.length<need?(need===2?'Mindestens 2 Spieler wählen':'Spieler wählen'):'Spiel starten';
   if(cfg.team&&(cfg.players.length<4||cfg.players.length%2)){$('#go').disabled=true;$('#go').textContent='Doppel: 4, 6 oder 8 Spieler wählen'}
 }
-function show(id){document.body.dataset.scr=id;wake.set(id==='game');if(id!=='game'){const c=$('#celeb');if(c&&c.className!=='hide'){c.className='hide'}}$$('.sheet').forEach(x=>x.classList.add('hide'));['home','game','stats','tour','settings'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
+function show(id){document.body.dataset.scr=id;wake.set(id==='game');if(id!=='game'){const c=$('#celeb');if(c&&c.className!=='hide'){c.className='hide'}}$$('.sheet').forEach(x=>x.classList.add('hide'));['home','game','stats','tour','settings'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0);lauf.merken()}
 
 const nmOf=id=>G&&G.nm&&G.nm[id]||uname0(id),eloOf=id=>G&&G.elo&&G.elo[id]!=null?` <small class="elo">(${G.elo[id]})</small>`:'';
 function render(){
@@ -75,7 +75,7 @@ function render(){
   $('#hint').innerHTML=h;
   $('#undo').disabled=!hist.length;if($('#kpUndo'))$('#kpUndo').disabled=!hist.length;
   cam.draw();
-  link.send();botTick();
+  link.send();botTick();lauf.merken();
 }
 
 function modal(html){$('#modBox').innerHTML=html;$('#mod').classList.remove('hide')}
@@ -111,6 +111,6 @@ function gameStats(){const mode=G.cfg.mode,P=G.P,gd=G.gd||{},pc=(a,b)=>b?Math.ro
   <div class="row"><button class="pri" data-act="gsback">Zurück</button></div>`)}
 function showLegEnd(){
   const w=G.P[G.legOver];
-  modal(`<h2>${G.over?'Spiel':G.setWon?'Set':'Leg'} gewonnen: ${esc(w.name)}</h2>${+G.cfg.sets>0?`<p style="font-weight:700">Sets: ${G.P.map(o=>esc(o.name)+' '+(o.sets||0)).join(' · ')}</p>`:''}<p class="mute">${G.msg?esc(G.msg)+' · ':''}${w.legD} Darts im Leg</p>${statRows()}
+  modal(`<h2>${G.over?'Spiel':G.setWon?'Set':'Leg'} gewonnen: ${esc(w.name)}</h2>${+G.cfg.sets>0?`<p style="font-weight:700">Sets: ${G.P.map(o=>esc(o.name)+' '+(o.sets||0)).join(' · ')}</p>`:''}<p class="mute">${G.msg?esc(G.msg)+' · ':''}${w.legD} Darts im Leg</p>${G.over?abzNeuHTML(G.abz):''}${statRows()}
   <div class="row">${G.over?(G.tourM?`<button class="pri" data-act="tour">Weiter zum Turnier</button><button data-act="gstats">📊 Spielstatistik</button>`:`<button class="pri" data-act="rematch">Revanche</button><button data-act="gstats">📊 Spielstatistik</button><button data-act="home">Neues Spiel</button>`):`<button class="pri" data-act="next">Nächstes Leg</button>`}<button data-act="undo">↶ Letzten Dart zurück</button></div>`);
 }

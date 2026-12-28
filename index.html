@@ -22,6 +22,7 @@
     <div class="hcol">
       <div class="hdr"><h1>WG <span>169</span></h1><div class="row"><button id="openStats">Statistik</button><button id="openSet" aria-label="Einstellungen" title="Einstellungen"><svg class="gic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="lg">Einstellungen</span></button></div></div>
       <div id="piLive" class="hide" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px solid var(--red);border-radius:12px;padding:10px 12px"></div>
+      <div id="laufBox" class="hide"></div>
       <div class="panel"><div class="lab">Spiel</div><div class="gsum"><div><b id="sumT"></b><span id="sumS" class="mute"></span></div><button data-sh="shGame" aria-haspopup="dialog">Ändern</button></div></div>
       <div class="panel"><div class="lab">Wer spielt? <span>Reihenfolge = Wurfreihenfolge</span></div><div id="ulist" class="pgrid"></div>
         <button class="dash" data-sh="shPl" aria-haspopup="dialog">+ Neuer Spieler, Gast oder Bot</button></div>
@@ -84,7 +85,7 @@
       <small class="mute piOnly hide">Fernseher am Pi: Browser-Adresse des Pi mit /tv öffnen, dann erscheint das laufende Spiel von selbst.</small>
     </div>
   </div>
-  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v50 · Pi 3</p>
+  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v51</p>
 </section>
 
 <div id="hitFx" class="hide" role="dialog" aria-label="Treffer"></div>
@@ -223,6 +224,8 @@
 <script src="js/bilderkennung.js?v=51"></script>
 <script src="js/kamera.js?v=51"></script>
 <script src="js/verbindung.js?v=51"></script>
+<script src="js/lauf.js?v=51"></script>
+<script src="js/abzeichen.js?v=51"></script>
 <script src="js/start.js?v=51"></script>
 <script src="js/turnier.js?v=51"></script>
 <script src="js/pi.js?v=51"></script>

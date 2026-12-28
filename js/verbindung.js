@@ -121,6 +121,7 @@ function recLines(){if(recC&&Date.now()-recC.t<30000)return recC.l;const L=games
   const E=eloCalc().filter(r=>r.g);if(E.length)l.push(`👑 ELO-Leader: ${E[0].n} (${Math.round(E[0].e)})`);
   const K=kasseGet(),paid=K.p.reduce((q,x)=>q+x.a,0),open=K.b.reduce((q,x)=>q+x.a,0)-paid;if(K.b.length)l.push(`💰 Bussen-Kasse: ${money(paid)} drin, ${money(Math.max(0,open))} offen`);
   const last=L.find(g=>g.win&&!noTrack(g.win));if(last)l.push(`🏆 Letzter Sieg: ${(last.pl.find(p=>p.id===last.win)||{}).n} in ${MODES[last.mode]||last.mode}`);
+  for(const u of users)if(!noTrack(u.id))for(const x of abzCalc(u.id,L))if(x.st&&Date.now()-x.t<864e5)l.push(`${x.i} Neues Abzeichen: ${u.name}, ${abzText(x)}`);
   recC={t:Date.now(),l};return l}
 function tvTick(t,recs){let el=document.getElementById('tvT');if(!t&&!(recs&&recs.length)){if(el)el.remove();document.body.classList.remove('tvt');return}
   if(!el){el=document.createElement('div');el.id='tvT';document.body.appendChild(el)}document.body.classList.add('tvt');

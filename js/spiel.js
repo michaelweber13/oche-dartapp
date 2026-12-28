@@ -31,7 +31,7 @@ let G=null, hist=[];
 
 function newStats(){return{darts:0,pts:0,scores:[],first9:[],s180:0,s140:0,s100:0,hi:0,coA:0,coH:0,hiCo:0,legDarts:[],marks:0}}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function newGame(){if(cam.wasLive&&!cam.live&&!document.body.classList.contains('phone')&&!link.disp){cam.wasLive=false;cam.startLive()}
+function newGame(){lauf.verwerfen();if(cam.wasLive&&!cam.live&&!document.body.classList.contains('phone')&&!link.disp){cam.wasLive=false;cam.startLive()}
   G={cfg:JSON.parse(JSON.stringify(cfg)),cur:0,starter:0,leg:1,turn:[],over:false,legOver:null,msg:'',
     P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
@@ -187,7 +187,7 @@ function endLeg(w,recorded){
 function isDecider(){if(G.P.length!==2)return false;const L=+G.cfg.legs,S=+G.cfg.sets;
   if(S>0)return G.P.every(o=>(o.sets||0)===S-1&&(o.sl||0)===L-1);return L>1&&G.P.every(o=>o.legs===L-1)}
 setInterval(()=>{if(!G||!G.boWait)return;if(G.legOver!=null||G.P.some(o=>o.legD)){G.boWait=false;return}if(cam.live&&cam.Hi&&document.body.classList.contains('nocam')&&$('#mod').classList.contains('hide')){G.boWait=false;bullOff(false)}},500);
-function bullOff(dec){if(!G)return;const auto=(cam.live&&!!cam.Hi)||(piNet.mine&&piNet.cam());if(auto)piNet.cmd('max',{n:G.P.length});G.bo={dec,k:0,r:[],auto};boShow();if(auto)boBots()}
+function bullOff(dec){if(!G)return;const auto=(cam.live&&!!cam.Hi)||(piNet.mine&&piNet.cam());if(auto)piNet.cmd('max',{n:G.P.length});G.bo={dec,k:0,r:[],auto};boShow();if(auto)boBots();lauf.merken()}
 function boShow(res){const b=G&&G.bo;if(!b&&!res)return;const dec=b?b.dec:res.dec,P=G.P,r=res?res.r:b.r,k=res?P.length:b.k,mm=x=>x>=900?'daneben':x.toFixed(1)+' mm';
   const rows=P.map((o,i)=>{const x=r.find(q=>q.i===i);return `<div class="bor ${res&&res.w===i?'win':''} ${!res&&i===k?'now':''}"><span>${i+1}. ${esc(o.name)}</span><b>${x?mm(x.dist):i===k&&!res?'wirft …':'–'}</b></div>`}).join('');
   modal(`<h2>${dec?'🔥 Entscheidungs-Leg!':'🎯 Bull-Off'}</h2><p>${dec?'Sudden Death: Das nächste Leg entscheidet das Match. ':''}${res?`<b>${esc(P[res.w].name)}</b> ist am nächsten am Bull und beginnt.`:b.auto?`Werft nacheinander je einen Dart aufs Bull, <b>${esc(P[k].name)}</b> zuerst. Die Kamera misst den Abstand zur Mitte. Pfeile erst ziehen, wenn alle geworfen haben.`:'Jeder wirft einen Dart aufs Bull. Wer näher dran ist, beginnt. Die Kamera ist aus, darum hier von Hand wählen.'}</p>
@@ -240,7 +240,7 @@ function renderHeat(){const sel=$('#heatUser');if(!sel)return;const hu=users.fil
 function logGame(){if(G.P.every(p=>(p.members||[p.id]).every(noTrack)))return;recC=null;const L=store.get('games',null)||migrateLog(),mode=G.cfg.mode;
   L.unshift({t:Date.now(),mode,start:mode==='x01'?+G.cfg.start:null,dt:mode==='drill'?+G.cfg.dtarget:undefined,win:G.P[G.legOver].id,k:G.hk,h:G.ghs,d:G.gdb,pl:G.P.map(p=>{const st=p.st,bl=Math.min(...st.legDarts.filter(x=>x>0),1e9);
     return{id:p.id,n:p.name,members:p.members||undefined,sets:+G.cfg.sets>0?p.sets||0:undefined,legs:p.legs,avg:mode==='x01'&&st.darts?+avg(st).toFixed(2):null,darts:st.darts,s180:st.s180,s140:st.s140,s100:st.s100,hiCo:st.hiCo,coA:st.coA,coH:st.coH,bl:bl<1e9?bl:null,best:p.best||0,mpr:mode==='cricket'&&st.darts?+(st.marks/st.darts*3).toFixed(2):null}})});
-  store.set('games',L.slice(0,1500));piNet.op('game',{g:L[0]})}
+  store.set('games',L.slice(0,1500));piNet.op('game',{g:L[0]});try{G.abz=abzNeu(G.P.flatMap(p=>p.members||[p.id]))}catch(e){}}
 function migrateLog(){const H=store.get('hist',[]),rev=Object.fromEntries(Object.entries(MODES).map(([k,v])=>[v,k])),byN=n=>(users.find(u=>u.name===n)||{}).id||null;
   return H.map(h=>{const mode=/^\d+$/.test(h.mode)?'x01':rev[h.mode]||h.mode,pl=h.pl.map(p=>({id:byN(p.n),n:p.n,legs:p.l,avg:p.a!=null?p.a:null,best:p.s||0,old:true}));
     const w=pl.find(p=>p.n===h.win);return{t:h.t,mode,start:mode==='x01'?+h.mode:null,win:w&&w.id,pl,old:true}}).filter(g=>g.pl.every(p=>p.id))}

@@ -1,5 +1,5 @@
 /* Seiten wechseln, Geräte abgleichen, Import und Export */
-$('#go').onclick=()=>{if(!cfg.players.length)return;newGame();show('game')};
+$('#go').onclick=()=>{if(!cfg.players.length)return;if(lauf.offen){ask('<h3>Neues Spiel starten?</h3><p>Das unterbrochene Spiel wird dabei verworfen.</p>','Neues Spiel','laufNeu');return}newGame();show('game')};
 $('#pairPhone').onclick=()=>{link.startPhone()};
 $('#syncBtn').onclick=()=>{sync.open()};
 $('#beDisplay').onclick=()=>{link.startDisplay()};
