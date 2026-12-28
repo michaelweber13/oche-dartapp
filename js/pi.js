@@ -34,7 +34,7 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
     this.connect();this.sync()},
   connect(){if(this.es||!this.can()||(!this.st&&!this.tv))return;clearTimeout(this.ct);let es;try{es=new EventSource('/api/events?dev='+(this.tv||this.watch?'tv':this.st.dev))}catch(e){return}this.es=es;const on=(t,f)=>es.addEventListener(t,e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}f(d)});
     on('hallo',d=>{this.on=true;if(this.st){this.st.pin=!!d.pin;this.save()}this.wait=2000;this.kam=d.kamera;this.setLive(d.live);if(!this.tv&&!this.watch){if(G&&!this.mine&&d.live&&d.live.gid===G.gid){if(d.live.dev!==this.st.dev){this.weg();this.ui();return}this.mine=true;this.gid=G.gid;this.ack=d.ev&&d.ev.length?d.ev[0].cs-1:d.cs}if(!this.mine&&!G)this.ack=d.cs;if(G&&this.mine)this.send();for(const e of d.ev||[])this.wurf(e);if(d.srv!==this.st.srv||d.rev!==this.st.rev||this.q().length)this.sync()}this.ui()});
-    on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.ui()});on('wurf',d=>this.wurf(d));
+    on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.tv&&tv.modus==='pause')tv.holen();if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.ui()});on('wurf',d=>this.wurf(d));
     on('taken',()=>{if(this.mine)this.weg();this.ui()});
     es.onerror=()=>{es.close();if(this.es===es)this.es=null;this.on=false;this.ui();clearTimeout(this.ct);this.ct=setTimeout(()=>{if(document.visibilityState==='visible'||this.tv)this.connect()},this.wait);this.wait=Math.min(this.tv||this.mine?5000:60000,this.wait*1.6)}},
   weg(){this.mine=false;clearTimeout(botT);botT=null;G=null;hist=[];lauf.jetzt();lauf.fertig();closeMod();renderHome();show('home')}, // ein anderes Gerät zählt jetzt
@@ -63,7 +63,7 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
     catch(e){}finally{this.sending=false}
     if(this.dirty)setTimeout(()=>this.send(),40);this.ui()},
   setLive(d){this.live=d;if(d&&d.m)document.body.classList.remove('piidle');if(this.tv||this.watch){if(d&&d.m)link.msg(JSON.stringify(d.m));else{link.msg('{"t":"s","G":null}');this.tvIdle();if(this.watch)location.href='./'}}this.ui()},
-  tvIdle(){show('game');document.body.classList.add('piidle');$('#gTitle').textContent='Bereit für ein Spiel';$('#gSub').textContent='Spiel am Handy oder Laptop starten, hier erscheint es von selbst.'},
+  tvIdle(){show('game');document.body.classList.add('piidle');$('#gTitle').textContent='Bereit für ein Spiel';$('#gSub').textContent='Spiel am Handy oder Laptop starten, hier erscheint es von selbst.';if(this.tv){tv.leer();tv.holen()}},
   async take(){try{const r=await this.post('live/take',{dev:this.st.dev,name:this.name()});if(r.none||!r.m||!r.m.G){note('Das Spiel ist schon beendet.');return}
       if(r.m.tour)store.set('tour',r.m.tour);G=r.m.G;hist=r.h||[];this.mine=true;this.gid=r.gid;this.ack=r.ack;closeMod();show('game');render();if(G.legOver!=null)showLegEnd();for(const e of r.ev||[])this.wurf(e)}catch(e){this.ui()}},
   look(){this.watch=true;link.role='display';link.disp=true;document.body.classList.add('disp','piwatch');if(this.live&&this.live.m)link.msg(JSON.stringify(this.live.m))},

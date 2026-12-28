@@ -95,5 +95,28 @@ test('Matchdart in Cricket, Around the Clock, Elimination und Killer',async()=>{
   await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{mode:'atc'});for(let i=0;i<18;i+=3)await wurf(p,...[1,2,3].map(k=>'S'+(i+k)),...NIX);await wurf(p,'S19');A.equal(await md(),false);await wurf(p,'S20');A.equal(await md(),true);
   await p.evaluate(()=>document.querySelector('#quit').click());await p.evaluate(()=>{const b=document.querySelector('#modBox [data-act=home]');b&&b.click()});await neu(p,{mode:'killer',lives:3});const k=(await G(p)).P[1].kn,e=(await G(p)).P[0].kn;await wurf(p,'D'+e,'D'+k,'D'+k);A.equal(await md(),false);await wurf(p,...NIX);A.equal(await md(),true);await p.ende()});
 
+/* Fernseher: ein zweites Fenster bekommt dieselben Nachrichten wie über WLAN oder Pi */
+async function fernseher(p,v={width:1920,height:1080}){const c=await b.newContext({viewport:v,serviceWorkers:'block'}),t=await c.newPage();t.fehler=[];t.on('pageerror',e=>t.fehler.push(e.message));await t.goto(s.url);await t.evaluate(()=>{link.role='display';link.disp=true;document.body.classList.add('disp')});
+  t.neu=async()=>{const m=await p.evaluate(()=>link.mkMsg());await t.evaluate(m=>link.msg(m),m)};t.text=q=>t.evaluate(q=>document.querySelector(q).innerText.replace(/\s+/g,' '),q);t.ende=async()=>{A.deepEqual(t.fehler,[]);await c.close()};return t}
+
+test('Fernseher: Vorstellung, Checkout, Spielerwechsel, Bust, Sieg und Abzeichen',async()=>{const p=await auf(),t=await fernseher(p);await t.neu();A.match(await t.text('#tv .tvm'),/Rangliste|Bereit/);
+  await neu(p,{start:170,fx:true});await t.neu();A.match(await t.text('#tv .tvs'),/Gleich geht’s los.*Anna.*Ben/i);
+  await t.neu();A.match(await t.text('#tv .tvs'),/Gleich geht’s los/i,'dieselbe Nachricht noch einmal stört die Szene nicht');
+  await wurf(p,'T20');await t.neu();A.equal(await t.evaluate(()=>document.querySelector('#tv .tvs').className),'tvs','ein Wurf bricht die Szene ab');A.match(await t.text('#tv .tf'),/T20 getroffen T20 nächster Dart Bull danach/);
+  await t.waitForTimeout(1000);A.equal(await t.text('#tv .ta .z'),'110');
+  await wurf(p,'T20','T20');await t.neu();A.match(await t.text('#tv .tvs'),/Anna Bust/);await t.waitForTimeout(2000);A.match(await t.text('#tv .tvs'),/Jetzt wirft Ben 170/);await t.waitForTimeout(1200);A.match(await t.text('#tv .ta'),/Ben.*170/);
+  await wurf(p,...NIX,'T20','T20');await t.neu();await wurf(p,'D25');await t.neu();await t.waitForTimeout(1700);A.match(await t.text('#tv .tvm'),/Spiel gewonnen 170 Anna/);A.ok(await t.isHidden('#mod'));await t.waitForTimeout(3500);A.match(await t.text('#tv .tvs'),/Neues Abzeichen/);
+  await p.evaluate(()=>document.querySelector('[data-act=undo]').click());await t.neu();await t.waitForTimeout(100);A.equal(await t.text('#tv .ta .z'),'50');
+  A.equal(await t.evaluate(()=>localStorage['oche.games']||null),null,'die Anzeige speichert keine Spiele');await t.ende();await p.ende()});
+
+test('Fernseher: alle Modi mit 1 bis 8 Spielern ohne Fehler und ohne abgeschnittene Zahlen',async()=>{const U8=['Anna','Ben','Cem','Dora','Maximilian','Finn','Gina','Hugo'].map((name,i)=>({id:'abcdefgh'[i].repeat(8),name})),p=await auf({daten:{users:U8}}),t=await fernseher(p,{width:1366,height:768});
+  for(const m of await p.evaluate(()=>Object.keys(MODES)))for(const n of [1,2,3,4,6,8]){if(n<2&&['killer','elim'].includes(m))continue;
+    await p.evaluate(x=>{closeMod();if(G)leaveGame();Object.assign(cfg,x);newGame()},{mode:m,start:1001,players:U8.slice(0,n).map(u=>u.id)});await t.neu();await wurf(p,'T20','S1');await t.neu();
+    const o=await t.evaluate(()=>[...document.querySelectorAll('#tv .z,#tv .nm,#tv .tl>*')].filter(e=>e.scrollWidth>e.clientWidth+2||e.closest('.tl')&&e.getBoundingClientRect().bottom>document.querySelector('#tv .tl').getBoundingClientRect().bottom+1).map(e=>e.className+' '+e.textContent));A.deepEqual(o,[],m+' '+n);
+    if(n>1){await wurf(p,'0');await t.neu()}}await t.ende();await p.ende()});
+
+test('Fernseher: Hochformat behält die einfache Anzeige, ohne Animationen kommt keine Szene',async()=>{const p=await auf(),t=await fernseher(p,{width:400,height:800});await neu(p,{start:301,fx:false});await t.neu();A.ok(await t.isHidden('#tv'));A.match(await t.text('#pcs'),/Anna.*301/);
+  await t.setViewportSize({width:1280,height:720});await wurf(p,...M180);await t.neu();A.ok(await t.isVisible('#tv'));A.equal(await t.evaluate(()=>document.querySelector('#tv .tvs').className),'tvs');A.match(await t.text('#tv .ta'),/Ben.*301/);await t.ende();await p.ende()});
+
 test('Offline: alle Dateien liegen im Speicher',async()=>{const p=await auf({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(500);await p.context().setOffline(true);await p.reload();
   A.match(await p.innerText('#sumT'),/501/);await neu(p);await wurf(p,...M180);A.equal((await G(p)).P[0].rem,321);await p.context().setOffline(false);await p.ende()});

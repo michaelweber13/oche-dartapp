@@ -60,12 +60,12 @@ function renderVs(){const L=gamesLog().filter(g=>!g.boss),A=userOpts($('#vsA'),$
   $('#vsBox').innerHTML=`<div class="h2h"><div><div class="nm" style="color:#ff6b6b">${nA}</div><small>${duel.length?pct(wa/duel.length)+' Siege':''}</small></div><div><div class="sc">${wa} : ${wb}</div><small>${duel.length} direkte${duel.length===1?'s Duell':' Duelle'}${mode==='all'?'':' · '+esc(MODES[mode]||mode)}</small></div><div><div class="nm" style="color:#4dabf7">${nB}</div><small>${duel.length?pct(wb/duel.length)+' Siege':''}</small></div></div>
     ${duel.length?`<div class="cmp">${rows.map(row).join('')}</div><h3 style="margin-top:16px">Duelle</h3><div class="glist">${duel.slice(0,10).map(g=>gameRow(g,A)).join('')}</div>`:'<p class="mute">Die beiden haben in diesem Modus noch nicht gegeneinander gespielt. Neue Spiele werden ab jetzt mit allen Werten gespeichert.</p>'}`}
 const BOT_ELO={easy:700,mid:900,hard:1150,pro:1400};
-function eloCalc(){const E={},N={},D={};const r=id=>isBot(id)?(BOT_ELO[id.split(':')[1]]||900):isGuest(id)?1000:(E[id]??1000);
-  for(const g of gamesLog().slice().reverse()){if(g.mode==='drill'||!g.pl||g.pl.length<2||!g.win)continue;const W=g.pl.find(p=>p.id===g.win);if(!W)continue;
+function eloCalc(L=gamesLog(),U=users){const E={},N={},D={};const r=id=>isBot(id)?(BOT_ELO[id.split(':')[1]]||900):isGuest(id)?1000:(E[id]??1000);
+  for(const g of L.slice().reverse()){if(g.mode==='drill'||!g.pl||g.pl.length<2||!g.win)continue;const W=g.pl.find(p=>p.id===g.win);if(!W)continue;
     const mem=p=>p.members||[p.id],rt=p=>{const m=mem(p);return m.reduce((a,x)=>a+r(x),0)/m.length},K=32/(g.pl.length-1),dl={},rw=rt(W);
     for(const l of g.pl){if(l===W)continue;const d=K*(1-1/(1+10**((rt(l)-rw)/400)));for(const x of mem(W))dl[x]=(dl[x]||0)+d;for(const x of mem(l))dl[x]=(dl[x]||0)-d}
     for(const[x,d]of Object.entries(dl))if(!noTrack(x)){E[x]=r(x)+d;N[x]=(N[x]||0)+1;D[x]=d}}
-  return users.filter(u=>!noTrack(u.id)).map(u=>({id:u.id,n:u.name,e:E[u.id]??1000,g:N[u.id]||0,d:D[u.id]||0})).sort((a,b)=>b.e-a.e||b.g-a.g)}
+  return U.filter(u=>!noTrack(u.id)).map(u=>({id:u.id,n:u.name,e:E[u.id]??1000,g:N[u.id]||0,d:D[u.id]||0})).sort((a,b)=>b.e-a.e||b.g-a.g)}
 function renderElo(){const T=eloCalc();$('#eloBox').innerHTML=`<p class="mute" style="margin:0 0 10px">Jeder startet mit 1000. Ein Sieg gegen Stärkere bringt viele Punkte, eine Niederlage gegen Schwächere kostet viele. Bots zählen mit fester Stärke (Einfach 700 bis Pro 1400), Gäste mit 1000.</p>
   <table class="lg elo"><tr><th>#</th><th>Spieler</th><th>ELO</th><th>Spiele</th><th>Letztes Spiel</th></tr>${T.map((r,i)=>`<tr class="${i===0&&r.g?'top1':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td><b>${Math.round(r.e)}</b></td><td>${r.g}</td><td class="${r.d>0?'up':r.d<0?'dn':''}">${r.g?(r.d>0?'▲ +':'▼ ')+Math.round(r.d):'–'}</td></tr>`).join('')}</table>`}
 let histN=60;
