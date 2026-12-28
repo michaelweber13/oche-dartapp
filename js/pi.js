@@ -1,0 +1,88 @@
+/* Verbindung zum Raspberry Pi, ohne Pi ohne Wirkung */
+/* ---------- Raspberry Pi: gemeinsame Statistik, laufendes Spiel auf allen Geräten, Treffer der Pi-Kameras ----------
+   Ohne Pi läuft die App genau wie vorher. Alles wird zuerst auf dem Gerät gespeichert und abgeglichen, sobald der Pi erreichbar ist. */
+const pinFeld=(id,t)=>`<label>${t}<input id="${id}" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>`;
+const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:null,mine:false,ack:0,busy:false,asked:{},offen:[],tv:/\/tv\/?$/.test(location.pathname),watch:false,
+  can(){return /^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|github\.io/.test(location.hostname)&&!!window.PiSync},
+  name(){const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android-Handy':'Android-Tablet'):/Windows/.test(u)?'Windows-Laptop':/Mac/.test(u)?'Mac':'Browser'},
+  save(){store.set('pi',this.st)},q(){return store.get('piq',[])},
+  async post(p,b){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch('/api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}},
+  /* --- Statistik --- */
+  op(y,d){if(!this.st||this.tv||this.applying)return;const q=this.q();this.st.seq=(this.st.seq||0)+1;this.save();const w=y==='wipe'||y==='deluser'||y==='delgame'?{tok:this.tok}:{};this.tok=undefined;q.push({q:this.st.seq,y,...JSON.parse(JSON.stringify(d||{})),...w});store.set('piq',q);clearTimeout(this.ot);this.ot=setTimeout(()=>this.sync(),600);this.ui()},
+  base(){store.set('piq',[]);const d=statsData();if(d.users.length||d.games.length)this.op('base',{d})},
+  async first(){this.st={dev:uid()+uid(),srv:null,rev:0,seq:0};this.save();
+    try{localStorage.setItem('oche.vorPi',JSON.stringify(statsData()))}catch(e){} // Sicherheitskopie von vor dem ersten Abgleich
+    this.base()},
+  async sync(){if(this.tv||!this.can()||!this.st)return;if(this.busy){this.again=true;return}this.busy=true;this.again=false;
+    try{const r=await this.post('sync',{dev:this.st.dev,name:this.name(),srv:this.st.srv,rev:this.st.rev,ops:this.q()});
+      if(r.neu){this.st.srv=null;this.st.rev=0;this.save();this.base();this.again=true} // Pi neu aufgesetzt: eigenen Stand komplett schicken
+      else{store.set('piq',this.q().filter(o=>o.q>r.ack));this.st.srv=r.srv;
+        if(!r.state)this.st.rev=r.rev;else if(G&&!G.over)this.late=true;else{this.apply(r.state);this.st.rev=r.rev;this.late=false}
+        if(r.abgelehnt)note('Auf dem Pi ist eine PIN festgelegt. Die Statistik bleibt erhalten und ist auch hier wieder da.','Nicht gelöscht');
+        this.st.pin=!!r.pin;this.st.t=Date.now();this.save();if(this.q().length)this.again=true}
+      if(!this.es)this.connect()}
+    catch(e){}finally{this.busy=false;this.ui()}
+    if(this.again)setTimeout(()=>this.sync(),300)},
+  apply(s){const S={...PiSync.empty(),...s,del:{}};this.applying=true;try{const q=this.q();for(const o of q)PiSync.applyOp(S,o);
+      users=S.users;store.set('users',users);store.set('games',S.games.slice(0,1500));for(const k of['hist','heat','dbl','kasse','stats','gdel'])store.set(k,S[k]);
+      cfg=PiSync.remap(cfg,S.alias);cfg.players=[...new Set(cfg.players)].filter(id=>noTrack(id)||users.some(u=>u.id===id));saveCfg();
+      const t=store.get('tour',null);if(t)store.set('tour',PiSync.remap(t,S.alias));if(G)G=PiSync.remap(G,S.alias);recC=null}finally{this.applying=false}
+    const sc=document.body.dataset.scr;if(sc==='stats')renderStats();else if(sc!=='game'&&sc!=='tour'&&!['newU'].includes((document.activeElement||{}).id))renderHome()},
+  /* --- Verbindung --- */
+  async start(){if(this.tv){document.body.classList.add('disp','pitv');link.role='display';link.disp=true;this.tvIdle()}
+    if(!this.can())return;if(!this.st&&!this.tv){try{const r=await fetch('/api/info',{cache:'no-store'});const j=await r.json();if(j.app!=='oche-pi')return}catch(e){return}await this.first()}
+    this.connect();this.sync()},
+  connect(){if(this.es||!this.can()||(!this.st&&!this.tv))return;clearTimeout(this.ct);let es;try{es=new EventSource('/api/events?dev='+(this.tv||this.watch?'tv':this.st.dev))}catch(e){return}this.es=es;const on=(t,f)=>es.addEventListener(t,e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}f(d)});
+    on('hallo',d=>{this.on=true;if(this.st){this.st.pin=!!d.pin;this.save()}this.wait=2000;this.kam=d.kamera;this.setLive(d.live);if(!this.tv&&!this.watch){if(!this.mine&&!G)this.ack=d.cs;if(G&&this.mine)this.send();for(const e of d.ev||[])this.wurf(e);if(d.srv!==this.st.srv||d.rev!==this.st.rev||this.q().length)this.sync()}this.ui()});
+    on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.ui()});on('wurf',d=>this.wurf(d));
+    on('taken',()=>{if(!this.mine)return;this.mine=false;clearTimeout(botT);botT=null;G=null;hist=[];closeMod();renderHome();show('home');this.ui()});
+    es.onerror=()=>{es.close();if(this.es===es)this.es=null;this.on=false;this.ui();clearTimeout(this.ct);this.ct=setTimeout(()=>{if(document.visibilityState==='visible'||this.tv)this.connect()},this.wait);this.wait=Math.min(this.tv||this.mine?5000:60000,this.wait*1.6)}},
+  wakeUp(){this.wait=2000;if(!this.st&&!this.tv){this.start();return}if(!this.es)this.connect();if(this.q().length||this.late)this.sync()},
+  /* --- PIN fürs Löschen und Ersetzen --- */
+  gesperrt(b){if(!this.st||!this.st.pin||this.tok)return false;this.pinFuer={...b.dataset};
+    if(!this.on){note('Die Statistik ist mit einer PIN geschützt. Löschen und Ersetzen geht nur mit Verbindung zum Pi.','Pi nicht erreichbar');return true}
+    modal(`<h3>PIN eingeben</h3><p>Nötig fürs Löschen und Ersetzen der Statistik.</p><form id="pinF">${pinFeld('pinA','PIN')}<p id="pinM" role="alert" style="color:#ff8080;min-height:24px;margin:4px 0"></p><div class="row"><button class="pri" type="submit" data-act="pinOk">Weiter</button><button type="button" data-act="close">Abbrechen</button></div></form>`);$('#pinA').focus();return true},
+  async pinOk(){const m=$('#pinM');try{const r=await this.post('pin',{pin:$('#pinA').value.trim()});if(!r.ok){m.textContent=r.fehler;$('#pinA').select();return}
+      this.tok=r.tok;const b=document.createElement('button');Object.assign(b.dataset,this.pinFuer);b.hidden=true;$('#modBox').append(b);b.click();this.tok=undefined}catch(e){m.textContent='Der Pi antwortet nicht.'}},
+  pinMenu(){const an=this.st&&this.st.pin;
+    modal(`<h3>PIN für die Statistik</h3><p>Mit PIN kann nur noch löschen oder ersetzen, wer sie kennt. Spielen, Ansehen und Abgleichen gehen weiter ohne.${an?'':' Merk sie dir gut.'}</p><form id="pinF">${an?pinFeld('pinA','Bisherige PIN'):''}${pinFeld('pinN','Neue PIN (4 bis 8 Ziffern)')}${pinFeld('pinW','Neue PIN wiederholen')}<p id="pinM" role="alert" style="color:#ff8080;min-height:24px;margin:4px 0"></p><div class="row"><button class="pri" type="submit" data-act="pinNeu">Speichern</button>${an?'<button type="button" data-act="pinAus">PIN ausschalten</button>':''}<button type="button" data-act="close">Abbrechen</button></div></form>`)},
+  async pinNeu(aus){const m=$('#pinM'),n=aus?'':$('#pinN').value.trim();if(!aus&&!/^\d{4,8}$/.test(n)){m.textContent='Die PIN braucht 4 bis 8 Ziffern.';return}if(!aus&&n!==$('#pinW').value.trim()){m.textContent='Die beiden neuen PINs sind verschieden.';return}
+    try{const r=await this.post('pin',{pin:$('#pinA')?$('#pinA').value.trim():'',neu:n});if(!r.ok){m.textContent=r.fehler;return}this.st.pin=r.pin;this.save();this.ui();note(`${r.pin?'Die PIN ist gespeichert und gilt für alle Geräte.':'Die PIN ist ausgeschaltet.'}`)}catch(e){m.textContent='Der Pi antwortet nicht.'}},
+  /* --- laufendes Spiel --- */
+  msgOf(){return JSON.parse(link.mkMsg())},
+  async send(){if(this.tv||this.watch||!this.st||!this.can())return;
+    if(!G&&!this.mine)return;if(G&&!G.gid)G.gid=uid();if(G&&this.asked[G.gid]==='nein')return;
+    if(this.sending){this.dirty=true;return}this.sending=true;this.dirty=false;
+    try{const m=this.msgOf(),run=!!(G&&!G.over);
+      if(!G&&!m.tour){this.mine=false;await this.post('live',{dev:this.st.dev,end:true})}
+      else{const gid=G?G.gid:'tour',r=await this.post('live',{dev:this.st.dev,name:this.name(),gid,run,ack:this.ack,m,h:hist.slice(-3),force:!!(G&&this.asked[gid]==='ja')});
+        if(r.host){if(this.gid!==gid){this.gid=gid;this.ack=Math.max(this.ack,r.ack||0)}this.mine=true}
+        else if(G&&G.gid===gid){if(this.mine&&this.gid===gid){this.mine=false;this.asked[gid]='nein'}else if(!this.asked[gid]){this.asked[gid]='offen';modal(`<h3>Auf dem Pi läuft schon ein Spiel</h3><p>Gerät: ${esc(r.who||'anderes Gerät')}. Sollen Kameras und Fernseher zu diesem neuen Spiel wechseln?</p><div class="row"><button class="pri" data-act="piForce">Ja, wechseln</button><button data-act="piLocal">Nein, nur hier spielen</button></div>`)}}}
+      this.on=true}
+    catch(e){}finally{this.sending=false}
+    if(this.dirty)setTimeout(()=>this.send(),40);this.ui()},
+  setLive(d){this.live=d;if(d&&d.m)document.body.classList.remove('piidle');if(this.tv||this.watch){if(d&&d.m)link.msg(JSON.stringify(d.m));else{link.msg('{"t":"s","G":null}');this.tvIdle();if(this.watch)location.href='./'}}this.ui()},
+  tvIdle(){show('game');document.body.classList.add('piidle');$('#gTitle').textContent='Bereit für ein Spiel';$('#gSub').textContent='Spiel am Handy oder Laptop starten, hier erscheint es von selbst.'},
+  async take(){try{const r=await this.post('live/take',{dev:this.st.dev,name:this.name()});if(r.none||!r.m||!r.m.G){note('Das Spiel ist schon beendet.');return}
+      if(r.m.tour)store.set('tour',r.m.tour);G=r.m.G;hist=r.h||[];this.mine=true;this.gid=r.gid;this.ack=r.ack;closeMod();show('game');render();if(G.legOver!=null)showLegEnd();for(const e of r.ev||[])this.wurf(e)}catch(e){this.ui()}},
+  look(){this.watch=true;link.role='display';link.disp=true;document.body.classList.add('disp','piwatch');if(this.live&&this.live.m)link.msg(JSON.stringify(this.live.m))},
+  /* --- Pi-Kameras --- */
+  cam(){return this.on&&!!this.kam&&this.kam.ok>0&&!(G&&this.asked[G.gid]==='nein')&&!cam.live},
+  wurf(e){if(this.tv||this.watch||!this.mine||!(e.cs>this.ack))return;this.ack=e.cs;if(!G||cam.live)return;
+    if(e.t==='dart'){if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id})}
+    else if(e.t==='pulled'&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){for(let k=3-G.turn.length;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}}
+    this.send()},
+  cmd(c,x){if(!this.mine||!this.st||cam.live)return;this.post('cmd',{dev:this.st.dev,cmd:c,ack:this.ack,...x}).catch(()=>{})},
+  // Korrekturen melden, damit die Pi-Kameras daraus lernen
+  korr(id,n,m){if(!n&&tgMode())n=-1;if(id||n>0)this.cmd('korr',{id:id||'',n,m:m||1})},
+  lern(d){if(train.mute||!this.mine)return;if(d.src==='cam'){this.offen=[];return}
+    const i=this.offen.findIndex(o=>o.gid===G.gid&&o.cur===G.cur&&o.len===G.turn.length),o=i<0?null:this.offen.splice(i,1)[0];if(o){d.pid=o.id;this.korr(o.id,d.n,d.m)}else if(d.n&&!G.bo&&this.cam())this.korr('',d.n,d.m)},
+  /* --- Anzeige --- */
+  ui(){const n=this.st&&!this.tv?this.q().length:0,k=this.kam,ks=!k?'':k.ok?`${k.ok} Kamera${k.ok===1?'':'s'} bereit`:k.cams&&k.cams.length?(k.cams.some(c=>c.scheibe&&!c.bestaetigt)?'Kameras: in den Einstellungen einrichten und die 20 antippen':'Kameras noch nicht bereit'):'keine Kamera';
+    const e=$('#piSt');if(e){e.classList.toggle('hide',!this.st);e.innerHTML=this.on?`<b style="color:var(--green)">●</b> Pi verbunden · ${ks}${n?' · gleicht ab …':' · Statistik aktuell'}`:`<b class="mute">○</b> Pi nicht erreichbar. Alles läuft weiter${n?` und wird später abgeglichen (${n} offen)`:''}.`}
+    const s=$('#piCam');if(s){const v=!!(G&&this.mine&&this.cam());s.classList.toggle('hide',!v);$('#piPull').classList.toggle('hide',!v);if(v)s.textContent='📷 '+(k.msg||ks)}
+    const b=$('#piLive');if(b){const l=this.live,g=l&&l.m&&l.m.G,ok=g&&!g.over&&!G&&!this.tv&&!this.watch;b.classList.toggle('hide',!ok);if(ok)b.innerHTML=`<div style="flex:1 1 160px"><b class="red">● LIVE</b> ${g.P.map(p=>esc(p.name)).join(' – ')}<br><small class="mute">${this.st&&l.dev===this.st.dev?'Dein laufendes Spiel':'gestartet auf: '+esc(l.name||'')}</small></div>${this.st&&l.dev===this.st.dev?'':'<button id="piLook">Zuschauen</button>'}<button class="pri" id="piTake">Hier weiterspielen</button>`}
+    const sp=$('#statsPin');if(sp){sp.classList.toggle('hide',!this.st||!this.on);sp.textContent=this.st&&this.st.pin?'🔒 PIN ändern':'🔓 PIN festlegen'}
+    $$('.piOnly').forEach(x=>x.classList.toggle('hide',!this.st))}};
+
+$('#piLive').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='piTake'?piNet.take():piNet.look()});$('#piExit').onclick=()=>{location.href='./'};$('#piPull').onclick=()=>piNet.cmd('pulled');
