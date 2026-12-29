@@ -118,5 +118,24 @@ test('Fernseher: alle Modi mit 1 bis 8 Spielern ohne Fehler und ohne abgeschnitt
 test('Fernseher: Hochformat behält die einfache Anzeige, ohne Animationen kommt keine Szene',async()=>{const p=await auf(),t=await fernseher(p,{width:400,height:800});await neu(p,{start:301,fx:false});await t.neu();A.ok(await t.isHidden('#tv'));A.match(await t.text('#pcs'),/Anna.*301/);
   await t.setViewportSize({width:1280,height:720});await wurf(p,...M180);await t.neu();A.ok(await t.isVisible('#tv'));A.equal(await t.evaluate(()=>document.querySelector('#tv .tvs').className),'tvs');A.match(await t.text('#tv .ta'),/Ben.*301/);await t.ende();await p.ende()});
 
+test('Caller: neue Ansage schneidet kein Wort ab, Verpasstes kommt nicht nach',async()=>{const p=await auf();await p.click('body');
+  const r=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),L=[],S=AudioBufferSourceNode.prototype,st=S.start,sp=S.stop;
+    S.start=function(t,o,d){this.i={t,d};return st.call(this,t,o,d)};S.stop=function(){const n=this.context.currentTime,i=this.i;L.push(n<=i.t?'neu':n<i.t+i.d?'mitten':'fertig');return sp.call(this)};
+    cfg.caller='en';await caller.load();await caller.ac.resume();const a={};
+    caller.play(['s60','r40']);await w(400);caller.play(['s26']);a.unterbrochen=L.splice(0);a.folge=caller.srcs.map(s=>[s.t,s.e]);
+    caller.stop();L.length=0;caller.play(['s140','r121']);await w(300);await caller.ac.suspend();await w(50);a.rest=caller.srcs.length;
+    const rs=caller.ac.resume;let frei;caller.ac.resume=()=>new Promise(r=>frei=r);caller.play(['s60']);await w(1600);caller.ac.resume=rs;await caller.ac.resume();frei();await w(50);a.spaet=caller.srcs.length;caller.stop();return a});
+  A.deepEqual(r.unterbrochen,['neu'],'nur der noch nicht begonnene Teil entfällt');A.equal(r.folge.length,2);A.ok(r.folge[1][0]>=r.folge[0][1],'keine Überlappung');
+  A.equal(r.rest,0,'nach einem Aussetzer keine Reste');A.equal(r.spaet,0,'veraltete Ansage kommt nicht nach');await p.ende()});
+
+test('Caller mit Gerätestimme: angefangener Satz wird fertig, veralteter Rest entfällt',async()=>{const p=await auf();
+  const r=await p.evaluate(()=>{const L=[];let u;speechSynthesis.speak=x=>{u=x;L.push(x.text)};speechSynthesis.cancel=()=>L.push('ABBRUCH');cfg.caller='de';
+    caller.say('60','Du brauchst 40.');caller.say('26');const vorher=L.slice();u.onend();u.onend();return[vorher,L]});
+  A.deepEqual(r,[['60'],['60','26']]);await p.ende()});
+
+test('Einblendung ab 120: Lob und was noch fehlt',async()=>{const p=await auf();const T=()=>p.waitForFunction(()=>{const o=document.querySelector('#celeb');return !o.classList.contains('hide')&&['.cbig','.csub','.cinf'].map(k=>o.querySelector(k).textContent)}).then(h=>h.jsonValue());
+  const faelle=[[{},['T20','T20','S20'],['140','Sehr stark, Anna!','Noch 361 Punkte']],[{start:301},M180,['180','Maximum, Anna!','Noch 121: Finish möglich!']],[{mode:'high'},['T20','S20','D20'],['120','Stark, Anna!','Jetzt 120 Punkte']],[{mode:'elim',etarget:301},M180,['180','Maximum, Anna!','Noch 121 bis 301']]];
+  for(const[c,d,soll]of faelle){await p.reload();await neu(p,{start:501,...c,fx:true});await wurf(p,...d);A.deepEqual(await T(),soll);await p.evaluate(()=>{document.querySelector('#celeb').click();OCHE.G.over=true;localStorage.removeItem('oche.lauf')});}await p.ende()});
+
 test('Offline: alle Dateien liegen im Speicher',async()=>{const p=await auf({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(500);await p.context().setOffline(true);await p.reload();
   A.match(await p.innerText('#sumT'),/501/);await neu(p);await wurf(p,...M180);A.equal((await G(p)).P[0].rem,321);await p.context().setOffline(false);await p.ende()});
