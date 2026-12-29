@@ -258,7 +258,7 @@ body[data-scr=stats] #stats:not(.hide){display:flex;flex-direction:column;height
 #celeb.c-win .cbig{font-size:clamp(48px,13vw,140px)}
 #celeb.c-max .cbig{background:linear-gradient(180deg,#fff 0%,#ff9a9a 40%,#e63946 100%);-webkit-background-clip:text;background-clip:text;animation:cshake .5s ease-in-out .6s 2}
 #celeb .csub{margin-top:10px;display:inline-block;color:#fff;font:700 clamp(18px,4.5vw,34px) Barlow,sans-serif;padding:6px 18px;border-radius:999px;background:rgba(230,57,70,.9);box-shadow:0 8px 24px rgba(0,0,0,.4)}
-#celeb .cinf{margin-top:14px;color:#fff;font:600 clamp(16px,3.6vw,28px) Barlow,sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.7)}#celeb .cinf:empty{display:none}
+#celeb .cinf{width:fit-content;margin:12px auto 0;padding:6px 16px;border-radius:12px;background:rgba(10,13,18,.88);color:#fff;font:600 clamp(16px,3.6vw,28px) Barlow,sans-serif}#celeb .cinf:empty{display:none}
 @keyframes cpop{from{opacity:0;transform:scale(.3) rotate(-6deg)}to{opacity:1;transform:none}}
 @keyframes cbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @keyframes cshake{0%,100%{transform:none}25%{transform:rotate(-3deg) scale(1.05)}75%{transform:rotate(3deg) scale(1.05)}}

@@ -48,7 +48,7 @@ const setCaller=c=>{cfg.caller=c;saveCfg();swUI();caller.stop();if(cfg.caller===
 // Einblendung ab 120 Punkten: Lob mit Name, darunter was die Aufnahme bringt
 const highLob=(sc,n)=>`${sc>=180?'Maximum':sc>=140?'Sehr stark':'Stark'}, ${n}!`;
 function highInfo(p){const m=G.cfg.mode;
-  if(m==='x01')return p.rem<=170&&checkout(p.rem,3,G.cfg.out)?`Noch ${p.rem}, nächstes Mal ist das Finish drin`:`Noch ${p.rem} Punkte`;
+  if(m==='x01')return p.rem<=170&&checkout(p.rem,3,G.cfg.out)?`Noch ${p.rem}: Finish möglich!`:`Noch ${p.rem} Punkte`;
   if(m==='elim')return `Noch ${G.cfg.etarget-p.sc} bis ${G.cfg.etarget}`;
   if(m==='boss')return `${BOSSE[G.boss.lv].n} hat noch ${G.boss.hp} Leben`;
   return `Jetzt ${p.sc} Punkte`}

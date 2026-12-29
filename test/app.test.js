@@ -134,7 +134,7 @@ test('Caller mit Gerätestimme: angefangener Satz wird fertig, veralteter Rest e
   A.deepEqual(r,[['60'],['60','26']]);await p.ende()});
 
 test('Einblendung ab 120: Lob und was noch fehlt',async()=>{const p=await auf();const T=()=>p.waitForFunction(()=>{const o=document.querySelector('#celeb');return !o.classList.contains('hide')&&['.cbig','.csub','.cinf'].map(k=>o.querySelector(k).textContent)}).then(h=>h.jsonValue());
-  const faelle=[[{},['T20','T20','S20'],['140','Sehr stark, Anna!','Noch 361 Punkte']],[{start:301},M180,['180','Maximum, Anna!','Noch 121, nächstes Mal ist das Finish drin']],[{mode:'high'},['T20','S20','D20'],['120','Stark, Anna!','Jetzt 120 Punkte']],[{mode:'elim',etarget:301},M180,['180','Maximum, Anna!','Noch 121 bis 301']]];
+  const faelle=[[{},['T20','T20','S20'],['140','Sehr stark, Anna!','Noch 361 Punkte']],[{start:301},M180,['180','Maximum, Anna!','Noch 121: Finish möglich!']],[{mode:'high'},['T20','S20','D20'],['120','Stark, Anna!','Jetzt 120 Punkte']],[{mode:'elim',etarget:301},M180,['180','Maximum, Anna!','Noch 121 bis 301']]];
   for(const[c,d,soll]of faelle){await p.reload();await neu(p,{start:501,...c,fx:true});await wurf(p,...d);A.deepEqual(await T(),soll);await p.evaluate(()=>{document.querySelector('#celeb').click();OCHE.G.over=true;localStorage.removeItem('oche.lauf')});}await p.ende()});
 
 test('Offline: alle Dateien liegen im Speicher',async()=>{const p=await auf({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(500);await p.context().setOffline(true);await p.reload();
