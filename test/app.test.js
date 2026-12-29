@@ -148,6 +148,8 @@ test('Fernseher wach halten: Video läuft im Spiel und stoppt nach 30 Minuten oh
   await t.evaluate(()=>{wach.bis=Date.now()-1});await t.neu();A.ok(await t.evaluate(()=>{wach.takt();return wach.v.paused}),'derselbe Stand noch einmal weckt nicht');
   await wurf(p,'T20');await t.neu();await t.lauft();
   await t.evaluate(()=>{wach.bis=Date.now()-1;wach.takt();wach.tick-=36e5;wach.takt()});await t.lauft();await t.zu();await p.ende()});
+test('Fernseher wach halten: ein hängendes Video wird neu gestartet',async()=>{const p=await auf(),t=await ohneLock(p);await neu(p);await t.neu();await t.lauft();
+  A.ok(await t.evaluate(()=>{let n=0;const v=wach.v,o=v.load;v.load=function(){n++;return o.call(this)};wach.takt();const h=n;Object.defineProperty(v,'currentTime',{configurable:true,get:()=>7});wach.pos=7;wach.pz=Date.now()-1e4;wach.takt();delete v.currentTime;return h===0&&n===1}));await t.lauft();await t.zu();await p.ende()});
 test('Fernseher wach halten: Hinweis, wenn der Fernseher das Video erst nach einem Tastendruck erlaubt',async()=>{const p=await auf(),t=await ohneLock(p,"const o=HTMLMediaElement.prototype.play;let ok=0;addEventListener('keydown',()=>ok=1,true);HTMLMediaElement.prototype.play=function(){return ok?o.call(this):Promise.reject(new DOMException('x','NotAllowedError'))};");
-  await neu(p);await t.neu();await t.waitForSelector('#wachH');await t.keyboard.press('Enter');await t.lauft();A.equal(await t.locator('#wachH').count(),0);await t.zu();await p.ende()});
+  await neu(p);await t.neu();await t.waitForSelector('#wachH');await t.keyboard.press('Enter');await t.lauft();await t.waitForSelector('#wachH',{state:'detached'});await t.zu();await p.ende()});
 test('Wach halten: das Zählgerät selbst bekommt kein Video',async()=>{const p=await auf();await neu(p);await p.evaluate(()=>wach.takt());A.equal(await p.locator('#wachV').count(),0);await p.ende()});
