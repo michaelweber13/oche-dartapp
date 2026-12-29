@@ -25,6 +25,7 @@ Die App braucht keinen Bauschritt. `index.html` lädt die Dateien aus `js/` der 
 | `js/fernseher.js` | Fernseher-Anzeige: Spielbild, Szenen und Pausenbild |
 | `js/wach.js` | Fernseher wach halten: stummes Video aus `video/`, wenn `wakeLock` fehlt (http) |
 | `js/bilderkennung.js`, `js/kamera.js` | Scheibe und Darts erkennen, Kamera am Gerät |
+| `fit()` in `js/anzeige.js` | Handy: wählt die Dichte (`data-d`), damit alles ohne Scrollen passt |
 | `js/lauf.js` | Laufendes Spiel sichern und fortsetzen |
 | `js/abzeichen.js`, `js/statistik.js` | Abzeichen und Statistik |
 | `js/pi.js` | Verbindung zum Raspberry Pi, ohne Pi ohne Wirkung |

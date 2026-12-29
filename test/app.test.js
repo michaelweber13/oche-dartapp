@@ -202,3 +202,28 @@ test('Fernseher wach halten: ein hängendes Video wird neu gestartet',async()=>{
 test('Fernseher wach halten: Hinweis, wenn der Fernseher das Video erst nach einem Tastendruck erlaubt',async()=>{const p=await auf(),t=await ohneLock(p,"const o=HTMLMediaElement.prototype.play;let ok=0;addEventListener('keydown',()=>ok=1,true);HTMLMediaElement.prototype.play=function(){return ok?o.call(this):Promise.reject(new DOMException('x','NotAllowedError'))};");
   await neu(p);await t.neu();await t.waitForSelector('#wachH');await t.keyboard.press('Enter');await t.lauft();await t.waitForSelector('#wachH',{state:'detached'});await t.zu();await p.ende()});
 test('Wach halten: das Zählgerät selbst bekommt kein Video',async()=>{const p=await auf();await neu(p);await p.evaluate(()=>wach.takt());A.equal(await p.locator('#wachV').count(),0);await p.ende()});
+
+test('Handy: jede Spielart passt ohne Scrollen auf den Bildschirm, mit und ohne Eingabe',async()=>{const U8=['Anna','Maximilian','Cem','Christopher','Eva','Sebastian','Gina','Alexander'].map((name,i)=>({id:'u'+i,name}));
+  await Promise.all([[360,560],[390,664],[667,331],[844,390]].map(async([width,height])=>{const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),F=[];p.on('pageerror',e=>F.push(e.message));
+    await c.addInitScript(u=>{localStorage.setItem('oche.users',JSON.stringify(u));localStorage.setItem('oche.cfg',JSON.stringify({start:501,out:'double',legs:3,sets:0,fx:false,caller:'off',busse:false}))},U8);await p.goto(s.url);
+    F.push(...await p.evaluate(()=>{const f=[];for(const inp of[true,false]){setInp(inp);for(const mode in MODES)for(const n of[2,4,8]){Object.assign(cfg,{mode,legs:3,sets:mode==='x01'?3:0,players:users.slice(0,n).map(u=>u.id)});newGame();show('game');
+      for(let i=0;i<n*3+2;i++)addDart({n:[20,19,5,18][i%4],m:i%3?1:3});const w=[mode,n,inp?'mit':'ohne','Eingabe'].join(' '),d=document.scrollingElement,g=$('#gl');
+      if(d.scrollHeight>innerHeight+1||d.scrollWidth>innerWidth+1)f.push(w+': Seite scrollt');if(g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1)f.push(w+': Spielfeld zu gross');
+      const top=$('#game>.top').getBoundingClientRect().top;for(const e of g.children)if(e.checkVisibility()&&e.getBoundingClientRect().bottom>top+1)f.push(w+': '+e.id+' ragt in die Leiste')}}return f}));
+    A.deepEqual(F,[],width+'x'+height);await c.close()}))});
+
+test('Handy: jede Chaos-Karte ist ganz lesbar und die Karriere passt ohne Scrollen',async()=>{await Promise.all([[360,560],[390,664],[667,331],[844,390]].map(async([width,height])=>{
+  const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),F=[];p.on('pageerror',e=>F.push(e.message));
+  await c.addInitScript(()=>{localStorage.setItem('oche.users',JSON.stringify(['Anna','Maximilian','Cem','Christopher'].map((name,i)=>({id:'u'+i,name}))));localStorage.setItem('oche.cfg',JSON.stringify({start:501,out:'double',legs:3,sets:0,fx:false,caller:'off',busse:false}))});await p.goto(s.url);
+  const go=await p.evaluate(()=>{const a=$('#go').getBoundingClientRect(),k=$('#karBtn').getBoundingClientRect();return a.bottom<=innerHeight+1&&k.height>0});A.ok(go,'Startknopf sichtbar');
+  F.push(...await p.evaluate(()=>{const f=[],pr=w=>{const g=$('#gl'),d=document.scrollingElement;if(d.scrollHeight>innerHeight+1||d.scrollWidth>innerWidth+1||g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1)f.push(w+': passt nicht');
+      const top=$('#game>.top').getBoundingClientRect().top;for(const e of g.children)if(e.checkVisibility()&&e.getBoundingClientRect().bottom>top+1)f.push(w+': '+e.id+' ragt in die Leiste')};
+    for(const inp of[true,false]){setInp(inp);for(const n of[2,4]){Object.assign(cfg,{mode:'chaos',legs:3,sets:0,players:users.slice(0,n).map(u=>u.id)});newGame();show('game');
+      for(const k in KARTEN){Object.assign(G.ch,{k,z:20,left:2,nr:G.ch.nr+1,info:''});if(KARTEN[k].tu){G.P.forEach((q,i)=>q.rem=90-i);G.P[n-1].rem=300;G.ch.info=KARTEN[k].tu()}render();
+        const w=[k,n,inp?'mit':'ohne','Eingabe'].join(' ');pr(w);const q=$('#chaos'),r=q.getBoundingClientRect();for(const e of q.querySelectorAll('b,span')){const x=e.getBoundingClientRect();if(e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+1||x.top<r.top||x.bottom>r.bottom)f.push(w+': Text abgeschnitten')}}}
+      for(const i of[0,4,17]){leaveGame();karriere.play(i,'u1','h');clearTimeout(botT);pr('Karriere '+i+(inp?' mit':' ohne'))}leaveGame()}return f}));
+  A.deepEqual(F,[],width+'x'+height);await c.close()}))});
+
+test('Eingabe ausblenden: bleibt nach dem Neuladen, fehlender Dart lässt sich nachtragen, ein Tipp holt sie zurück',async()=>{const p=await auf();await neu(p);await wurf(p,'T20');await p.click('#inpOff');A.ok(await p.isHidden('#kp'));
+  await p.click('#turn [data-slot="1"]');await p.click('#emul [data-em="3"]');await p.click('#ekp [data-en="19"]');A.equal((await G(p)).P[0].rem,501-60-57);
+  await p.click('#padUndo');A.equal((await G(p)).turn.length,1);await p.waitForTimeout(50);await p.reload();A.ok(await p.isHidden('#kp'));await p.click('#inpOn');A.ok(await p.isVisible('#kp'));await p.ende()});

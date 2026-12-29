@@ -19,7 +19,7 @@ const lauf={t:null,mein:false,offen:null,
     let tab=false;try{tab=!!sessionStorage.getItem('oche.lauf')}catch(e){}if(tab)this.weiter();else this.ui()},
   weiter(){const L=this.offen;if(!L)return;this.offen=null;G=L.G;hist=L.h||[];G.hold=null;if(G.dend)G.dend+=Math.max(0,Date.now()-L.t); // die Uhr der Doppel-Challenge stand still
     const bo=G.bo;G.bo=null;show('game');render();if(G.legOver!=null)showLegEnd();else if(bo)bullOff(bo.dec);
-    if(L.cam&&!cam.live&&!document.body.classList.contains('phone'))cam.startLive()},
+    if(L.cam&&!cam.live&&!document.body.matches('.phone:not(.quer)'))cam.startLive()},
   // nicht fertig gespielt: wie „Beenden“, Würfe und Bussen zählen, das Spiel nicht
   verwerfen(){const L=this.offen;if(!L)return;const g=G;G=L.G;saveHeat();G=g;this.weg();this.ui()},
   ui(){const e=$('#laufBox'),L=this.offen;if(!e)return;e.classList.toggle('hide',!L);if(!L)return;const g=L.G,x=g.cfg.mode==='x01';
