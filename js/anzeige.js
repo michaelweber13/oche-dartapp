@@ -57,7 +57,7 @@ function render(){
     else if(mode==='boss'){big=p.sc;sub=`Schaden · Darts ${p.legD}`}
     else{big=p.sc;sub=`Darts ${p.legD}`}
     const lw=+G.cfg.sets>0?(p.sl||0):p.legs,legs=(+G.cfg.sets>0?`<span class="setb"><span>Sets </span>${p.sets||0}</span>`:'')+(+G.cfg.legs>1?`<span class="legs" data-l="${lw}/${G.cfg.legs}">${[...Array(+G.cfg.legs)].map((_,k)=>`<i class="${k<lw?'w':''}"></i>`).join('')}</span>`:'');
-    const last=p.last?`Zuletzt: ${p.last.darts.map(lbl).join(' ')}${p.last.darts.some(d=>d.bust)?' · Bust':mode==='revier'?'':' = '+p.last.score}`:'&nbsp;';
+    const last=p.last?`Zuletzt: ${p.last.darts.map(lbl).join(' ')}${p.last.darts.some(d=>d.bust)?' · Bust':mode==='revier'?'':' = '+chPlus(p.last.score)}`:'&nbsp;';
     return `<div class="pc ${i===G.cur&&G.legOver==null?'act':''}" style="${mode==='killer'&&p.lives<=0?'opacity:.45':''}"><div class="nm"><span>${p.members?p.members.map((m,k)=>`<span class="mem">${k===(p.mi||0)&&i===G.cur?`<b class="thr"><span class="pf">▶ </span>${esc(nmOf(m))}</b>`:esc(nmOf(m))}${eloOf(m)}</span>`).join('<span class="und"> & </span>'):esc(p.name)+eloOf(p.id)}</span><span class="lgs">${legs}</span></div><div class="big num" style="--z:${bigZ(mode,p)}${mode==='killer'?';color:var(--red);font-size:40px':''}">${big}</div><div class="lt">${sub}</div><div class="lt">${last}</div></div>`}).join('');
   if(mode==='cricket'){
     $('#crk').innerHTML=`<div class="scroll"><table class="cricket"><tr><th></th>${G.P.map((p,i)=>`<th${i===G.cur?' class="cur"':''}>${esc(p.name)}</th>`).join('')}</tr>${[25,...CR.filter(x=>x!==25)].map(n=>`<tr><td>${bu(n)}</td>${G.P.map((p,i)=>{const m=p.marks[n];return `<td class="${m>=3?'cl ':''}${i===G.cur?'cur':''}">${['·','/','✕','Ⓧ'][m]}</td>`}).join('')}</tr>`).join('')}</table></div>`;
@@ -67,12 +67,12 @@ function render(){
     $('#crk').innerHTML=`<div class="lab">Reviere</div><div class="rv">${ATC.map(n=>{const f=(G.rv||{})[n],c=f&&f.o>=0?RVC[f.o%RVC.length]:'';const full=f&&f.n>=3;
       return `<div class="rvf" style="${c?(full?`background:${c};color:#fff;border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${bu(n)}</b><i>${f&&f.o>=0?(full?Object.entries(f.a||{}).filter(([,v])=>v>0).map(([x,v])=>`<span style="color:${RVC[x%RVC.length]};background:#fff;border-radius:4px;padding:0 2px">⚔${v}</span>`).join(' ')||'●●●':'●'.repeat(f.n)+'○'.repeat(3-f.n)):''}</i></div>`}).join('')}</div>`;
   }else if(mode==='boss')bossRender();else if(mode==='chaos')chaosRender();else $('#crk').innerHTML='';
-  const hf=chFeld();$$('#kp [data-n]').forEach(b=>b.classList.toggle('heiss',hf.includes(+b.dataset.n)));
+  const hf=chFeld(),hb=chBoese();$$('#kp [data-n]').forEach(b=>{b.classList.toggle('heiss',hf.includes(+b.dataset.n));b.classList.toggle('boese',hb.includes(+b.dataset.n))});
   // gross = Tafel, die sich den Platz mit den Spielern teilt, zeile = schmale Zeile darüber
   $('#gl').dataset.t=!$('#crk').firstChild?'':['cricket','revier','boss'].includes(mode)?'gross':'zeile';
   const t=G.turn;
   const hd=!t.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:t;
-  $('#turn').innerHTML=[0,1,2].map(i=>`<div class="slot ${td[i]?'f':''}" data-slot="${i}" title="${td[i]?'Klicken zum Korrigieren':''}" style="${hd?'border-color:var(--red)':''}">${td[i]?lbl(td[i])+(td[i].v!=null&&td[i].v!==val(td[i])?`<small class="chv">${td[i].v}</small>`:''):''}</div>`).join('')+`<div class="slot t" style="${hd?'background:var(--red);border-color:var(--red);color:#fff':''}">${hd?hd.score:t.length?turnScore():'–'}</div>`;
+  $('#turn').innerHTML=[0,1,2].map(i=>`<div class="slot ${td[i]?'f':''}" data-slot="${i}" title="${td[i]?'Klicken zum Korrigieren':''}" style="${hd?'border-color:var(--red)':''}">${td[i]?lbl(td[i])+(td[i].v!=null&&td[i].v!==val(td[i])?`<small class="chv${td[i].v<0?' minus':''}">${chPlus(td[i].v)}</small>`:''):''}</div>`).join('')+`<div class="slot t" style="${hd?'background:var(--red);border-color:var(--red);color:#fff':''}">${hd?chPlus(hd.score):t.length?chPlus(turnScore()):'–'}</div>`;
   let h;const p=G.P[G.cur],nm=`<b>${esc(thrName(p))}</b>`;
   if(G.legOver!=null)h='';
   else if(mode==='x01'){
@@ -89,7 +89,7 @@ function render(){
   else if(mode==='boss')h=`${nm} ist dran`+(G.msg?'':` · die <b>${G.boss.w}</b> zählt doppelt`);
   else h=`${nm} ist dran`;
   if(G.msg&&!(mode==='chaos'&&G.msg.startsWith(chK().i)))h=`<b>${esc(G.msg)}</b> · `+h;
-  if(hd&&G.legOver==null)h=`<b>${esc(G.P[hd.p].name)}: ${esc(String(hd.score))}${hd.darts.some(d=>d.bust)?' (Bust)':''}</b> · `+h;
+  if(hd&&G.legOver==null)h=`<b>${esc(G.P[hd.p].name)}: ${esc(String(chPlus(hd.score)))}${hd.darts.some(d=>d.bust)?' (Bust)':''}</b> · `+h;
   $('#hint').innerHTML=h;$('#hint').classList.toggle('lang',$('#hint').textContent.length>88);
   $('#undo').disabled=!hist.length;for(const id of['kpUndo','padUndo'])if($('#'+id))$('#'+id).disabled=!hist.length;
   bossKeys();mdRender();cam.draw();fit();
