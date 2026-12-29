@@ -1,6 +1,6 @@
 # WG 169 – Dartzähler
 
-Offline-fähige Web-App (PWA) zum Darts-Zählen: X01 (301/501/701), Cricket, Around the Clock, Shanghai, Elimination, Highscore, Killer, Split Score und Bossfight (alle gemeinsam gegen einen Boss). Benutzerprofile mit Statistik, Checkout-Vorschläge, Punkteerkennung per Handykamera (Bilddifferenz, mit Kalibrierung und manueller Korrektur) und Anzeige auf einem zweiten Gerät im WLAN (WebRTC, Kopplung per QR-Code, ohne Server).
+Offline-fähige Web-App (PWA) zum Darts-Zählen: X01 (301/501/701), Cricket, Around the Clock, Shanghai, Elimination, Highscore, Killer, Split Score, Bossfight (alle gemeinsam gegen einen Boss) und Chaos (Ereigniskarten ändern die Regeln). Dazu eine Karriere gegen 18 Bots in sechs Ligen. Benutzerprofile mit Statistik, Checkout-Vorschläge, Punkteerkennung per Handykamera (Bilddifferenz, mit Kalibrierung und manueller Korrektur) und Anzeige auf einem zweiten Gerät im WLAN (WebRTC, Kopplung per QR-Code, ohne Server).
 
 ## Installieren
 1. Die GitHub-Pages-Adresse am Handy in Chrome (Android) bzw. Safari (iPhone) öffnen.
@@ -21,8 +21,11 @@ Die App braucht keinen Bauschritt. `index.html` lädt die Dateien aus `js/` der 
 | `js/basis.js` | Speicher, Scheibe, Checkout-Wege, Bots, Spieler |
 | `js/spiel.js` | Spiel-Engine mit allen Regeln |
 | `js/boss.js`, `js/matchdart.js` | Bossfight und Matchdart-Moment |
+| `js/chaos.js`, `js/karriere.js` | Chaos-Karten und Karriere |
 | `js/fernseher.js` | Fernseher-Anzeige: Spielbild, Szenen und Pausenbild |
+| `js/wach.js` | Fernseher wach halten: stummes Video aus `video/`, wenn `wakeLock` fehlt (http) |
 | `js/bilderkennung.js`, `js/kamera.js` | Scheibe und Darts erkennen, Kamera am Gerät |
+| `fit()` in `js/anzeige.js` | Handy: wählt die Dichte (`data-d`), damit alles ohne Scrollen passt |
 | `js/lauf.js` | Laufendes Spiel sichern und fortsetzen |
 | `js/abzeichen.js`, `js/statistik.js` | Abzeichen und Statistik |
 | `js/pi.js` | Verbindung zum Raspberry Pi, ohne Pi ohne Wirkung |

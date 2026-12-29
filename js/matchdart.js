@@ -4,6 +4,7 @@ const legWinsMatch=p=>+G.cfg.sets>0?(p.sl||0)+1>=+G.cfg.legs&&(p.sets||0)+1>=+G.
 const oneDart=(r,out)=>r>0&&((r%2===0&&r<=40)||r===50||(out!=='double'&&r%3===0&&r<=60)||(out==='single'&&(r<=20||r===25)));
 function mdCheck(){if(!G||G.over||G.legOver!=null||G.bo||cfg.md===false||G.P.length<2)return false;const p=G.P[G.cur],m=G.cfg.mode;if(!legWinsMatch(p))return false;
   if(m==='x01')return p.inn&&oneDart(p.rem,G.cfg.out);
+  if(m==='chaos')return chaosMd(p);
   if(m==='atc')return p.ti===ATC.length-1;
   if(m==='elim')return oneDart(+G.cfg.etarget-p.sc,'single');
   if(m==='killer'){const o=G.P.filter(x=>x!==p&&x.lives>0);return p.killer&&o.length===1&&o[0].lives===1}

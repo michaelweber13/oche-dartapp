@@ -30,7 +30,7 @@ const bossSVG=c=>`<svg viewBox="0 0 120 112" aria-hidden="true"><g stroke="#0b0e
   <circle cx="41" cy="58" r="2.6" fill="#0b0e14"/><circle cx="79" cy="58" r="2.6" fill="#0b0e14"/></svg>`;
 let bossOld=null;
 function bossRender(){const B=G.boss,D=BOSSE[B.lv],e=$('#crk'),pc=B.hp/B.max*100;let x=$('#boss');
-  if(!x||x.dataset.lv!==B.lv){e.innerHTML=`<div id="boss" data-lv="${B.lv}"><div class="bpic">${bossSVG(D.c)}<b class="bdmg"></b></div><div class="binf"><div class="bnm"><b>${D.n}</b><span class="bhp"></span></div><div class="bbar"><i></i></div><div class="bht" role="img"></div></div><div class="bwk"><small>Schwachstelle</small><b></b><span></span></div></div>`;x=$('#boss');bossOld=null}
+  if(!x||x.dataset.lv!==B.lv){e.innerHTML=`<div id="boss" data-lv="${B.lv}"><div class="bpic">${bossSVG(D.c)}<b class="bdmg"></b></div><div class="binf"><b class="bnm">${D.n}</b><div class="bht" role="img"></div></div><div class="bwk"><small>Schwachstelle</small><b></b><span></span></div><div class="bbar"><i></i><b class="bhp"></b></div></div>`;x=$('#boss');bossOld=null}
   const q=s=>x.querySelector(s);q('.bhp').innerHTML=`${B.hp}<span> / ${B.max}</span>`;q('.bbar i').style.width=pc+'%';
   const ht=q('.bht');ht.innerHTML=[...Array(B.hm)].map((_,i)=>`<i class="${i<B.h?'':'x'}">♥</i>`).join('');ht.setAttribute('aria-label',`${B.h} von ${B.hm} Herzen`);
   q('.bwk b').textContent=B.w;q('.bwk span').innerHTML=B.k>=B.need?'🛡️ abgewehrt':`Abwehr ${B.k}/${B.need}`;

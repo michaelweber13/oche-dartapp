@@ -1,7 +1,8 @@
 /* Spiel-Engine: Regeln aller Modi, Undo, Bull-Off, Ergebnis speichern */
 /* ---------- Game engine ---------- */
-const MODES={x01:'X01',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',elim:'Elimination',high:'Highscore',killer:'Killer',split:'Split Score',revier:'Revier',bobs:"Bob's 27",drill:'Doppel-Challenge',boss:'Bossfight'};
+const MODES={x01:'X01',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',elim:'Elimination',high:'Highscore',killer:'Killer',split:'Split Score',revier:'Revier',bobs:"Bob's 27",drill:'Doppel-Challenge',boss:'Bossfight',chaos:'Chaos'};
 const RULES={
+  chaos:'Herunterspielen auf 0, aber eine Karte ändert ständig die Regeln: Mal zählen nur gerade Zahlen, mal zählt Triple fünffach, mal tauschen der Erste und der Letzte ihre Punkte. Bust gibt es nicht, wer 0 erreicht oder unterschreitet, gewinnt. Weil viel Glück dabei ist, zählt Chaos nicht für die ELO.',
   boss:'Alle spielen zusammen gegen den Boss. Jeder geworfene Punkt ist Schaden, Treffer auf die Schwachstelle zählen doppelt. Nach jeder Runde schlägt der Boss zurück und kostet euch ein gemeinsames Herz. Ihr wehrt den Schlag ab, wenn ihr die Schwachstelle zusammen so oft trefft, wie ihr Spieler seid (Double zählt 2, Triple 3). Im letzten Drittel wird er wütend, dann kostet jeder Schlag 2 Herzen.',
   drill:'Training: Ein Ziel-Doppel, eine feste Zeit (Standard 5 Minuten). Die Uhr startet mit dem ersten Dart. Jeder Treffer im Ziel-Doppel zählt einen Punkt. Läuft die Zeit ab, wird die Runde noch fertig geworfen. Mehr Treffer gewinnt.',
   bobs:'Doppel-Training: Start mit 27 Punkten. Pro Aufnahme der Reihe nach D1 bis D20, zum Schluss Bull. Jeder Treffer addiert den Doppelwert. Triffst du mit allen 3 Darts nicht, wird der Doppelwert abgezogen. Unter 0 = Game Over.',
@@ -32,19 +33,19 @@ let G=null, hist=[];
 
 function newStats(){return{darts:0,pts:0,scores:[],first9:[],s180:0,s140:0,s100:0,hi:0,coA:0,coH:0,hiCo:0,legDarts:[],marks:0}}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function newGame(){lauf.fertig();lauf.verwerfen();if(cam.wasLive&&!cam.live&&!document.body.classList.contains('phone')&&!link.disp){cam.wasLive=false;cam.startLive()}
+function newGame(){lauf.fertig();lauf.verwerfen();if(cam.wasLive&&!cam.live&&!document.body.matches('.phone:not(.quer)')&&!link.disp){cam.wasLive=false;cam.startLive()}
   G={cfg:JSON.parse(JSON.stringify(cfg)),cur:0,starter:0,leg:1,turn:[],over:false,legOver:null,msg:'',
     P:(()=>{let ids=cfg.rnd?shuffle(cfg.players):cfg.players.slice();if(cfg.team&&cfg.mode!=='boss'&&ids.length>=4&&ids.length%2===0&&!ids.some(isTeam))ids=mkTeams(ids);
       return ids.map(id=>({id,name:uname(id),members:isTeam(id)?teamIds(id):null,mi:0,legs:0,sl:0,sets:0,st:newStats(),last:null,best:0}))})(),set:1,fines:[],hdm:{}};
   if(isBoss())Object.assign(G.cfg,{legs:1,sets:0,bulloff:false,team:false});
-  G.nm={};G.elo={};try{const E=Object.fromEntries(eloCalc().map(r=>[r.id,Math.round(r.e)]));for(const p of G.P)for(const x of p.members||[p.id]){G.nm[x]=uname0(x);const e=isBot(x)?(BOT_ELO[x.split(':')[1]]||900):E[x];if(e!=null)G.elo[x]=e}}catch(e){}
-  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`;if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(isBoss())caller.call('boss');if(G.cfg.bulloff&&G.P.length>1){const canCam=!document.body.classList.contains('phone')&&!link.disp;if(canCam&&!piNet.cam()&&!(cam.live&&cam.Hi&&document.body.classList.contains('nocam'))){G.boWait=true;G.msg=(G.msg?G.msg+' · ':'')+'Bull-Off startet, sobald du die Kamera gestartet und „Kamerabild aus“ gedrückt hast (ohne Kamera einfach losspielen)';render()}else setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300)}
+  G.nm={};G.elo={};try{const E=Object.fromEntries(eloCalc().map(r=>[r.id,Math.round(r.e)]));for(const p of G.P)for(const x of p.members||[p.id]){G.nm[x]=uname0(x);const e=G.cfg.kar?null:isBot(x)?(BOT_ELO[x.split(':')[1]]||900):E[x];if(e!=null)G.elo[x]=e}}catch(e){}
+  resetLeg(); hist=[];if(cfg.rnd&&G.P.length>1)G.msg=`Zufällige Reihenfolge: ${G.P.map(p=>p.name).join(', ')}`+(G.msg?' · '+G.msg:'');if(gGuest())G.msg=(G.msg?G.msg+' · ':'')+'Spiel mit Gast: zählt nicht für Statistik und ELO'; render();if(isBoss())caller.call('boss');if(G.cfg.bulloff&&G.P.length>1){const canCam=!document.body.matches('.phone:not(.quer)')&&!link.disp;if(canCam&&!piNet.cam()&&!(cam.live&&cam.Hi&&document.body.classList.contains('nocam'))){G.boWait=true;G.msg=(G.msg?G.msg+' · ':'')+'Bull-Off startet, sobald du die Kamera gestartet und „Kamerabild aus“ gedrückt hast (ohne Kamera einfach losspielen)';render()}else setTimeout(()=>{if(G&&G.legOver==null&&G.P.every(o=>!o.legD))bullOff(false)},300)}
 }
 function resetLeg(){
   const nums=ATC.slice(0,20).sort(()=>Math.random()-.5);
   G.P.forEach((p,i)=>{p.rem=G.cfg.start;p.tsr=G.cfg.start;p.inn=!+G.cfg.din;p.marks={};CR.forEach(n=>p.marks[n]=0);p.cp=0;p.ti=0;p.legD=0;p.legTurns=0;p.last=null;
     p.sc=G.cfg.mode==='split'?40:G.cfg.mode==='bobs'?27:0;p.tsc=p.sc;p.kn=nums[i];p.lives=G.cfg.mode==='bobs'?1:+G.cfg.lives;p.killer=false});
-  G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';G.rv={};G.dend=null;delete G.mdA;if(isBoss())bossInit();
+  G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';G.rv={};G.dend=null;delete G.mdA;if(isBoss())bossInit();if(isChaos())chaosInit();
 }
 function snap(){hist.push(JSON.stringify(G));if(hist.length>200)hist.shift()}
 function lastDart(g){if(g.turn.length)return g.turn[g.turn.length-1];let best=null;for(const p of g.P)if(p.last&&p.last.darts.length&&(!best||p.last.t>best.t))best={d:p.last.darts[p.last.darts.length-1],t:p.last.t||0};return best&&best.d}
@@ -98,6 +99,8 @@ function addDart0(d){
     if(bust){d.bust=true;p.rem=p.tsr;return endTurn()}
     p.rem=nr;
     if(nr===0){st.coH++;st.hiCo=Math.max(st.hiCo,p.tsr);return endLeg(G.cur)}
+  }else if(mode==='chaos'){
+    d.v=chVal(d,G.turn.length);p.rem=Math.max(0,p.rem-d.v);if(!p.rem)return endLeg(G.cur);
   }else if(mode==='cricket'){
     if(CR.includes(d.n)){
       const had=p.marks[d.n],tot=had+d.m;p.marks[d.n]=Math.min(3,tot);st.marks+=d.m;
@@ -148,7 +151,7 @@ function addDart0(d){
 }
 function turnScore(){const p=G.P[G.cur],m=G.cfg.mode;
   if(m==='revier')return G.turn.reduce((k,d)=>k+(d.n>0?d.m:0),0)+' Tr.';
-  if(m==='x01')return G.turn.some(d=>d.bust)?0:p.tsr-p.rem;
+  if(m==='x01')return G.turn.some(d=>d.bust)?0:p.tsr-p.rem;if(m==='chaos')return p.tsr-p.rem;
   if(SCORE_MODES.includes(m))return G.turn.some(d=>d.bust)?0:p.sc-p.tsc;
   if(m==='killer')return G.turn.filter(d=>d.m===2).length+'× D';
   return G.turn.reduce((a,d)=>a+val(d),0)}
@@ -175,6 +178,7 @@ function endTurn(){
   if(G.cfg.mode==='bobs'&&G.P.every(bobDone)){let w=0;G.P.forEach((o,i)=>{const a=G.P[w];if((o.lives>0)-(a.lives>0)>0||((o.lives>0)===(a.lives>0)&&(o.lives>0?o.sc>a.sc:o.ti>a.ti)))w=i});G.cur=w;return endLeg(w,true)}
   if(G.cfg.mode==='drill'&&G.dend&&Date.now()>=G.dend&&nx===G.starter){const w=topSc();G.msg='Zeit abgelaufen!';G.cur=w;return endLeg(w,true)}
   if(isBoss()&&nx===G.starter&&bossStrike()){G.round--;return bossEnd(false,true)}
+  if(isChaos()&&nx===G.starter)chaosRunde();
   G.cur=nx;
   const mr=maxRounds();
   if(mr&&G.round>mr){const w=topSc();if(G.P.filter(o=>o.sc===G.P[w].sc).length>1)G.msg='Gleichstand, der Erste in der Wurfreihenfolge gewinnt';G.cur=w;return endLeg(w,true)}
@@ -243,7 +247,7 @@ function renderHeat(){const sel=$('#heatUser');if(!sel)return;const hu=users.fil
   sel.innerHTML=hu.map(u=>`<option value="${u.id}" ${u.id===cur?'selected':''}>${esc(u.name)}</option>`).join('')||'<option>–</option>';
   const h=cur&&H[cur];$('#heatBox').innerHTML=heatSVG(h);$('#heatTop').innerHTML=heatTop(h)}
 function logGame(){if(G.P.every(p=>(p.members||[p.id]).every(noTrack)))return;recC=null;const L=store.get('games',null)||migrateLog(),mode=G.cfg.mode;
-  L.unshift({t:Date.now(),mode,start:mode==='x01'?+G.cfg.start:null,dt:mode==='drill'?+G.cfg.dtarget:undefined,win:isBoss()?null:G.P[G.legOver].id,boss:isBoss()?{w:G.boss.win?1:0,lv:G.boss.lv,hp:G.boss.hp}:undefined,k:G.hk,h:G.ghs,d:G.gdb,pl:G.P.map(p=>{const st=p.st,bl=Math.min(...st.legDarts.filter(x=>x>0),1e9);
+  L.unshift({t:Date.now(),mode,start:mode==='x01'?+G.cfg.start:null,kar:G.cfg.kar?karErgebnis():undefined,dt:mode==='drill'?+G.cfg.dtarget:undefined,win:isBoss()?null:G.P[G.legOver].id,boss:isBoss()?{w:G.boss.win?1:0,lv:G.boss.lv,hp:G.boss.hp}:undefined,k:G.hk,h:G.ghs,d:G.gdb,pl:G.P.map(p=>{const st=p.st,bl=Math.min(...st.legDarts.filter(x=>x>0),1e9);
     return{id:p.id,n:p.name,members:p.members||undefined,sets:+G.cfg.sets>0?p.sets||0:undefined,legs:p.legs,avg:mode==='x01'&&st.darts?+avg(st).toFixed(2):null,darts:st.darts,s180:st.s180,s140:st.s140,s100:st.s100,hiCo:st.hiCo,coA:st.coA,coH:st.coH,bl:bl<1e9?bl:null,best:p.best||0,mpr:mode==='cricket'&&st.darts?+(st.marks/st.darts*3).toFixed(2):null}})});
   store.set('games',L.slice(0,1500));piNet.op('game',{g:L[0]});try{G.abz=abzNeu(G.P.flatMap(p=>p.members||[p.id]))}catch(e){}}
 function migrateLog(){const H=store.get('hist',[]),rev=Object.fromEntries(Object.entries(MODES).map(([k,v])=>[v,k])),byN=n=>(users.find(u=>u.name===n)||{}).id||null;

@@ -2,20 +2,24 @@
 // Schalter mit data-cfg gibt es auf der Einstellungsseite und im Menü während des Spiels, beide zeigen denselben Wert
 const swUI=()=>{$$('[data-cfg]').forEach(e=>{e.checked=cfg[e.dataset.cfg]!==false});$$('[data-cfg=siren],[data-cfg=missAlarm]').forEach(e=>e.disabled=cfg.busse===false);const c=cfg.caller||'en';$('#callerSel').value=c;
   $$('#playCaller button').forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#playHue').classList.toggle('hide',!hue.c.user)};
-$$('[data-cfg]').forEach(e=>e.onchange=()=>{const k=e.dataset.cfg;cfg[k]=e.checked;saveCfg();swUI();if(k==='fx'){if(!e.checked){fxHide();$('#celeb').click()}link.send()}});
+// Eingabe ausblenden: die Kameras zählen, die Anzeige bekommt den ganzen Platz
+const inpUI=()=>{document.body.classList.toggle('noinp',cfg.inp===false);fit(true);if(G)miniBoard();cam.draw()},setInp=v=>{cfg.inp=v;saveCfg();swUI();inpUI()};
+$('#inpOff').onclick=()=>setInp(false);$('#inpOn').onclick=()=>setInp(true);$('#camOpen').onclick=()=>{$('#shPlay').classList.add('hide');$('.tabs [data-tab=cam]').click()};
+$$('[data-cfg]').forEach(e=>e.onchange=()=>{const k=e.dataset.cfg;cfg[k]=e.checked;saveCfg();swUI();if(k==='inp')inpUI();if(k==='fx'){if(!e.checked){fxHide();$('#celeb').click()}link.send()}});
 $('#playCaller').onclick=e=>{const b=e.target.closest('button');if(b)setCaller(b.dataset.c)};
 $('#playSet').addEventListener('click',()=>{swUI();const r=$('#playSet').getBoundingClientRect(),b=$('#shPlay .box'),up=r.top>innerHeight/2;
   b.style.cssText=`right:${Math.max(8,Math.min(innerWidth-r.right,innerWidth-368))}px;${up?`bottom:${innerHeight-r.top+8}px;max-height:${r.top-16}px`:`top:${r.bottom+8}px;max-height:${innerHeight-r.bottom-16}px`}`});
-window.addEventListener('resize',()=>$('#shPlay').classList.add('hide'));swUI();
+window.addEventListener('resize',()=>$('#shPlay').classList.add('hide'));swUI();inpUI();
 const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').textContent=v?'Kamerabild an':'Kamerabild aus';
   if(!v)setTimeout(()=>cam.draw(),50)};
 $('#camToggle').onclick=()=>setNoCam(!document.body.classList.contains('nocam'));setNoCam(store.get('nocam',false));
 // correct any dart of the current (or just finished) turn: undo back to it, enter the right value, replay the rest
 let editIdx=-1,editMul=1;
-$('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link.disp)return;const i=+sl.dataset.slot,hd=!G.turn.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:G.turn;if(!td[i])return;
+$('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link.disp)return;const i=+sl.dataset.slot,hd=!G.turn.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:G.turn,neu=!td[i];
+  if(neu&&(cfg.inp!==false||hd||G.bo||G.legOver!=null||isBot(thrId(G.P[G.cur]))))return; // ohne Eingabefeld: leeres Feld antippen trägt einen nicht erkannten Dart nach
   if(hd)G.hold.t=Date.now()+60000; // keep showing while editing
-  editIdx=i;editMul=1;
-  modal(`<h3>Dart ${i+1} korrigieren (jetzt: ${lbl(td[i])})</h3><div class="mul" id="emul"><button data-em="1" class="on">Single</button><button data-em="2" class="d">Double</button><button data-em="3" class="t">Triple</button></div>
+  editIdx=neu?-1:i;editMul=1;
+  modal(`<h3>${neu?`Dart ${G.turn.length+1} nachtragen`:`Dart ${i+1} korrigieren (jetzt: ${lbl(td[i])})`}</h3><div class="mul" id="emul"><button data-em="1" class="on">Single</button><button data-em="2" class="d">Double</button><button data-em="3" class="t">Triple</button></div>
     <div class="kp${G.cfg.mode==='cricket'?' crkp':''}" id="ekp">${G.cfg.mode==='cricket'?crKeys('data-en'):[...Array(20)].map((_,k)=>`<button data-en="${k+1}">${k+1}</button>`).join('')+'<button data-en="25">25</button><button data-en="50">Bull</button><button data-en="0" style="grid-column:span 3">Miss</button>'}</div>
     <div class="row"><button data-act="close">Abbrechen</button></div>`)};
 function replaceDart(i,nd){const hd=!G.turn.length&&G.hold?G.hold:null,cnt=(hd?hd.darts.length:G.turn.length)-i;if(cnt<=0)return;
@@ -27,7 +31,7 @@ function replaceDart(i,nd){const hd=!G.turn.length&&G.hold?G.hold:null,cnt=(hd?h
 $('#modBox').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-en]');if(!b)return;
   if(b.dataset.em){editMul=+b.dataset.em;$$('#emul button').forEach(x=>x.classList.toggle('on',x===b));return}
   let n=+b.dataset.en,m=editMul;if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
-  closeMod();replaceDart(editIdx,{n,m});if(G.hold)G.hold.t=Date.now();render();setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3100)});
+  closeMod();if(editIdx<0){addDart({n,m});return}replaceDart(editIdx,{n,m});if(G.hold)G.hold.t=Date.now();render();setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3100)});
 $('#quit').onclick=()=>modal(`<h3>Spiel beenden?</h3><p class="mute">Nicht beendete Spiele werden nicht in die Statistik übernommen.</p>${G?statRows():''}<div class="row"><button class="pri" data-act="home">Beenden</button><button data-act="close">Weiterspielen</button></div>`);
 function leaveGame(){saveHeat();closeMod();cam.wasLive=cam.wasLive||cam.live;cam.stopLive();G=null;link.send();lauf.jetzt();lauf.fertig()}
 $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='mod'&&!(G&&G.legOver!=null))closeMod();return}
@@ -45,6 +49,9 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='linkcancel'){link.sigClose();link.stopScan();if(!link.dc||link.dc.readyState!=='open')link.close();closeMod()}
   if(a==='laufWeg'){lauf.verwerfen();closeMod()}
   if(a==='laufNeu'){closeMod();newGame();show('game')}
+  if(a==='karNeu'){closeMod();karriere.play(karriere.offen)}
+  if(a==='karWeiter')karriere.weiter(+b.dataset.i);
+  if(a==='kar'){leaveGame();karriere.view()}
   if(a==='next')nextLeg();
   if(a==='undo')userUndo();
   if(a==='gstats'){gameStats();return}
@@ -74,7 +81,8 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
 $('#camScan').onclick=()=>cam.listCams(true);
 if(navigator.mediaDevices){navigator.mediaDevices.addEventListener?.('devicechange',()=>cam.listCams());cam.listCams()}
 $('#camSel').onchange=async e=>{store.set('camId',e.target.value);if(cam.live){cam.stopLive();await cam.startLive()}};
-const lay=()=>{document.body.classList.toggle('wide',innerWidth>=1000);document.body.classList.toggle('phone',innerWidth<=640)};window.addEventListener('resize',lay);lay();
+// phone = Handy hoch oder quer, quer = Handy im Querformat
+const lay=()=>{const c=document.body.classList,q=innerHeight<=500&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches;c.toggle('wide',innerWidth>=1000&&!q);c.toggle('phone',innerWidth<=640||q);c.toggle('quer',q);fit(true)};window.addEventListener('resize',lay);lay();
 $('#camLive').onclick=()=>{cam.wasLive=false;cam.live?cam.stopLive():cam.startLive()};
 $('#photoBtn').onclick=()=>$('#photo').click();
 $('#photoBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#photo').click()}};
