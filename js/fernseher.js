@@ -85,7 +85,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
     const nd=p.st.darts-(dran&&!D?G.turn.length:0); // die laufende Aufnahme zählt erst am Ende
     if(m==='x01')o.push(['Schnitt',nd?tvZ(p.st.pts/nd*3):'–']);else if(m==='cricket')o.push(['Marks pro Runde',tvZ(p.st.marks/Math.max(1,p.st.darts)*3)]);else if(m==='killer')o.push(['Zahl',p.kn],['Status',p.killer?'Killer':'kein Killer']);
     else if(m==='drill')o.push(['Quote',(p.legD?Math.round(p.sc/p.legD*100):0)+' %']);else if(m==='atc')o.push(['Darts',p.legD]);else if(m==='elim')o.push(['Noch',G.cfg.etarget-p.sc]);else o.push(['Darts',p.legD]);
-    if(dran&&!['atc','killer','drill'].includes(m)){if(D||!G.turn.length){if(p.last)o.push(['Letzte',p.last.score])}else o.push(['Aufnahme',turnScore()])}
+    if(dran&&!['atc','killer','drill'].includes(m)){if(D||!G.turn.length){if(p.last)o.push(['Letzte',chPlus(p.last.score)])}else o.push(['Aufnahme',chPlus(turnScore())])}
     if(+G.cfg.sets>0)o.push(['Sets',p.sets||0]);if(+G.cfg.legs>1)o.push(['Legs',+G.cfg.sets>0?p.sl||0:p.legs]);return o},
   // Ziele der nächsten Darts: {n,m}, m=0 heisst ganzes Feld, n='*' heisst alle Zahlen
   ziele(p){const m=G.cfg.mode,l=3-G.turn.length,w=(n,k)=>Array(l).fill({n,m:k});
@@ -94,7 +94,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
     if(m==='split'){const t=SPLIT[G.round-1];return t==='D'?w('*',2):t==='T'?w('*',3):w(t,0)}
     if(m==='killer'&&!p.killer)return w(p.kn,2);return[]},
   zName:z=>z.n==='*'?(z.m===2?'Double':'Triple'):z.n===25?(z.m===1?'25':'Bull'):z.m?kLbl(z.n,z.m):String(z.n),
-  scheibe(Z,D,neu){const st=(n,m)=>Z.some(z=>(z.n===n||z.n==='*'&&n!==25)&&(z.m===m||z.m===0)),c=(n,m,f)=>st(n,m)?'#f5c542':f;let s='<svg viewBox="-222 -222 444 444">';
+  scheibe(Z,D,neu,bs=[]){const st=(n,m)=>Z.some(z=>(z.n===n||z.n==='*'&&n!==25)&&(z.m===m||z.m===0)),c=(n,m,f)=>st(n,m)?'#f5c542':bs.includes(n)?'#c8202f':f;let s='<svg viewBox="-222 -222 444 444">';
     ORDER.forEach((n,i)=>{const a=i*18-9,b=a+18,d=i%2===0,f=d?'#1f2632':'#343d4c',t=d?'#7d2530':'#1f6b45',[x,y]=polar(197,i*18),h=Z.some(z=>z.n===n);
       s+=sector(R.bo,97,a,b,c(n,1,f))+sector(97,109,a,b,c(n,3,t))+sector(109,160,a,b,c(n,1,f))+sector(160,172,a,b,c(n,2,t))+`<text x="${x}" y="${y}" class="${h?'h':''}" text-anchor="middle" dominant-baseline="central">${n}</text>`});
     s+=`<circle r="${R.bo}" fill="${c(25,1,'#1f6b45')}"/><circle r="7" fill="${c(25,2,'#7d2530')}"/>`;
@@ -103,12 +103,12 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
   revier(){return `<div class="trv">${ATC.map(n=>{const f=(G.rv||{})[n],o=f&&f.o>=0,c=o?RVC[f.o%RVC.length]:'',v=o&&f.n>=3,at=v?Math.max(0,...Object.values(f.a||{})):0;return `<div style="${o?(v?`background:${c};border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${bu(n)}</b><i>${o?(v?(at?'⚔ '+at:''):'●'.repeat(f.n)+'○'.repeat(3-f.n)):''}</i></div>`}).join('')}</div>`},
   boss(){const B=G.boss,D=BOSSE[B.lv],ok=B.k>=B.need;return `<div class="tbo${B.rage?' rage':''}"><div class="tbn"><b class="fit">${D.n}</b><span data-i="boss" data-z="${B.hp}">${B.hp}</span></div><div class="tbb"><i style="width:${B.hp/B.max*100}%"></i></div>
     <div class="tbp">${bossSVG(D.c)}<div class="tbw${ok?' ok':''}"><small>${ok?'Abgewehrt':'Schwachstelle'}</small><b>${B.w}</b><small>${B.k} von ${B.need}</small></div></div><div class="tbh">${[...Array(B.hm)].map((_,i)=>`<i class="${i<B.h?'':'x'}">♥</i>`).join('')}</div></div>`},
-  karte(){const c=chK();return `<div class="tch${c.v?'':' tu'}">${chFeld().length?`<div class="tchb">${this.scheibe(chFeld().map(n=>({n,m:0})),[],-1)}</div>`:`<i>${c.i}</i>`}<b class="fit">${esc(c.n)}</b><p>${esc(chText())}</p><small>${chRest()}</small></div>`},
+  karte(){const c=chK();return `<div class="tch${c.v?'':' tu'}">${chFeld().length||chBoese().length?`<div class="tchb">${this.scheibe(chFeld().map(n=>({n,m:0})),[],-1,chBoese())}</div>`:`<i>${c.i}</i>`}<b class="fit">${esc(c.n)}</b><p>${esc(chText())}</p><small>${chRest()}</small></div>`},
   neueKarte(){const c=chK();return this.kopf('Neue Karte',this.rechtsOben())+`<div class="tcn${c.v?'':' tu'}"><i>${c.i}</i><b class="fit">${esc(c.n)}</b><p>${esc(G.ch.info||chText())}</p></div>`},
   /* v = Rückblick auf die gerade beendete Aufnahme {i: Spieler, D: Darts}, sonst der aktuelle Stand */
   male(v){if(G.legOver!=null&&!v){this.setze(this.sieg());return}
     const cur=v?v.i:G.cur,p=G.P[cur],D=v?v.D:G.turn,Z=v?[]:this.ziele(p),m=G.cfg.mode,W=G.P.map((_,k)=>(cur+k)%G.P.length).slice(1),n=W.length,md=!!G.md&&!v;
-    const f=[0,1,2].map(i=>{const d=D[i],z=Z[i-D.length];if(d)return`<div class="card g da"><b>${lbl(d)}</b><span>${d.bust?'Bust':d.v!=null?(d.v===val(d)?(d.v?'getroffen':'daneben'):'zählt '+d.v):d.n?'getroffen':tgMode()?'zählt nicht':'daneben'}</span></div>`;
+    const f=[0,1,2].map(i=>{const d=D[i],z=Z[i-D.length];if(d)return`<div class="card g da"><b>${lbl(d)}</b><span>${d.bust?'Bust':d.v!=null?(d.v===val(d)?(d.v?'getroffen':'daneben'):isChaos()&&d.v<0?-d.v+' dazu':'zählt '+d.v):d.n?'getroffen':tgMode()?'zählt nicht':'daneben'}</span></div>`;
       return z?`<div class="card g ${i===D.length?'au':''}"><b class="fit">${this.zName(z)}</b><span>${i===D.length?'nächster Dart':'danach'}</span></div>`:'<div class="card g leer"></div>'}).join('');
     const w=this.wert(p,cur),ww=k=>{const q=G.P[k],x=this.wert(q,k),s=this.werte(q,k,false);return `<div class="card tw${m==='killer'&&q.lives<=0?' raus':''}"><b class="fit">${this.name(q)}</b><span>${s.filter(x=>x[0]!=='Status').slice(0,1).concat(s.filter(x=>x[0]==='Legs'||x[0]==='Sets')).map(x=>x[0]+' '+x[1]).join(' · ')}</span><b class="z"${x[1]!=null?` data-i="${k}" data-z="${x[1]}"`:''}>${x[0]}</b></div>`};
     const zl=Z.length?[Z[0]]:m==='killer'&&!v?G.P.filter(o=>o!==p&&o.lives>0).map(o=>({n:o.kn,m:2})):[];
