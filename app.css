@@ -875,7 +875,8 @@ body.phone #piCam{order:9;flex:1 1 50%;overflow:hidden;text-overflow:ellipsis;wh
 body.phone #pcs{gap:6px;padding:0;margin:0 0 6px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
 body.phone #pcs[data-n="1"]{grid-template-columns:minmax(0,1fr)}
 body.phone #pcs[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
-body.phone #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]),body.phone:not([data-d="0"]) #pcs[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.phone #pcs:is([data-n="5"],[data-n="6"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+body.phone #pcs:is([data-n="7"],[data-n="8"]),body.phone:not([data-d="0"]) #pcs[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 body.phone #pcs .pc{padding:5px 9px;border-radius:14px}
 body.phone #pcs .nm{flex-wrap:nowrap;align-items:center;line-height:1.3}
 body.phone #pcs .nm>span:first-child,body.phone #pcs .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1002,9 +1003,12 @@ body.wide.noinp:not(.disp) #gl{align-self:stretch}
 /* mit Tafel in der Mitte (Cricket, Revier, Boss): Spieler nebeneinander, Tafel gross */
 body.noinp:not(.disp)[data-scr=game] #gl[data-t=gross] #crk{flex:2.2 1 0;min-height:0;max-height:none;container-type:size;display:flex;flex-direction:column;margin-bottom:6px}
 body.noinp:not(.disp,.quer) #gl[data-t=gross] #pcs:is([data-n="2"],[data-n="3"],[data-n="4"]){grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-body.noinp:not(.disp,.quer) #gl[data-t=gross] #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.noinp:not(.disp,.quer) #gl[data-t=gross] #pcs:is([data-n="5"],[data-n="6"]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.noinp:not(.disp,.quer) #gl[data-t=gross] #pcs:is([data-n="7"],[data-n="8"]){grid-template-columns:repeat(4,minmax(0,1fr))!important}
 body.noinp:not(.disp) #gl[data-t=gross] #pcs:not([data-n="1"]) .pc{padding:4px 8px!important}
 body.noinp:not(.disp) #gl[data-t=gross] #pcs:not([data-n="1"],[data-n="2"]) .lt{display:none}
+/* ab 3 Spielern bekommt der Name die ganze Breite, Sets und Legs stehen unten rechts neben der Zahl */
+body.noinp:not(.disp)[data-scr=game] #gl[data-t=gross] #pcs:not([data-n="1"],[data-n="2"]) .lgs{position:absolute;top:auto;right:6px;bottom:4px}
 body.noinp:not(.disp)[data-scr=game] #crk>.scroll{flex:1;min-height:0;margin:0;overflow:visible;display:flex}
 body.noinp:not(.disp)[data-scr=game] #crk .cricket{height:100%}
 body.noinp:not(.disp)[data-scr=game] #crk .cricket :is(td,th){height:12.5%;padding:0 2px;font-size:min(9cqh,8cqw);line-height:1}
@@ -1066,3 +1070,23 @@ body.phone:not(.noinp):is([data-d="2"],[data-d="3"],[data-d="4"]) #chaos i{font-
 body.phone:not(.noinp):is([data-d="2"],[data-d="3"],[data-d="4"]) #chaos b{font-size:14px;line-height:14px}
 body.phone:not(.noinp):is([data-d="2"],[data-d="3"],[data-d="4"]) #chaos span{font-size:11px;line-height:11px}
 body.phone:not(.noinp):is([data-d="2"],[data-d="3"],[data-d="4"]) #chaos small{display:none}
+
+/* v59: mehr als 2 Spieler und Doppel am Handy */
+body.phone #pcs .mem{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.phone #pcs .und,body.phone #pcs .mem .elo{display:none}
+body.phone[data-scr=game] #gl #pcs:has(.mem) .lgs{position:absolute;top:auto;right:8px;bottom:6px}
+body.phone #pcs:has(.mem)[data-n="4"] .pf{display:none}
+body.phone #pcs:has(.mem)[data-n="4"] .mem{font-size:13px;letter-spacing:-.01em}
+body.phone #gl[data-m=cricket] #pcs#pcs:has(.mem) .lt{display:none}
+body.phone.noinp[data-scr=game] #pcs#pcs:has(.mem) .nm{font-size:clamp(13px,min(10cqh,9cqw),28px);line-height:1.15}
+body.phone.noinp[data-scr=game] #gl #pcs#pcs:has(.mem) .big{font-size:min(46cqh,calc(165cqw / var(--z)))!important}
+@container (max-height:100px){body.phone.noinp[data-scr=game] #gl #pcs#pcs:has(.mem) .lt{display:none}}
+@container (max-height:80px){body.phone.noinp[data-scr=game] #gl #pcs#pcs:has(.mem) .big{font-size:36cqh!important}}
+body.phone:is([data-d="2"],[data-d="3"],[data-d="4"]):not(.noinp) #pcs .mem{line-height:1.15;font-size:13px}
+body.phone #crk .cricket:has(th:nth-child(7)) th{font-size:11px;letter-spacing:-.01em;padding:0}
+body.phone #crk .cricket:has(th:nth-child(8)) th{font-size:10px}
+body.phone #crk .cricket:has(th:nth-child(7)) :is(td,th):first-child{width:11%}
+body.phone.noinp[data-scr=game] #crk .cricket:has(th:nth-child(7)) td{font-size:min(9cqh,6.4cqw)}
+body.phone.noinp[data-scr=game] #crk .cricket:has(th:nth-child(7)) th{font-size:11px}
+body.phone.noinp[data-scr=game] #crk .cricket:has(th:nth-child(8)) th{font-size:10px}
+body.phone #pcs:has(.mem) .x2{display:none}
