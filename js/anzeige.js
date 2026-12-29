@@ -1,6 +1,7 @@
 /* Startseite, Spielstand, Fenster */
 /* ---------- Rendering ---------- */
 function sumHome(){const m=cfg.mode,tx=id=>{const e=$('#'+id);return e.selectedIndex<0?'':e.options[e.selectedIndex].text},legs=+cfg.legs,a=[];
+  if(m==='karriere'){$('#sumT').textContent='Karriere';$('#sumS').textContent=karriere.kurz();return}
   if(m==='x01'){a.push(tx('out'));if(+cfg.din)a.push('Double In')}
   else if(m==='shanghai'||m==='high')a.push((+cfg.rounds[m])+' Runden');else if(m==='elim')a.push('Ziel '+cfg.etarget);else if(m==='killer')a.push(cfg.lives+' Leben');
   else if(m==='revier')a.push(cfg.fields+' Felder zum Sieg');else if(m==='boss')a.push('Stufe '+tx('bossLv'));else if(m==='drill')a.push('Ziel '+tx('dtarget'),tx('dmin'));
@@ -8,17 +9,19 @@ function sumHome(){const m=cfg.mode,tx=id=>{const e=$('#'+id);return e.selectedI
   if(m==='chaos')a.unshift('Start '+cfg.start,tx('chd').replace(/^J/,'neue Karte j').replace(/^A/,'neue Karte a'));
   $('#sumT').textContent=m==='x01'?cfg.start:MODES[m];$('#sumS').textContent=a.filter(Boolean).join(', ');
   $('#sumO').textContent=[cfg.rnd?'Zufällig':'Wie angetippt',m==='boss'?'alle gemeinsam':cfg.team?'Doppel 2 gegen 2':'jeder für sich',cfg.bulloff&&m!=='boss'?'mit Bull-Off':''].filter(Boolean).join(', ')}
-function renderHome(){
+function renderHome(){const kar=cfg.mode==='karriere';
   $('#modeSel').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${cfg.mode===k?'selected':''}>${v}</option>`).join('');
   $('#x01opt').classList.toggle('hide',cfg.mode!=='x01'&&cfg.mode!=='chaos');for(const k of['out','din'])$('#'+k).parentElement.classList.toggle('hide',cfg.mode==='chaos');$('#chOpt').classList.toggle('hide',cfg.mode!=='chaos');$('#chd').value=cfg.chd||2;
   const ro=cfg.mode==='shanghai'?[7,10,20]:cfg.mode==='high'?[5,7,10,15,20]:null;
   $('#rndOpt').classList.toggle('hide',!ro);
   if(ro){$('#rounds').innerHTML=ro.map(r=>`<option ${+cfg.rounds[cfg.mode]===r?'selected':''}>${r}</option>`).join('')}
-  $('#elimOpt').classList.toggle('hide',cfg.mode!=='elim');$('#killOpt').classList.toggle('hide',cfg.mode!=='killer');$('#rvOpt').classList.toggle('hide',cfg.mode!=='revier');$('#drOpt').classList.toggle('hide',cfg.mode!=='drill');$('#bossOpt').classList.toggle('hide',cfg.mode!=='boss');for(const k of['sets','legs'])$('#'+k).parentElement.classList.toggle('hide',cfg.mode==='boss');$('#bossLv').value=cfg.boss||'mid';$('#dtarget').value=cfg.dtarget||16;$('#dmin').value=cfg.dmin||5;$('#fields').value=cfg.fields;$('#rnd').checked=!!cfg.rnd;
+  $('#elimOpt').classList.toggle('hide',cfg.mode!=='elim');$('#killOpt').classList.toggle('hide',cfg.mode!=='killer');$('#rvOpt').classList.toggle('hide',cfg.mode!=='revier');$('#drOpt').classList.toggle('hide',cfg.mode!=='drill');$('#bossOpt').classList.toggle('hide',cfg.mode!=='boss');for(const k of['sets','legs'])$('#'+k).parentElement.classList.toggle('hide',cfg.mode==='boss'||kar);
+  $('#karOpt').classList.toggle('hide',!kar);if(kar)$('#karLv').value=karriere.stufe(karriere.wer());for(const k of['karBtn','tourBtn'])$('#'+k).classList.toggle('hide',kar!==(k==='karBtn'));
+  for(const e of $$('.nokar'))e.classList.toggle('hide',kar);$('#plusU').textContent=kar?'+ Neuer Spieler':'+ Neuer Spieler, Gast oder Bot';$('#werT').textContent=kar?'Du spielst allein gegen Bots':'Reihenfolge = Wurfreihenfolge';$('#bossLv').value=cfg.boss||'mid';$('#dtarget').value=cfg.dtarget||16;$('#dmin').value=cfg.dmin||5;$('#fields').value=cfg.fields;$('#rnd').checked=!!cfg.rnd;
   $('#rules').textContent=RULES[cfg.mode];
   $('#start').value=cfg.start;$('#out').value=cfg.out;$('#din').value=cfg.din;$('#legs').value=cfg.legs;$('#sets').value=cfg.sets||0;$('#legsLab').textContent=+cfg.sets>0?'Legs pro Set (First to)':'Legs zum Sieg';$('#team').checked=!!cfg.team;$('#bulloff').checked=!!cfg.bulloff;$('#etarget').value=cfg.etarget;$('#lives').value=cfg.lives;
-  $('#ulist').innerHTML=(users.length?users.map(u=>{const k=cfg.players.indexOf(u.id);return `<button data-u="${u.id}" class="${k>=0?'on':''}">${k>=0&&!cfg.rnd?(k+1)+'. ':''}${esc(u.name)}</button>`}).join(''):'<span class="mute">Noch keine Spieler. Lege mit dem Knopf darunter den ersten an.</span>')+cfg.players.filter(isGuest).map(id=>`<button data-u="${id}" class="on bot" title="Gast: zählt nicht in der Statistik. Antippen zum Entfernen">${cfg.rnd?'':(cfg.players.indexOf(id)+1)+'. '}👤 ${uname0(id)} ✕</button>`).join('')+cfg.players.filter(isBot).map(id=>`<button data-u="${id}" class="on bot" title="Antippen zum Entfernen">${cfg.rnd?'':(cfg.players.indexOf(id)+1)+'. '}🤖 ${botLvl(id).n} ✕</button>`).join('');
-  sumHome();karriere.ui();
+  $('#ulist').innerHTML=(users.length?users.map(u=>{const k=kar?(u.id===karriere.wer()?0:-1):cfg.players.indexOf(u.id);return `<button data-u="${u.id}" class="${k>=0?'on':''}">${k>=0&&!cfg.rnd&&!kar?(k+1)+'. ':''}${esc(u.name)}</button>`}).join(''):'<span class="mute">Noch keine Spieler. Lege mit dem Knopf darunter den ersten an.</span>')+(kar?'':cfg.players.filter(isGuest).map(id=>`<button data-u="${id}" class="on bot" title="Gast: zählt nicht in der Statistik. Antippen zum Entfernen">${cfg.rnd?'':(cfg.players.indexOf(id)+1)+'. '}👤 ${uname0(id)} ✕</button>`).join('')+cfg.players.filter(isBot).map(id=>`<button data-u="${id}" class="on bot" title="Antippen zum Entfernen">${cfg.rnd?'':(cfg.players.indexOf(id)+1)+'. '}🤖 ${botLvl(id).n} ✕</button>`).join(''));
+  sumHome();if(kar){const w=karriere.wer();$('#go').disabled=!w;$('#go').textContent=w?'Spiel starten':'Spieler anlegen';return}
   const need=cfg.mode==='killer'||cfg.mode==='elim'?2:1;
   $('#go').disabled=cfg.players.length<need;
   $('#go').textContent=cfg.players.length<need?(need===2?'Mindestens 2 Spieler wählen':'Spieler wählen'):'Spiel starten';
@@ -64,6 +67,7 @@ function render(){
     $('#crk').innerHTML=`<div class="lab">Reviere</div><div class="rv">${ATC.map(n=>{const f=(G.rv||{})[n],c=f&&f.o>=0?RVC[f.o%RVC.length]:'';const full=f&&f.n>=3;
       return `<div class="rvf" style="${c?(full?`background:${c};color:#fff;border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${bu(n)}</b><i>${f&&f.o>=0?(full?Object.entries(f.a||{}).filter(([,v])=>v>0).map(([x,v])=>`<span style="color:${RVC[x%RVC.length]};background:#fff;border-radius:4px;padding:0 2px">⚔${v}</span>`).join(' ')||'●●●':'●'.repeat(f.n)+'○'.repeat(3-f.n)):''}</i></div>`}).join('')}</div>`;
   }else if(mode==='boss')bossRender();else if(mode==='chaos')chaosRender();else $('#crk').innerHTML='';
+  const hf=chFeld();$$('#kp [data-n]').forEach(b=>b.classList.toggle('heiss',hf.includes(+b.dataset.n)));
   // gross = Tafel, die sich den Platz mit den Spielern teilt, zeile = schmale Zeile darüber
   $('#gl').dataset.t=!$('#crk').firstChild?'':['cricket','revier','boss'].includes(mode)?'gross':'zeile';
   const t=G.turn;

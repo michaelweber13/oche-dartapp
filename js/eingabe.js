@@ -46,7 +46,7 @@ const wake={lock:null,want:false,
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wake.want)wake.set(true)});
 let mbBase='';
 function miniBoard(){const e=$('#miniB');if(!e||!G||!e.offsetParent)return;const H=hitDarts();if(!mbBase)mbBase=boardSVG('mb');
-  const cols=['#4dabf7','#f5c542','#ffffff'];let g='';
+  const cols=['#4dabf7','#f5c542','#ffffff'];let g=chFeld().map(n=>{const a=ORDER.indexOf(n)*18,q=(w,r)=>[r*Math.sin(w*Math.PI/180),-r*Math.cos(w*Math.PI/180)].map(v=>v.toFixed(1)).join(' ');return `<path d="M${q(a-9,16)}L${q(a-9,170)}A170 170 0 0 1 ${q(a+9,170)}L${q(a+9,16)}Z" fill="#f5c542" fill-opacity=".55"/>`}).join('');
   if(H)H.darts.forEach((d,i)=>{const[x,y]=dartPos(d,i);g+=`<g transform="translate(${x.toFixed(1)} ${(-y).toFixed(1)})"><circle r="11" fill="${cols[i%3]}" stroke="#0a0d12" stroke-width="3"/><text y="1" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed" font-weight="800" font-size="15" fill="#0a0d12">${i+1}</text></g>`});
   e.innerHTML=mbBase.replace('<g id="mbM"></g>',`<g id="mbM">${g}</g>`)}
 function dartPos(d,k){if(d.bp)return d.bp;const h=(((d.n*7+d.m*13+k*31)*9301+49297)%233280)/233280;

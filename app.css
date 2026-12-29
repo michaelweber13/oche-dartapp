@@ -1090,3 +1090,11 @@ body.phone.noinp[data-scr=game] #crk .cricket:has(th:nth-child(7)) td{font-size:
 body.phone.noinp[data-scr=game] #crk .cricket:has(th:nth-child(7)) th{font-size:11px}
 body.phone.noinp[data-scr=game] #crk .cricket:has(th:nth-child(8)) th{font-size:10px}
 body.phone #pcs:has(.mem) .x2{display:none}
+
+/* Chaos: Zahlen, die gerade mehr zählen */
+#kp button.heiss{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.karN{font:800 26px/1.2 "Barlow Condensed",sans-serif;align-self:center}
+#tv .tch:has(.tchb){gap:12px}
+#tv .tchb svg{display:block;width:330px;height:330px}
+/* Laptop ohne Eingabe: die Scheibe füllt die rechte Hälfte auch dann, wenn links eine schmale Zeile steht */
+@media(min-width:760px) and (min-aspect-ratio:5/4){body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl#gl[data-t=zeile]:not(:has(#crk:empty)) #miniB{display:grid!important}}

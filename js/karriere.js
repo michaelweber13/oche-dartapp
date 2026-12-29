@@ -43,7 +43,7 @@ const karriere={offen:null,
   stufe(id){const g=gamesLog().find(g=>g.kar&&g.pl.some(p=>p.id===id)),w=(cfg.karL||{})[id]||g&&g.kar.lv;if(KLV[w])return w;const s=store.get('stats',{})[id],a=s&&s.x01d?s.pts/s.x01d*3:0;return a>=50?'p':a>=33?'v':'h'},
   view(){const id=this.wer(),e=$('#karBox');show('karriere');if(!id){e.innerHTML='<p class="mute">Lege zuerst auf der Startseite einen Spieler an.</p>';return}
     const lv=this.stufe(id),T=karStand(id,lv),N=GEGNER.length;
-    e.innerHTML=`<div class="karK"><label><span class="lab">Spieler</span><select id="karU">${users.map(u=>`<option value="${esc(u.id)}" ${u.id===id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label><div><span class="lab">Schwierigkeit</span><div class="seg">${Object.entries(KLV).map(([k,v])=>`<button data-klv="${k}" class="${k===lv?'on':''}" aria-pressed="${k===lv}">${v.l}</button>`).join('')}</div></div></div>
+    e.innerHTML=`<div class="karK"><b class="karN">${esc(uname(id))}</b><div><span class="lab">Schwierigkeit</span><div class="seg">${Object.entries(KLV).map(([k,v])=>`<button data-klv="${k}" class="${k===lv?'on':''}" aria-pressed="${k===lv}">${v.l}</button>`).join('')}</div></div></div>
       <p class="mute karS">${T.n>=N?'👑 Weltmeister!':`${T.n} von ${N} Gegnern besiegt`} · ${T.st} von ${2*N} Sternen</p>
       ${LIGEN.map((L,l)=>{const zu=l*3>T.n;return `<div class="panel karL${zu?' zu':''}"><h3>${L.i} ${L.n}${zu?' <small class="mute">🔒</small>':''}</h3>${zu?'':[0,1,2].map(k=>{const i=l*3+k,g=GEGNER[i],s=T.S[i],jetzt=i===T.n,sperr=i>T.n;return `<div class="karG${jetzt?' jetzt':''}${sperr?' zu':''}"><div><b>${esc(g.n)}</b><small>${MACKEN[g.m][0]}</small>${sperr?'':`<small>${karForm(karSpiel(lv,i))}</small><small class="bo">★ Bonus: ${karBonus(lv,i).t}</small>`}</div><div>${sperr?'🔒':(s?karSterne(s):'')+`<button data-kar="${i}" class="${jetzt?'pri':''}">${jetzt?'Spielen':'Nochmal'}</button>`}</div></div>`}).join('')}</div>`}).join('')}`;
     const j=e.querySelector('.jetzt');if(j&&T.n>2)j.scrollIntoView({block:'center'})},
@@ -54,7 +54,10 @@ const karriere={offen:null,
   ende(){const r=karErgebnis(),n=r.i+1,auf=r.s&&n%3===0;return{r,h:r.s?`<p>${karSterne(r.s)} ${r.s===2?'Bonusziel geschafft!':'Bonusziel verpasst: '+karBonus(r.lv,r.i).t}</p>${n===GEGNER.length?'<p><b>👑 Du bist Weltmeister!</b></p>':auf?`<p><b>${LIGEN[n/3].i} Aufstieg: ${LIGEN[n/3].n}</b></p>`:''}`:'<p>Nicht schlimm, du kannst es gleich nochmal versuchen.</p>',
     b:(r.s&&n<GEGNER.length?`<button class="pri" data-act="karWeiter" data-i="${n}">Nächster: ${esc(GEGNER[n].n)}</button>`:'')+`<button class="${r.s?'':'pri'}" data-act="karWeiter" data-i="${r.i}">Nochmal</button><button data-act="kar">Karriere</button><button data-act="gstats">📊 Spielstatistik</button>`}},
   weiter(i){const p=G.P.find(x=>!isKar(x.id)).id,lv=G.cfg.kar.lv;closeMod();this.play(i,p,lv)},
-  ui(){const e=$('#karSt');if(!e)return;const id=this.wer();if(!id){e.textContent='Allein von der Beiz bis zur WM';return}const lv=this.stufe(id),T=karStand(id,lv);e.textContent=T.n>=GEGNER.length?`${uname(id)}: Weltmeister 👑`:T.n?`${uname(id)}: ${LIGEN[Math.floor(T.n/3)].n}, Gegner ${T.n+1} von ${GEGNER.length}`:'Allein von der Beiz bis zur WM'}};
+  setStufe(lv){cfg.karL={...cfg.karL,[this.wer()]:lv};saveCfg()},
+  // Startseite: nächster Gegner, nach dem Titel die Übersicht
+  stand(){const id=this.wer();if(!id)return null;const lv=this.stufe(id);return{lv,n:karStand(id,lv).n}},
+  kurz(){const t=this.stand();return!t?'Allein von der Beiz bis zur WM':KLV[t.lv].l+', '+(t.n>=GEGNER.length?'Weltmeister 👑':`${LIGEN[Math.floor(t.n/3)].n}, Gegner ${t.n+1} von ${GEGNER.length}: ${GEGNER[t.n].n}`)},
+  start(){const t=this.stand();if(!t)return;if(t.n>=GEGNER.length)this.view();else this.frage(t.n)}};
 $('#karBtn').onclick=()=>karriere.view();$('#karBack').onclick=()=>{renderHome();show('home')};
-$('#karBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.klv){cfg.karL={...cfg.karL,[karriere.wer()]:b.dataset.klv};saveCfg();karriere.view()}else if(b.dataset.kar)karriere.frage(+b.dataset.kar)});
-$('#karBox').addEventListener('change',e=>{if(e.target.id==='karU'){cfg.karU=e.target.value;saveCfg();karriere.view()}});
+$('#karBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.klv){karriere.setStufe(b.dataset.klv);karriere.view()}else if(b.dataset.kar)karriere.frage(+b.dataset.kar)});
