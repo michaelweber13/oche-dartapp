@@ -32,7 +32,7 @@ const caller={
     if(isBoss()&&G.legOver!=null){this.call(G.boss.win?'bosswin':'bosslose');return}
     if(G.legOver!=null){const w=G.P[G.legOver];if(!de&&this.play([G.over?'match':'leg']))return;
       this.say(de?(G.over?`Spiel, Satz und Sieg: ${w.name}!`:`Leg für ${w.name}!`):(G.over?'Game shot, and the match!':'Game shot, and the leg!'));return}
-    if(!p.last)return;const bust=p.last.darts.some(d=>d.bust),sc=p.last.score,scoring=mode==='x01'||SCORE_MODES.includes(mode);
+    if(!p.last)return;const bust=p.last.darts.some(d=>d.bust),sc=p.last.score,scoring=mode==='x01'||mode==='chaos'||SCORE_MODES.includes(mode);
     const nx=G.P[G.cur],req=mode==='x01'&&nx&&nx.rem<=170&&nx.rem>1&&nx.inn&&checkout(nx.rem,3,G.cfg.out)?nx.rem:0;
     const keys=[];if(scoring){if(bust||sc===0)keys.push('s0');else if(sc>0&&sc<=180)keys.push('s'+sc)}if(G.md)keys.push('md2');if(req)keys.push('r'+req);if(isBoss()){if(G.boss.rn)keys.push('bossrage');if(G.cur===G.starter&&G.boss.ev==='hit')keys.push('bosshit')}
     if(!de&&keys.length){setTimeout(()=>{this.play(keys)||this.fallback(keys)},300);return}
@@ -51,12 +51,13 @@ function highInfo(p){const m=G.cfg.mode;
   if(m==='x01')return p.rem<=170&&checkout(p.rem,3,G.cfg.out)?`Noch ${p.rem}: Finish möglich!`:`Noch ${p.rem} Punkte`;
   if(m==='elim')return `Noch ${G.cfg.etarget-p.sc} bis ${G.cfg.etarget}`;
   if(m==='boss')return `${BOSSE[G.boss.lv].n} hat noch ${G.boss.hp} Leben`;
+  if(m==='chaos')return `Noch ${p.rem} Punkte`;
   return `Jetzt ${p.sc} Punkte`}
 function celebCheck(pi){const p=G.P[pi];
   if(G.legOver!=null){if(isBoss()){if(G.boss.win)setTimeout(()=>celebrate('win','Sieg!',`${BOSSE[G.boss.lv].n} ist besiegt!`),250);return}
-    const w=G.P[G.legOver],t=G.over?'gewinnt das Spiel!':'gewinnt das Leg!';setTimeout(()=>celebrate('win',w.name,t),250);return}
+    const w=G.P[G.legOver],t=G.over&&G.cfg.kar&&G.cfg.kar.i===GEGNER.length-1&&!isKar(w.id)?'ist Weltmeister!':G.over?'gewinnt das Spiel!':'gewinnt das Leg!';setTimeout(()=>celebrate('win',w.name,t),250);return}
   const sc=p.last&&typeof p.last.score==='number'&&!p.last.darts.some(d=>d.bust)?p.last.score:0;
-  if(sc>=120&&(G.cfg.mode==='x01'||SCORE_MODES.includes(G.cfg.mode))){const a=[sc>=180?'max':'high',String(sc),highLob(sc,p.name),highInfo(p)];setTimeout(()=>celebrate(...a),1400)}}
+  if(sc>=120&&(['x01','chaos'].includes(G.cfg.mode)||SCORE_MODES.includes(G.cfg.mode))){const a=[sc>=180?'max':'high',String(sc),highLob(sc,p.name),highInfo(p)];setTimeout(()=>celebrate(...a),1400)}}
 function celebrate(kind,big,sub,info=''){const o=$('#celeb');if(!o)return;const scr=document.body.dataset.scr;if(scr!=='game'&&!(scr==='tour'&&kind==='win'))return;fxHide();clearTimeout(celT);cancelAnimationFrame(celRaf);
   o.className='c-'+kind;o.querySelector('.cico').textContent=kind==='win'?'🏆':kind==='max'?'🔥':'🎯';
   o.querySelector('.cbig').textContent=big;o.querySelector('.csub').textContent=sub;o.querySelector('.cinf').textContent=info;

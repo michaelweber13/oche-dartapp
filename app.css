@@ -834,3 +834,44 @@ body.tvan main,body.tvan #tvT,body.tvan #hitFx{display:none!important}
 /* Fernseher wach halten (js/wach.js): das Video liegt bildschirmfüllend hinter dem Hintergrund */
 #wachV{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
 #wachH{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);z-index:70;padding:1.2vh 2vw;border-radius:12px;background:var(--gold);color:#14110a;font-size:clamp(16px,3vh,34px);font-weight:600;text-align:center}
+/* Chaos-Modus: Karte über den Spielern und am Fernseher */
+#chaos{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px;margin-bottom:8px;border:2px solid var(--gold);border-radius:14px;background:linear-gradient(90deg,#3a2f12,var(--card))}
+#chaos.tu{border-color:#a77bff;background:linear-gradient(90deg,#2b2044,var(--card))}
+#chaos i{font:normal clamp(28px,5vh,46px)/1 sans-serif}
+#chaos div{min-width:0}
+#chaos b{display:block;font:800 clamp(20px,3vh,30px)/1.1 "Barlow Condensed",sans-serif}
+#chaos span{display:block;font-size:clamp(14px,2vh,18px);line-height:1.25}
+#chaos small{color:var(--mute);white-space:nowrap}
+#chaos.neu{animation:chneu .7s cubic-bezier(.2,.7,.3,1)}
+@keyframes chneu{from{opacity:0;transform:perspective(700px) rotateX(90deg)}}
+.slot .chv{margin-left:6px;font-size:.6em;color:var(--gold)}
+#tv .tch,#tv .tcn{display:grid;justify-items:center;align-content:center;gap:34px;width:100%;text-align:center}
+#tv .tch i,#tv .tcn i{font:normal 170px/1 sans-serif}
+#tv .tch b{font-size:92px;max-width:100%;color:var(--gold)}
+#tv .tch p,#tv .tcn p{margin:0;font:600 46px/1.25 Barlow;color:var(--ink)}
+#tv .tch small{font-size:36px;color:#a3adbd}
+#tv .tcn{position:absolute;left:60px;top:190px;width:1800px;height:720px}
+#tv .tcn i{font-size:260px}
+#tv .tcn b{font-size:190px;max-width:100%;color:var(--gold)}
+#tv .tcn p{font-size:64px}
+#tv .tu b{color:#b996ff}
+#tv .dreh .tcn i{animation:tvdreh .9s cubic-bezier(.2,.7,.3,1) both}
+#tv .dreh .tcn b,#tv .dreh .tcn p{animation:tvein .5s .35s ease-out both}
+/* Karriere */
+#karBox{display:grid;gap:12px;max-width:760px;margin:0 auto}
+.karK{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;align-items:end}
+.karK select{width:100%}
+.karS{margin:0;font-weight:600}
+.karL h3{margin:0}
+.karL.zu{opacity:.55;padding:10px 14px}
+.karG{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.karG b{font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.karG small{display:block;color:var(--mute);line-height:1.4}
+.karG .bo{color:var(--gold)}
+.karG>div:last-child{display:grid;justify-items:end;gap:6px}
+.karG.jetzt{border:2px solid var(--red);border-radius:14px;padding:12px}
+.karG.zu{opacity:.5}
+.kst{font-size:20px;letter-spacing:.05em}
+.kst i{font-style:normal;color:#4a5466}
+.kst .an{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){#chaos.neu{animation:none}}

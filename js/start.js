@@ -10,7 +10,7 @@ $('#home').addEventListener('click',e=>{
   if(b.dataset.u){const k=cfg.players.indexOf(b.dataset.u);if(k>=0)cfg.players.splice(k,1);else if(cfg.players.length<8)cfg.players.push(b.dataset.u);saveCfg();renderHome()}
 });
 $('#home').addEventListener('change',e=>{const t=e.target;
-  if(['start','din','legs','etarget','lives','fields','sets','dtarget','dmin'].includes(t.id)){cfg[t.id]=+t.value;if(t.id==='sets')renderHome()}
+  if(['start','din','legs','etarget','lives','fields','sets','dtarget','dmin','chd'].includes(t.id)){cfg[t.id]=+t.value;if(t.id==='sets')renderHome()}
   if(t.id==='team'||t.id==='bulloff'){cfg[t.id]=t.checked;renderHome()}
   if(t.id==='out')cfg.out=t.value;
   if(t.id==='bossLv')cfg.boss=t.value;

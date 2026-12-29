@@ -27,7 +27,7 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
       users=S.users;store.set('users',users);store.set('games',S.games.slice(0,1500));for(const k of['hist','heat','dbl','kasse','stats','gdel'])store.set(k,S[k]);
       cfg=PiSync.remap(cfg,S.alias);cfg.players=[...new Set(cfg.players)].filter(id=>noTrack(id)||users.some(u=>u.id===id));saveCfg();
       const t=store.get('tour',null);if(t)store.set('tour',PiSync.remap(t,S.alias));if(G)G=PiSync.remap(G,S.alias);recC=null}finally{this.applying=false}
-    const sc=document.body.dataset.scr;if(sc==='stats')renderStats();else if(sc!=='game'&&sc!=='tour'&&!['newU'].includes((document.activeElement||{}).id))renderHome()},
+    const sc=document.body.dataset.scr;if(sc==='stats')renderStats();else if(sc==='karriere')karriere.view();else if(sc!=='game'&&sc!=='tour'&&!['newU'].includes((document.activeElement||{}).id))renderHome()},
   /* --- Verbindung --- */
   async start(){if(this.tv){document.body.classList.add('disp','pitv');link.role='display';link.disp=true;this.tvIdle()}
     if(!this.can())return;if(!this.st&&!this.tv){try{const r=await fetch('/api/info',{cache:'no-store'});const j=await r.json();if(j.app!=='oche-pi')return}catch(e){return}await this.first()}

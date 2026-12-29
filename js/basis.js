@@ -67,10 +67,11 @@ const ringR=()=>(+cfg.ringR||32)*10;
 const isBot=id=>typeof id==='string'&&id.startsWith('bot:');
 const isGuest=id=>typeof id==='string'&&id.startsWith('guest:'),noTrack=id=>isBot(id)||isGuest(id);
 const favOf=id=>(users.find(u=>u.id===id)||{}).fav||0;
-const botLvl=id=>BOTS[id.split(':')[1]]||BOTS.mid;
+const botLvl=id=>isKar(id)?karBot(id):BOTS[id.split(':')[1]]||BOTS.mid;
 function aimPt(t){if(t.n===25)return[0,t.m===2?0:11];if(t.n===0)return[0,0];const i=ORDER.indexOf(t.n),a=i*18*Math.PI/180,r=t.m===3?103:t.m===2?166:(t.inner?60:135);return[r*Math.sin(a),r*Math.cos(a)]}
 function botTarget(){
   const p=G.P[G.cur],mode=G.cfg.mode,left=3-G.turn.length,T=(n,m)=>({n,m});
+  if(mode==='chaos')return chaosZiel();
   if(mode==='x01'){if(!p.inn)return T(20,2);const r=p.rem;
     if(r<=170){const co=checkout(r,left,G.cfg.out);if(co)return co[0]}
     if(r>60)return T(20,3);
@@ -109,7 +110,7 @@ let botT=null;
 function botTick(){
   if(botT||!G||G.over||G.legOver!=null||link.disp)return;const p=G.P[G.cur];if(!p||!isBot(thrId(p)))return;
   botT=setTimeout(()=>{botT=null;if(!G||G.over||G.legOver!=null)return;const q=G.P[G.cur];if(!q||!isBot(thrId(q))||$('#game').classList.contains('hide')||!$('#mod').classList.contains('hide'))return;
-    addDart({...botThrow(botTarget(),botLvl(thrId(q)).sd),src:'bot'})},G.turn.length?850:1300)}
+    const kb=isKar(q.id);addDart({...botThrow(kb?karZiel(q,botTarget()):botTarget(),kb?karSd(q):botLvl(thrId(q)).sd),src:'bot'})},G.turn.length?850:1300)}
 
 /* ---------- Users ---------- */
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -125,7 +126,7 @@ if(!users){ // migrate from name-based version
 }
 cfg.players=(cfg.players||[]).filter(id=>noTrack(id)||users.some(u=>u.id===id));
 cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,fields:5,dtarget:16,dmin:5,...cfg};
-const uname0=id=>isBot(id)?'Bot '+botLvl(id).n:isGuest(id)?((cfg.gnames||{})[id]||'Gast '+id.slice(6)):users.find(u=>u.id===id)?.name||(window.link&&link.names&&link.names[id])||'Gast';
+const uname0=id=>isKar(id)?karBot(id).n:isBot(id)?'Bot '+botLvl(id).n:isGuest(id)?((cfg.gnames||{})[id]||'Gast '+id.slice(6)):users.find(u=>u.id===id)?.name||(window.link&&link.names&&link.names[id])||'Gast';
 const isTeam=id=>typeof id==='string'&&id.startsWith('team:'),teamIds=id=>id.slice(5).split('+');
 const uname=id=>isTeam(id)?teamIds(id).map(uname0).join(' & '):uname0(id);
 const thrId=p=>p.members?p.members[p.mi||0]:p.id,thrName=p=>p.members?uname0(p.members[p.mi||0]):p.name;

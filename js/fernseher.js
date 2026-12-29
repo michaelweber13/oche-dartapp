@@ -12,7 +12,7 @@ function pausDaten(d){
   const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0],w=top(wins),s=top(serie),m=top(n180),rk=(l,v,n)=>out.rek.push({l,v:String(v),n});
   if(best.fin)rk('Höchstes Finish',best.fin.v,best.fin.n);if(best.avg)rk('Bester Schnitt',tvZ(best.avg.v),best.avg.n);if(m)rk('Meiste 180er',m[1],m[0]);
   if(w)rk('Meiste Siege',w[1],nm(w[0]));if(s&&s[1]>1)rk('Längste Siegesserie',s[1],nm(s[0]));if(best.leg)rk('Schnellstes 501',best.leg.v+' Darts',best.leg.n);
-  if(R[0]){const id=R[0].id,ix=[];L.forEach((g,i)=>{if(ix.length<8&&g.pl&&g.pl.length>1&&g.win&&g.mode!=='drill'&&inG(g,id))ix.push(i)});
+  if(R[0]){const id=R[0].id,ix=[];L.forEach((g,i)=>{if(ix.length<8&&g.pl&&g.pl.length>1&&g.win&&eloG(g)&&inG(g,id))ix.push(i)});
     const S=(d.stats||{})[id]||{},kurve=ix.reverse().map(i=>Math.round((eloCalc(L.slice(i),U).find(r=>r.id===id)||{}).e));
     out.top={n:R[0].n,w:wins[id]||0,avg:S.x01d?tvZ(S.pts/S.x01d*3):'–',fin:S.hiCo||'–',kurve}}
   if(K.b.length){const paid=K.p.reduce((q,x)=>q+x.a,0),of=U.map(u=>({n:u.name,v:K.b.filter(x=>x.id===u.id).reduce((q,x)=>q+x.a,0)-K.p.filter(x=>x.id===u.id).reduce((q,x)=>q+x.a,0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
@@ -39,7 +39,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
 
   /* neuer Spielstand vom Zählgerät */
   stand(m){if(m.vs)this.vs=m.vs;this.fav=m.fav;this.zeilenAus(m);
-    const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0),ids=G.cfg.mode+G.P.map(p=>p.id).join(),a=this.alt,ende=G.legOver!=null,jetzt={n,ids,cur:G.cur,leg:G.leg,ende,over:G.over,h:G.hold&&G.hold.t};
+    const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0),ids=G.cfg.mode+G.P.map(p=>p.id).join(),a=this.alt,ende=G.legOver!=null,jetzt={n,ids,cur:G.cur,leg:G.leg,ch:G.ch&&G.ch.nr,ende,over:G.over,h:G.hold&&G.hold.t};
     const neu=n===0&&G.leg===1&&!ende&&(!a||a.over||a.ids!==ids||a.n>3),wurf=!!a&&!neu&&a.ids===ids&&n>a.n;
     // Nur der Ablauf der Anzeige am Zählgerät hat sich geändert: laufende Szenen nicht stören
     const gleich=a&&a.ids===ids&&a.n===n&&a.ende===ende&&a.cur===G.cur&&a.leg===G.leg;
@@ -54,6 +54,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
     const H=G.hold;
     if(H&&!G.turn.length&&H.t!==a.h&&G.P[H.p]){const bust=H.darts.some(d=>d.bust);
       if(bust)S.push([()=>this.szene(this.bust(H.p),'wackel',true),1700]);else S.push([()=>this.male({i:H.p,D:H.darts}),1000]);
+      if(isChaos()&&a.ch!==jetzt.ch)S.push([()=>{this.male();this.szene(this.neueKarte(),'dreh')},2800]);
       if(G.P.length>1)S.push([()=>{this.male();this.szene(this.wechsel(),'gleit')},1100]);S.push([()=>this.male(),0]);this.reihe(S);return}
     this.male()},
   /* Szenen nacheinander zeigen. Ein neuer Wurf bricht ab, damit niemand auf die Anzeige warten muss. */
@@ -71,13 +72,13 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
 
   /* ---------- Spielbild ---------- */
   kopf:(t,r='',c='')=>`<div class="tk"><b>WG <span>169</span></b><b class="${c}">${t}</b><b class="r">${r}</b></div>`,
-  titel(){const m=G.cfg.mode;return m==='x01'?String(G.cfg.start):MODES[m]},
+  titel(){const m=G.cfg.mode;return G.cfg.kar?karTitel():m==='x01'?String(G.cfg.start):MODES[m]},
   rechtsOben(){const mr=maxRounds();if(G.cfg.mode==='drill')return'<span data-uhr>'+this.uhr()+'</span>';if(isBoss())return'Runde '+G.round;return(+G.cfg.sets>0?`Set ${G.set||1} · `:'')+'Leg '+G.leg+(mr?` · Runde ${Math.min(G.round,mr)}/${mr}`:'')},
   uhr:()=>dClock().split(' · ')[0],
   name:p=>p.members?p.members.map((m,k)=>esc(nmOf(m))).join(' & '):esc(p.name),
   // grosse Zahl eines Spielers: [Anzeige, zählbarer Wert]
   wert(p,i){const m=G.cfg.mode;
-    if(m==='x01')return[p.rem,p.rem];if(m==='cricket')return[p.cp,p.cp];if(m==='atc')return[p.ti>=ATC.length?'✓':bu(ATC[p.ti])];
+    if(m==='x01'||m==='chaos')return[p.rem,p.rem];if(m==='cricket')return[p.cp,p.cp];if(m==='atc')return[p.ti>=ATC.length?'✓':bu(ATC[p.ti])];
     if(m==='killer')return[p.lives>0?`<span class="hz">${'♥'.repeat(p.lives)}</span>`:'raus'];if(m==='revier')return[`<span style="color:${RVC[i%RVC.length]}">${rvOwn(i)}</span><small>/${G.cfg.fields}</small>`];
     return[p.sc,p.sc]},
   werte(p,i,dran,D){const m=G.cfg.mode,o=[];
@@ -102,15 +103,17 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
   revier(){return `<div class="trv">${ATC.map(n=>{const f=(G.rv||{})[n],o=f&&f.o>=0,c=o?RVC[f.o%RVC.length]:'',v=o&&f.n>=3,at=v?Math.max(0,...Object.values(f.a||{})):0;return `<div style="${o?(v?`background:${c};border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${bu(n)}</b><i>${o?(v?(at?'⚔ '+at:''):'●'.repeat(f.n)+'○'.repeat(3-f.n)):''}</i></div>`}).join('')}</div>`},
   boss(){const B=G.boss,D=BOSSE[B.lv],ok=B.k>=B.need;return `<div class="tbo${B.rage?' rage':''}"><div class="tbn"><b class="fit">${D.n}</b><span data-i="boss" data-z="${B.hp}">${B.hp}</span></div><div class="tbb"><i style="width:${B.hp/B.max*100}%"></i></div>
     <div class="tbp">${bossSVG(D.c)}<div class="tbw${ok?' ok':''}"><small>${ok?'Abgewehrt':'Schwachstelle'}</small><b>${B.w}</b><small>${B.k} von ${B.need}</small></div></div><div class="tbh">${[...Array(B.hm)].map((_,i)=>`<i class="${i<B.h?'':'x'}">♥</i>`).join('')}</div></div>`},
+  karte(){const c=chK();return `<div class="tch${c.v?'':' tu'}"><i>${c.i}</i><b class="fit">${esc(c.n)}</b><p>${esc(chText())}</p><small>${chRest()}</small></div>`},
+  neueKarte(){const c=chK();return this.kopf('Neue Karte',this.rechtsOben())+`<div class="tcn${c.v?'':' tu'}"><i>${c.i}</i><b class="fit">${esc(c.n)}</b><p>${esc(G.ch.info||chText())}</p></div>`},
   /* v = Rückblick auf die gerade beendete Aufnahme {i: Spieler, D: Darts}, sonst der aktuelle Stand */
   male(v){if(G.legOver!=null&&!v){this.setze(this.sieg());return}
     const cur=v?v.i:G.cur,p=G.P[cur],D=v?v.D:G.turn,Z=v?[]:this.ziele(p),m=G.cfg.mode,W=G.P.map((_,k)=>(cur+k)%G.P.length).slice(1),n=W.length,md=!!G.md&&!v;
-    const f=[0,1,2].map(i=>{const d=D[i],z=Z[i-D.length];if(d)return`<div class="card g da"><b>${lbl(d)}</b><span>${d.bust?'Bust':d.n?'getroffen':tgMode()?'zählt nicht':'daneben'}</span></div>`;
+    const f=[0,1,2].map(i=>{const d=D[i],z=Z[i-D.length];if(d)return`<div class="card g da"><b>${lbl(d)}</b><span>${d.bust?'Bust':d.v!=null?(d.v===val(d)?(d.v?'getroffen':'daneben'):'zählt '+d.v):d.n?'getroffen':tgMode()?'zählt nicht':'daneben'}</span></div>`;
       return z?`<div class="card g ${i===D.length?'au':''}"><b class="fit">${this.zName(z)}</b><span>${i===D.length?'nächster Dart':'danach'}</span></div>`:'<div class="card g leer"></div>'}).join('');
     const w=this.wert(p,cur),ww=k=>{const q=G.P[k],x=this.wert(q,k),s=this.werte(q,k,false);return `<div class="card tw${m==='killer'&&q.lives<=0?' raus':''}"><b class="fit">${this.name(q)}</b><span>${s.filter(x=>x[0]!=='Status').slice(0,1).concat(s.filter(x=>x[0]==='Legs'||x[0]==='Sets')).map(x=>x[0]+' '+x[1]).join(' · ')}</span><b class="z"${x[1]!=null?` data-i="${k}" data-z="${x[1]}"`:''}>${x[0]}</b></div>`};
     const zl=Z.length?[Z[0]]:m==='killer'&&!v?G.P.filter(o=>o!==p&&o.lives>0).map(o=>({n:o.kn,m:2})):[];
     this.setze(this.kopf(md?'Matchdart':this.titel(),this.rechtsOben(),md?'gold':'')+`<div class="tl w${n>3?(n>6?7:n>4?5:4):n}"><div class="card on ta${md?' md':''}"><div><b class="nm fit">${p.members?`${esc(nmOf(p.members[v?0:p.mi||0]))}`:this.name(p)}</b>${p.members?`<small class="tm fit">${this.name(p)}</small>`:''}<div class="st">${this.werte(p,cur,true,v).slice(0,4).map(x=>`<span>${x[0]}<b>${x[1]}</b></span>`).join('')}</div></div><b class="z fit"${w[1]!=null?` data-i="${cur}" data-z="${w[1]}"`:''}>${w[0]}</b></div>
-      ${n?`<div class="tws">${W.map(ww).join('')}</div>`:''}<div class="tf">${f}</div></div><div class="card tr">${m==='cricket'?this.cricket():m==='revier'?this.revier():isBoss()?this.boss():this.scheibe(zl,D,D.length-1)}</div><div class="tz"></div>`);
+      ${n?`<div class="tws">${W.map(ww).join('')}</div>`:''}<div class="tf">${f}</div></div><div class="card tr">${m==='cricket'?this.cricket():m==='revier'?this.revier():isBoss()?this.boss():isChaos()?this.karte():this.scheibe(zl,D,D.length-1)}</div><div class="tz"></div>`);
     document.body.classList.toggle('md',md); // der Matchdart-Rahmen gehört zum nächsten Spieler, nicht zum Rückblick
     if(isBoss()&&this.fx()){const B=G.boss,o=this.bossAlt;this.bossAlt={r:B.r,hp:B.hp};if(o&&(B.r>o.r||B.hp<o.hp)){const e=this.el.querySelector('.tbp svg');if(e)e.classList.add(B.r>o.r&&B.ev==='hit'?'atk':'hurt')}}},
   sieg(){const b=isBoss(),w=G.P[G.legOver],win=!b||G.boss.win,m=G.cfg.mode,x=m==='x01',L=G.P.map((p,i)=>({p,i})).sort((a,c)=>(c.i===G.legOver)-(a.i===G.legOver)||(c.p.sets||0)-(a.p.sets||0)||c.p.legs-a.p.legs);
@@ -121,7 +124,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
 
   /* ---------- Szenen ---------- */
   vorstellung(){const P=G.P,V=this.vs||{avg:{}},e=p=>G.elo&&(p.members?null:G.elo[p.id]),k=P.length===2;
-    const c=p=>{const s=V.avg[p.id];return `<div class="card g"><b class="fit">${this.name(p)}</b>${e(p)!=null?`<b class="e">${e(p)}</b>`:''}<span>${[e(p)!=null?'ELO':'',s?'Schnitt '+s:''].filter(Boolean).join(' · ')||'&nbsp;'}</span></div>`};
+    const c=p=>{const s=V.avg[p.id];return `<div class="card g"><b class="fit">${this.name(p)}</b>${e(p)!=null?`<b class="e">${e(p)}</b>`:''}<span>${[e(p)!=null?'ELO':'',s?'Schnitt '+s:'',isKar(p.id)?MACKEN[GEGNER[karOf(p.id).i].m][0]:''].filter(Boolean).join(' · ')||'&nbsp;'}</span></div>`};
     const mi=isBoss()?`<div class="card g on"><b class="fit">${BOSSE[G.boss.lv].n}</b><b class="e">${G.boss.max}</b><span>Lebenspunkte</span></div>`:'';
     return this.kopf('Gleich geht’s los',this.titel())+(k&&!mi?`<div class="tv2">${c(P[0])}<div class="g">${V.bil&&(V.bil[0]||V.bil[1])?`<b>${V.bil[0]} : ${V.bil[1]}</b><span>bisherige Siege</span>`:'<b>–</b>'}</div>${c(P[1])}</div>`:`<div class="tvn n${P.length+(mi?1:0)}">${P.map(c).join('')}${mi}</div>`)},
   wechsel(){const p=G.P[G.cur],w=this.wert(p,G.cur);return this.kopf(this.titel(),this.rechtsOben())+`<div class="card on tsz"><div><span>Jetzt wirft</span><b class="fit">${esc(p.members?thrName(p):p.name)}</b></div><b class="z fit">${w[0]}</b></div>`},
@@ -134,7 +137,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
       else L=[tour.table(t).slice(0,4).map((r,i)=>`${i+1}. ${N(r.id)} ${r.w*2} P.`).join('   ')]}catch(e){}
     this.zeilen=L},
   naechsteZeile(){this.zeile++;if(this.modus==='spiel')this.zeileAus()},
-  zeileAus(){const e=this.el.querySelector('.tz');if(!e||!G)return;const p=G.P[G.cur],msg=G.legOver==null?G.bo?'Bull-Off: Wer näher am Bull ist, beginnt':G.msg||(G.cfg.mode==='x01'&&!p.inn?'Double zum Einstieg':''):G.over?'':G.msg,t=msg||this.zeilen[this.zeile%(this.zeilen.length||1)]||'';
+  zeileAus(){const e=this.el.querySelector('.tz');if(!e||!G)return;const p=G.P[G.cur],msg=G.legOver==null?G.bo?'Bull-Off: Wer näher am Bull ist, beginnt':(isChaos()&&G.msg.startsWith(chK().i)?'':G.msg)||(G.cfg.mode==='x01'&&!p.inn?'Double zum Einstieg':''):G.over?'':G.msg,t=msg||this.zeilen[this.zeile%(this.zeilen.length||1)]||'';
     if(e.textContent!==t){e.textContent=t;e.className='tz'+(msg?' m':'');void e.offsetWidth;e.classList.add('neu')}},
   takt(){if(!this.modus)return;const u=this.el.querySelector('[data-uhr]');if(u&&G)u.textContent=this.uhr();const z=this.el.querySelector('[data-zeit]');if(z)z.textContent=this.zeit()},
 

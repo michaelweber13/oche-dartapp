@@ -45,6 +45,9 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='linkcancel'){link.sigClose();link.stopScan();if(!link.dc||link.dc.readyState!=='open')link.close();closeMod()}
   if(a==='laufWeg'){lauf.verwerfen();closeMod()}
   if(a==='laufNeu'){closeMod();newGame();show('game')}
+  if(a==='karNeu'){closeMod();karriere.play(karriere.offen)}
+  if(a==='karWeiter')karriere.weiter(+b.dataset.i);
+  if(a==='kar'){leaveGame();karriere.view()}
   if(a==='next')nextLeg();
   if(a==='undo')userUndo();
   if(a==='gstats'){gameStats();return}

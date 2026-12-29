@@ -28,6 +28,7 @@
         <button class="dash" data-sh="shPl" aria-haspopup="dialog">+ Neuer Spieler, Gast oder Bot</button></div>
       <button class="panel nav" data-sh="shOrd" aria-haspopup="dialog"><span><b>Startreihenfolge und Doppel</b><small id="sumO" class="mute"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="gorow"><button class="pri" id="go">Spiel starten</button><button id="tourBtn" title="Turnier mit den gewählten Spielern">🏆 Turnier</button></div>
+      <button class="panel nav" id="karBtn"><span><b>🎤 Karriere</b><small id="karSt" class="mute"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <small class="linkSt hide" style="color:var(--green);font-weight:600"></small>
       <small id="piSt" class="mute hide"></small>
     </div>
@@ -46,6 +47,7 @@
         <div id="elimOpt" class="hide"><div class="lab">Zielpunkte</div><select id="etarget"><option>301</option><option>501</option></select></div>
         <div id="killOpt" class="hide"><div class="lab">Leben</div><select id="lives"><option>3</option><option>5</option></select></div>
         <div id="drOpt" class="hide" style="display:contents"><div><div class="lab">Ziel-Doppel</div><select id="dtarget"></select></div><div><div class="lab">Dauer</div><select id="dmin"><option value="3">3 Minuten</option><option value="5">5 Minuten</option><option value="10">10 Minuten</option></select></div></div>
+        <div id="chOpt" class="hide"><div class="lab">Neue Karte</div><select id="chd"><option value="1">Jede Runde</option><option value="2">Alle 2 Runden</option><option value="3">Alle 3 Runden</option></select></div>
         <div id="bossOpt" class="hide"><div class="lab">Boss</div><select id="bossLv"><option value="easy">Leicht</option><option value="mid">Mittel</option><option value="hard">Schwer</option></select></div>
         <div id="rvOpt" class="hide"><div class="lab">Felder zum Sieg</div><select id="fields"><option>3</option><option>4</option><option>5</option><option>7</option></select></div>
         <div><div class="lab">Sets</div><select id="sets"><option value="0">Ohne Sets</option><option value="2">First to 2 Sets</option><option value="3">First to 3 Sets</option><option value="4">First to 4 Sets</option></select></div>
@@ -62,6 +64,11 @@
     <div class="shh"><h2 id="shOrdT">Startreihenfolge und Doppel</h2><button data-shx>Fertig</button></div>
     <div><label class="sw"><span>Zufällige Startreihenfolge</span><input type="checkbox" id="rnd"></label><label class="sw"><span>Doppel 2 gegen 2<small>Paare: 1+2, 3+4</small></span><input type="checkbox" id="team"></label><label class="sw"><span>Bull-Off um den Anwurf</span><input type="checkbox" id="bulloff"></label></div>
   </div></div>
+</section>
+
+<section id="karriere" class="hide">
+  <div class="top"><h2>Karriere</h2><button id="karBack">Zurück</button></div>
+  <div id="karBox"></div>
 </section>
 
 <section id="settings" class="hide">
@@ -224,6 +231,8 @@
 <script src="js/spiel.js?v=56"></script>
 <script src="js/boss.js?v=56"></script>
 <script src="js/matchdart.js?v=56"></script>
+<script src="js/chaos.js?v=56"></script>
+<script src="js/karriere.js?v=56"></script>
 <script src="js/fernseher.js?v=56"></script>
 <script src="js/anzeige.js?v=56"></script>
 <script src="js/statistik.js?v=56"></script>

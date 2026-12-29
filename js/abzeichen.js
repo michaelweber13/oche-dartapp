@@ -16,6 +16,7 @@ const ABZ=[
   {k:'win',i:'🏆',n:'Siege',z:[5,25,100],s:1,team:1,f:(g,p)=>g.pl.length>1&&g.win===p.id?1:0,t:v=>`${v} Siege gegen andere`},
   {k:'run',i:'🚀',n:'Siegesserie',z:[3,5,10],team:1,r:1,f:(g,p)=>g.pl.length>1&&!g.boss?g.win===p.id?1:0:null,t:v=>`${v} Siege in Folge`},
   {k:'all',i:'🎲',n:'Allrounder',z:[3,6,9],team:1,m:1,f:(g,p)=>g.pl.length>1&&g.win===p.id?1:0,t:v=>`In ${v} Spielmodi gewonnen`},
+  {k:'kar',i:'🎤',n:'Karriere',z:[3,9,18],f:(g,p)=>g.kar&&g.kar.s?g.kar.i+1:0,t:v=>v>=GEGNER.length?'Weltmeister':`${LIGEN[v/3-1].n} geschafft`},
   {k:'dau',i:'🎖️',n:'Stammgast',z:[10,100,500],s:1,team:1,f:()=>1,t:v=>`${v} Spiele gespielt`}];
 /* Liste je Spieler: {k, i, n, st: erreichte Stufe 0 bis 3, wert, ziel: nächste Schwelle, t: Zeit der letzten Stufe} */
 function abzCalc(id,L){const G2=L.filter(g=>g&&Array.isArray(g.pl)&&inG(g,id)).sort((a,b)=>a.t-b.t);

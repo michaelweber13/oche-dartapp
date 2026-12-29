@@ -23,7 +23,7 @@ const lauf={t:null,mein:false,offen:null,
   // nicht fertig gespielt: wie „Beenden“, Würfe und Bussen zählen, das Spiel nicht
   verwerfen(){const L=this.offen;if(!L)return;const g=G;G=L.G;saveHeat();G=g;this.weg();this.ui()},
   ui(){const e=$('#laufBox'),L=this.offen;if(!e)return;e.classList.toggle('hide',!L);if(!L)return;const g=L.G,x=g.cfg.mode==='x01';
-    e.innerHTML=`<div><b>Unterbrochenes Spiel</b><span>${esc(x?String(g.cfg.start):MODES[g.cfg.mode])} · ${g.P.map(p=>esc(p.name)+(x?' '+p.rem:SCORE_MODES.includes(g.cfg.mode)?' '+p.sc:'')).join(' – ')}</span><small class="mute">${when(L.t)}</small></div><div class="row"><button class="pri" data-lauf="weiter">Fortsetzen</button><button data-lauf="weg">Verwerfen</button></div>`}};
+    e.innerHTML=`<div><b>Unterbrochenes Spiel</b><span>${esc(g.cfg.kar?'Karriere':x?String(g.cfg.start):MODES[g.cfg.mode])} · ${g.P.map(p=>esc(p.name)+(x||g.cfg.mode==='chaos'?' '+p.rem:SCORE_MODES.includes(g.cfg.mode)?' '+p.sc:'')).join(' – ')}</span><small class="mute">${when(L.t)}</small></div><div class="row"><button class="pri" data-lauf="weiter">Fortsetzen</button><button data-lauf="weg">Verwerfen</button></div>`}};
 $('#laufBox').addEventListener('click',e=>{const b=e.target.closest('[data-lauf]');if(!b)return;if(b.dataset.lauf==='weiter')lauf.weiter();else ask('<h3>Unterbrochenes Spiel verwerfen?</h3><p>Der Spielstand lässt sich danach nicht mehr zurückholen.</p>','Verwerfen','laufWeg')});
 window.addEventListener('pagehide',()=>{if(lauf.mein)lauf.jetzt()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&lauf.mein)lauf.jetzt()});
