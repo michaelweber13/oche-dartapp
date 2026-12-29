@@ -139,3 +139,15 @@ test('Einblendung ab 120: Lob und was noch fehlt',async()=>{const p=await auf();
 
 test('Offline: alle Dateien liegen im Speicher',async()=>{const p=await auf({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(500);await p.context().setOffline(true);await p.reload();
   A.match(await p.innerText('#sumT'),/501/);await neu(p);await wurf(p,...M180);A.equal((await G(p)).P[0].rem,321);await p.context().setOffline(false);await p.ende()});
+
+/* Über http ohne wakeLock, wie am Fernseher im WLAN */
+async function ohneLock(p,x=''){const c=await b.newContext({viewport:{width:1920,height:1080},serviceWorkers:'block'}),t=await c.newPage();await c.addInitScript(`Object.defineProperty(navigator,'wakeLock',{value:undefined});${x}`);await t.goto(s.url);await t.evaluate(()=>{link.role='display';link.disp=true;document.body.classList.add('disp')});
+  t.neu=async()=>{const m=await p.evaluate(()=>link.mkMsg());await t.evaluate(m=>link.msg(m),m)};t.lauft=()=>t.waitForFunction(()=>wach.v&&!wach.v.paused&&wach.v.currentTime>0);t.zu=()=>c.close();return t}
+test('Fernseher wach halten: Video läuft im Spiel und stoppt nach 30 Minuten ohne Änderung',async()=>{const p=await auf(),t=await ohneLock(p);await neu(p);await t.neu();await t.lauft();
+  A.deepEqual(await t.evaluate(()=>{const r=wach.v.getBoundingClientRect();return[r.width,r.height,wach.v.muted,wach.v.loop]}),[1920,1080,true,true]);A.equal(await t.locator('#wachH').count(),0);
+  await t.evaluate(()=>{wach.bis=Date.now()-1});await t.neu();A.ok(await t.evaluate(()=>{wach.takt();return wach.v.paused}),'derselbe Stand noch einmal weckt nicht');
+  await wurf(p,'T20');await t.neu();await t.lauft();
+  await t.evaluate(()=>{wach.bis=Date.now()-1;wach.takt();wach.tick-=36e5;wach.takt()});await t.lauft();await t.zu();await p.ende()});
+test('Fernseher wach halten: Hinweis, wenn der Fernseher das Video erst nach einem Tastendruck erlaubt',async()=>{const p=await auf(),t=await ohneLock(p,"const o=HTMLMediaElement.prototype.play;let ok=0;addEventListener('keydown',()=>ok=1,true);HTMLMediaElement.prototype.play=function(){return ok?o.call(this):Promise.reject(new DOMException('x','NotAllowedError'))};");
+  await neu(p);await t.neu();await t.waitForSelector('#wachH');await t.keyboard.press('Enter');await t.lauft();A.equal(await t.locator('#wachH').count(),0);await t.zu();await p.ende()});
+test('Wach halten: das Zählgerät selbst bekommt kein Video',async()=>{const p=await auf();await neu(p);await p.evaluate(()=>wach.takt());A.equal(await p.locator('#wachV').count(),0);await p.ende()});

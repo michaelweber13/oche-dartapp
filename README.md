@@ -22,6 +22,7 @@ Die App braucht keinen Bauschritt. `index.html` lädt die Dateien aus `js/` der 
 | `js/spiel.js` | Spiel-Engine mit allen Regeln |
 | `js/boss.js`, `js/matchdart.js` | Bossfight und Matchdart-Moment |
 | `js/fernseher.js` | Fernseher-Anzeige: Spielbild, Szenen und Pausenbild |
+| `js/wach.js` | Fernseher wach halten: stummes Video aus `video/`, wenn `wakeLock` fehlt (http) |
 | `js/bilderkennung.js`, `js/kamera.js` | Scheibe und Darts erkennen, Kamera am Gerät |
 | `js/lauf.js` | Laufendes Spiel sichern und fortsetzen |
 | `js/abzeichen.js`, `js/statistik.js` | Abzeichen und Statistik |

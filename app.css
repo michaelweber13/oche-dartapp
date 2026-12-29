@@ -831,3 +831,6 @@ body.tvan main,body.tvan #tvT,body.tvan #hitFx{display:none!important}
 @keyframes tvbalken{from{width:0}to{width:100%}}
 @keyframes tvwackel{20%{transform:translateX(-22px)}40%{transform:translateX(18px)}60%{transform:translateX(-12px)}80%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){#tv *{animation:none!important;transition:none!important}}
+/* Fernseher wach halten (js/wach.js): das Video liegt bildschirmfüllend hinter dem Hintergrund */
+#wachV{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
+#wachH{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);z-index:70;padding:1.2vh 2vw;border-radius:12px;background:var(--gold);color:#14110a;font-size:clamp(16px,3vh,34px);font-weight:600;text-align:center}
