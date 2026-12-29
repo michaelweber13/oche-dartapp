@@ -106,12 +106,12 @@ const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
     else{this.send()}
     linkBadge()},
   lost(){if(!this.pc&&!this.dc)return;this.close();linkBadge();
-    if(this.disp){$('#gSub').textContent='Verbindung getrennt. Neu koppeln über „Als Anzeige nutzen“.'}},
-  mkMsg(){const m={t:'s',G,fx:cfg.fx!==false};try{m.recs=recLines()}catch(e){}if(!G||G.tourM){const t=tour.get();if(t){m.tour=t;m.names={};for(const id of t.players)for(const x of isTeam(id)?teamIds(id):[id])m.names[x]=uname0(x)}}return JSON.stringify(m)},
+    if(this.disp){tv.aus();$('#gSub').textContent='Verbindung getrennt. Neu koppeln über „Als Anzeige nutzen“.'}},
+  mkMsg(){const m={t:'s',G,fx:cfg.fx!==false};try{if(!G)m.pause=pausEigen();else{if(G.legOver==null)m.fav=favOf(thrId(G.P[G.cur]))||undefined;if(G.leg===1&&G.P.every(p=>!p.st.darts))m.vs=vsDaten()}}catch(e){}try{m.recs=recLines()}catch(e){}if(!G||G.tourM){const t=tour.get();if(t){m.tour=t;m.names={};for(const id of t.players)for(const x of isTeam(id)?teamIds(id):[id])m.names[x]=uname0(x)}}return JSON.stringify(m)},
   send(){piNet.send();if(this.role==='phone'&&this.dc&&this.dc.readyState==='open'){try{this.dc.send(this.mkMsg())}catch(e){}}},
-  msg(data){if(!this.disp)return;try{const m=JSON.parse(data);if(m.t==='s'){G=m.G;this.fxOn=m.fx??cfg.fx;if(m.names)this.names={...this.names,...m.names};if(!G)document.body.classList.remove('md');if(!G&&m.tour){closeMod();tvTick(null,m.recs);tour.view(m.tour);return}tvTick(G&&G.tourM&&m.tour?m.tour:null,m.recs);if(!G){show('game');$('#gTitle').textContent='Warte auf Spiel …';$('#pcs').innerHTML='';$('#turn').innerHTML='';$('#hint').innerHTML='';$('#crk').innerHTML='';return}
-    show('game');render();{const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0);if(this.fxN!=null&&n>this.fxN&&G.legOver==null&&(m.fx??cfg.fx)!==false)setTimeout(fxShow,60);else if(this.fxN!=null&&n<this.fxN)fxHide();this.fxN=n}
-    if(G.legOver!=null)modal(`<h2>${isBoss()?bossTitle():`${G.over?'Spiel':'Leg'} gewonnen: ${esc(G.P[G.legOver].name)}`}</h2>${isBoss()?bossSum():''}${statRows()}`);else closeMod()}}catch(e){}},
+  msg(data){if(!this.disp)return;try{const m=JSON.parse(data);if(m.t==='s'){G=m.G;this.fxOn=m.fx??cfg.fx;if(m.names)this.names={...this.names,...m.names};if(!G)document.body.classList.remove('md');if(!G&&m.tour){closeMod();tvTick(null,m.recs);tv.aus();tour.view(m.tour);return}tvTick(G&&G.tourM&&m.tour?m.tour:null,m.recs);if(!G){show('game');$('#gTitle').textContent='Warte auf Spiel …';$('#pcs').innerHTML='';$('#turn').innerHTML='';$('#hint').innerHTML='';$('#crk').innerHTML='';tv.leer(m.pause);return}
+    show('game');render();tv.stand(m);{const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0);if(this.fxN!=null&&n>this.fxN&&G.legOver==null&&(m.fx??cfg.fx)!==false&&tv.hoch())setTimeout(fxShow,60);else if(this.fxN!=null&&n<this.fxN)fxHide();this.fxN=n}
+    if(G.legOver!=null&&tv.hoch())modal(`<h2>${isBoss()?bossTitle():`${G.over?'Spiel':'Leg'} gewonnen: ${esc(G.P[G.legOver].name)}`}</h2>${isBoss()?bossSum():''}${statRows()}`);else closeMod()}}catch(e){}},
 };
 let recC=null;
 function recLines(){if(recC&&Date.now()-recC.t<30000)return recC.l;const L=gamesLog(),l=[];let hc=null,ba=null,n180={};
