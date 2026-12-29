@@ -23,29 +23,37 @@ function renderHome(){
   $('#go').textContent=cfg.players.length<need?(need===2?'Mindestens 2 Spieler wählen':'Spieler wählen'):'Spiel starten';
   if(cfg.team&&cfg.mode!=='boss'&&(cfg.players.length<4||cfg.players.length%2)){$('#go').disabled=true;$('#go').textContent='Doppel: 4, 6 oder 8 Spieler wählen'}
 }
-function show(id){document.body.dataset.scr=id;wake.set(id==='game');if(id!=='game'){const c=$('#celeb');if(c&&c.className!=='hide'){c.className='hide'}}$$('.sheet').forEach(x=>x.classList.add('hide'));['home','game','stats','tour','settings'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0);lauf.merken()}
+function show(id){document.body.dataset.scr=id;wake.set(id==='game');if(id!=='game'){const c=$('#celeb');if(c&&c.className!=='hide'){c.className='hide'}}$$('.sheet').forEach(x=>x.classList.add('hide'));['home','game','stats','tour','settings'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));window.scrollTo(0,0);fit(true);lauf.merken()}
 
+/* Handy: so dicht wie nötig setzen, damit das ganze Spiel ohne Scrollen auf den Bildschirm passt. Stufe 0 ist die luftigste.
+   Die Stufe steigt während eines Spiels nur, sonst würden die Tasten unter dem Finger wandern. */
+let dicht=0;
+function fit(neu){const g=$('#gl'),b=document.body;if(neu)dicht=0;if(!G||b.dataset.scr!=='game')return;b.dataset.d=dicht;if(!b.classList.contains('phone')||link.disp)return;
+  while(dicht<4&&(g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1))b.dataset.d=++dicht}
+// ungefähre Breite der grossen Zahl in Ziffern, danach richtet sich die Schrift ohne Eingabefeld
+const bigZ=(m,p)=>m==='killer'?(p.lives>0?p.lives*1.9:2):m==='revier'?4:m==='atc'&&p.ti===20?4:Math.max(2,String(m==='x01'?p.rem:m==='cricket'?p.cp:p.sc).length);
 const nmOf=id=>G&&G.nm&&G.nm[id]||uname0(id),eloOf=id=>G&&G.elo&&G.elo[id]!=null?` <small class="elo">(${G.elo[id]})</small>`:'';
 function render(){
   if(!G)return;setTimeout(miniBoard,0);
   const mode=G.cfg.mode,mr=maxRounds();if(G.legOver==null)kpBuild(kpKeys());
   $('#gTitle').textContent=mode==='x01'?G.cfg.start+' · '+({double:'Double Out',master:'Master Out',single:'Single Out'}[G.cfg.out]):MODES[mode];
   $('#gSub').textContent=mode==='boss'?`Runde ${G.round} · Stufe ${BOSSE[G.boss.lv].l}`:(+G.cfg.sets>0?`Set ${G.set||1} · Leg ${G.leg} · First to ${G.cfg.sets} Sets (${G.cfg.legs} Legs pro Set)`:`Leg ${G.leg} · First to ${G.cfg.legs}`)+(mr?` · Runde ${Math.min(G.round,mr)}/${mr}`:'');
+  $('#gl').dataset.m=mode;$('#pcs').dataset.n=G.P.length;
   $('#pcs').innerHTML=G.P.map((p,i)=>{
     let big,sub;
-    if(mode==='x01'){big=p.rem;sub=`Ø ${avg(p.st).toFixed(1)} · Darts ${p.legD}`}
+    if(mode==='x01'){big=p.rem;sub=`Ø ${avg(p.st).toFixed(1)}<span class="x2"> · Darts ${p.legD}</span>`}
     else if(mode==='cricket'){big=p.cp;sub=`Marks/Runde ${(p.st.marks/Math.max(1,p.st.darts)*3).toFixed(2)}`}
-    else if(mode==='drill'){big=p.sc;sub=`Treffer · ${p.legD?Math.round(p.sc/p.legD*100):0} % · Darts ${p.legD}`}
-    else if(mode==='bobs'){big=p.sc;sub=p.lives<=0?'Game Over':p.ti>=ATC.length?'Fertig':`Ziel D${bu(ATC[p.ti])} · ${p.ti+1}/21`}
-    else if(mode==='atc'){big=p.ti>=ATC.length?'✓':(bu(ATC[p.ti]));sub=`Ziel · Darts ${p.legD}`}
-    else if(mode==='killer'){big=p.lives>0?'♥'.repeat(p.lives):'✕';sub=`Zahl <b>${p.kn}</b> · ${p.lives<=0?'raus':p.killer?'Killer':'noch kein Killer'}`}
+    else if(mode==='drill'){big=p.sc;sub=`Treffer · ${p.legD?Math.round(p.sc/p.legD*100):0} %<span class="x2"> · Darts ${p.legD}</span>`}
+    else if(mode==='bobs'){big=p.sc;sub=p.lives<=0?'Game Over':p.ti>=ATC.length?'Fertig':`Ziel D${bu(ATC[p.ti])}<span class="x2"> · ${p.ti+1}/21</span>`}
+    else if(mode==='atc'){big=p.ti>=ATC.length?'✓':(bu(ATC[p.ti]));sub=`Ziel<span class="x2"> · Darts ${p.legD}</span>`}
+    else if(mode==='killer'){big=p.lives>0?'♥'.repeat(p.lives):'✕';sub=`Zahl <b>${p.kn}</b>${p.lives<=0?' · raus':p.killer?' · Killer':'<span class="x2"> · noch kein Killer</span>'}`}
     else if(mode==='elim'){big=p.sc;sub=`Noch ${G.cfg.etarget-p.sc}`}
-    else if(mode==='revier'){big=`<span style="color:${RVC[i%RVC.length]}">${rvOwn(i)}</span><small style="font-size:.45em"> / ${G.cfg.fields}</small>`;sub=`Felder · ${Object.values(G.rv||{}).filter(f=>f.o===i&&f.n<3).length} im Aufbau`}
+    else if(mode==='revier'){big=`<span style="color:${RVC[i%RVC.length]}">${rvOwn(i)}</span><small style="font-size:.45em"> / ${G.cfg.fields}</small>`;sub=`Felder<span class="x2"> · ${Object.values(G.rv||{}).filter(f=>f.o===i&&f.n<3).length} im Aufbau</span>`}
     else if(mode==='boss'){big=p.sc;sub=`Schaden · Darts ${p.legD}`}
     else{big=p.sc;sub=`Darts ${p.legD}`}
-    const lw=+G.cfg.sets>0?(p.sl||0):p.legs,legs=(+G.cfg.sets>0?`<span class="setb">Sets ${p.sets||0}</span>`:'')+(+G.cfg.legs>1?`<span class="legs">${[...Array(+G.cfg.legs)].map((_,k)=>`<i class="${k<lw?'w':''}"></i>`).join('')}</span>`:'');
+    const lw=+G.cfg.sets>0?(p.sl||0):p.legs,legs=(+G.cfg.sets>0?`<span class="setb"><span>Sets </span>${p.sets||0}</span>`:'')+(+G.cfg.legs>1?`<span class="legs" data-l="${lw}/${G.cfg.legs}">${[...Array(+G.cfg.legs)].map((_,k)=>`<i class="${k<lw?'w':''}"></i>`).join('')}</span>`:'');
     const last=p.last?`Zuletzt: ${p.last.darts.map(lbl).join(' ')}${p.last.darts.some(d=>d.bust)?' · Bust':mode==='revier'?'':' = '+p.last.score}`:'&nbsp;';
-    return `<div class="pc ${i===G.cur&&G.legOver==null?'act':''}" style="${mode==='killer'&&p.lives<=0?'opacity:.45':''}"><div class="nm"><span>${p.members?p.members.map((m,k)=>k===(p.mi||0)&&i===G.cur?`<b class="thr">▶ ${esc(nmOf(m))}</b>${eloOf(m)}`:esc(nmOf(m))+eloOf(m)).join(' & '):esc(p.name)+eloOf(p.id)}</span><span class="lgs">${legs}</span></div><div class="big num" style="${mode==='killer'?'color:var(--red);font-size:40px':''}">${big}</div><div class="lt">${sub}</div><div class="lt">${last}</div></div>`}).join('');
+    return `<div class="pc ${i===G.cur&&G.legOver==null?'act':''}" style="${mode==='killer'&&p.lives<=0?'opacity:.45':''}"><div class="nm"><span>${p.members?p.members.map((m,k)=>k===(p.mi||0)&&i===G.cur?`<b class="thr">▶ ${esc(nmOf(m))}</b>${eloOf(m)}`:esc(nmOf(m))+eloOf(m)).join(' & '):esc(p.name)+eloOf(p.id)}</span><span class="lgs">${legs}</span></div><div class="big num" style="--z:${bigZ(mode,p)}${mode==='killer'?';color:var(--red);font-size:40px':''}">${big}</div><div class="lt">${sub}</div><div class="lt">${last}</div></div>`}).join('');
   if(mode==='cricket'){
     $('#crk').innerHTML=`<div class="scroll"><table class="cricket"><tr><th></th>${G.P.map((p,i)=>`<th${i===G.cur?' class="cur"':''}>${esc(p.name)}</th>`).join('')}</tr>${[25,...CR.filter(x=>x!==25)].map(n=>`<tr><td>${bu(n)}</td>${G.P.map((p,i)=>{const m=p.marks[n];return `<td class="${m>=3?'cl ':''}${i===G.cur?'cur':''}">${['·','/','✕','Ⓧ'][m]}</td>`}).join('')}</tr>`).join('')}</table></div>`;
   }else if(mode==='split'){
@@ -54,6 +62,8 @@ function render(){
     $('#crk').innerHTML=`<div class="lab">Reviere</div><div class="rv">${ATC.map(n=>{const f=(G.rv||{})[n],c=f&&f.o>=0?RVC[f.o%RVC.length]:'';const full=f&&f.n>=3;
       return `<div class="rvf" style="${c?(full?`background:${c};color:#fff;border-color:${c}`:`border-color:${c};color:${c}`):''}"><b>${bu(n)}</b><i>${f&&f.o>=0?(full?Object.entries(f.a||{}).filter(([,v])=>v>0).map(([x,v])=>`<span style="color:${RVC[x%RVC.length]};background:#fff;border-radius:4px;padding:0 2px">⚔${v}</span>`).join(' ')||'●●●':'●'.repeat(f.n)+'○'.repeat(3-f.n)):''}</i></div>`}).join('')}</div>`;
   }else if(mode==='boss')bossRender();else $('#crk').innerHTML='';
+  // gross = Tafel, die sich den Platz mit den Spielern teilt, zeile = schmale Zeile darüber
+  $('#gl').dataset.t=!$('#crk').firstChild?'':['cricket','revier','boss'].includes(mode)?'gross':'zeile';
   const t=G.turn;
   const hd=!t.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:t;
   $('#turn').innerHTML=[0,1,2].map(i=>`<div class="slot ${td[i]?'f':''}" data-slot="${i}" title="${td[i]?'Klicken zum Korrigieren':''}" style="${hd?'border-color:var(--red)':''}">${td[i]?lbl(td[i]):''}</div>`).join('')+`<div class="slot t" style="${hd?'background:var(--red);border-color:var(--red);color:#fff':''}">${hd?hd.score:t.length?turnScore():'–'}</div>`;
@@ -74,9 +84,9 @@ function render(){
   else h=`${nm} ist dran`;
   if(G.msg)h=`<b>${esc(G.msg)}</b> · `+h;
   if(hd&&G.legOver==null)h=`<b>${esc(G.P[hd.p].name)}: ${esc(String(hd.score))}${hd.darts.some(d=>d.bust)?' (Bust)':''}</b> · `+h;
-  $('#hint').innerHTML=h;
-  $('#undo').disabled=!hist.length;if($('#kpUndo'))$('#kpUndo').disabled=!hist.length;
-  bossKeys();mdRender();cam.draw();
+  $('#hint').innerHTML=h;$('#hint').classList.toggle('lang',$('#hint').textContent.length>88);
+  $('#undo').disabled=!hist.length;for(const id of['kpUndo','padUndo'])if($('#'+id))$('#'+id).disabled=!hist.length;
+  bossKeys();mdRender();cam.draw();fit();
   link.send();botTick();lauf.merken();
 }
 

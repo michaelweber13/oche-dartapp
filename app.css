@@ -307,40 +307,40 @@ table.lg tr.top1 td{color:var(--gold);font-weight:700}
 
 /* landscape screens without camera image: scoreboard left, compact keypad right */
 @media(min-width:760px) and (min-aspect-ratio:5/4){
- body.nocam:not(.disp)[data-scr=game] main.wrap{max-width:1500px}
- body.nocam:not(.disp)[data-scr=game] #gwrap{display:flex!important;flex-direction:column;align-items:stretch;max-width:none!important;width:100%;margin:0}
- body.nocam:not(.disp)[data-scr=game] #gl{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,min(44vw,640px));grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:clamp(16px,3vw,48px);row-gap:10px;flex:1;min-height:0;padding-top:4px}
- body.nocam:not(.disp)[data-scr=game] #pcs{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:8px;margin:0;max-height:52vh;overflow:auto}
- body.nocam:not(.disp)[data-scr=game] .pc{flex-shrink:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:clamp(8px,1.6vh,16px) clamp(14px,1.6vw,24px)}
- body.nocam:not(.disp)[data-scr=game] .pc .nm{grid-column:1;grid-row:1;font-size:clamp(18px,2.8vh,28px);justify-content:flex-start;gap:12px}
- body.nocam:not(.disp)[data-scr=game] .pc .lt{grid-column:1;font-size:clamp(12px,1.6vh,15px)}
- body.nocam:not(.disp)[data-scr=game] .pc .big{grid-column:2;grid-row:1/4;font-size:clamp(48px,10vh,108px);text-align:right;min-width:3ch;font-variant-numeric:tabular-nums}
- body.nocam:not(.disp)[data-scr=game] .pc:not(.act) .big{opacity:.75}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) .pc .big{font-size:clamp(36px,6.5vh,72px)}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) .pc .lt+.lt{display:none}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) .pc{padding:6px 16px}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #pcs{max-height:40vh}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #miniB{display:none!important}
- body.nocam:not(.disp)[data-scr=game] #crk{grid-column:1;grid-row:2;min-height:0;max-height:34vh;overflow:auto}
- body.nocam:not(.disp)[data-scr=game] #turn{grid-column:1;grid-row:3}
- body.nocam:not(.disp)[data-scr=game] .slot{min-height:clamp(48px,8vh,76px);font-size:clamp(26px,4.2vh,40px)}
- body.nocam:not(.disp)[data-scr=game] .hintrow{grid-column:1;grid-row:4}
- body.nocam:not(.disp)[data-scr=game] .hint{font-size:clamp(15px,2vh,20px)}
- body.nocam:not(.disp)[data-scr=game] #miniB{display:grid!important;grid-column:1;grid-row:5;min-height:0;place-items:center}
- body.nocam:not(.disp)[data-scr=game] #miniB svg{height:100%;max-height:100%;width:auto;max-width:100%;display:block;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
- body.nocam:not(.disp)[data-scr=game] #tab-keys{grid-column:2;grid-row:1/6;min-height:0;justify-content:flex-start}
- body.nocam:not(.disp)[data-scr=game] .kp{flex:0 1 auto;max-height:none;grid-auto-rows:clamp(46px,calc((100dvh - 170px) / 5),150px);gap:6px}
- body.nocam:not(.disp)[data-scr=game] .kp.crkp{grid-auto-rows:clamp(46px,calc((100dvh - 170px) / 4),180px)}
- body.nocam:not(.disp)[data-scr=game] .kp button{font-size:clamp(22px,3.4vh,32px)}
- body.nocam:not(.disp)[data-scr=game] .kp.crkp button{font-size:clamp(28px,5vh,48px)}
- body.nocam:not(.disp)[data-scr=game] .mul{gap:6px;margin-bottom:6px}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)){grid-template-rows:auto minmax(0,1fr) auto auto}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk{max-height:none;display:flex;flex-direction:column}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk>.scroll{flex:1;min-height:0;display:flex}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket{height:100%;font-size:clamp(18px,3.2vh,34px)}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket td:first-child{font-weight:800}
- body.nocam:not(.disp)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket th{font-size:clamp(16px,2.4vh,26px)}
- body.nocam:not(.disp)[data-scr=game] .mul button{min-height:clamp(40px,6vh,54px);font-size:clamp(15px,2vh,18px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] main.wrap{max-width:1500px}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gwrap{display:flex!important;flex-direction:column;align-items:stretch;max-width:none!important;width:100%;margin:0}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,min(44vw,640px));grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:clamp(16px,3vw,48px);row-gap:10px;flex:1;min-height:0;padding-top:4px}
+ body.nocam:not(.disp,.phone)[data-scr=game] #pcs{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:8px;margin:0;max-height:52vh;overflow:auto}
+ body.nocam:not(.disp,.phone)[data-scr=game] .pc{flex-shrink:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:clamp(8px,1.6vh,16px) clamp(14px,1.6vw,24px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] .pc .nm{grid-column:1;grid-row:1;font-size:clamp(18px,2.8vh,28px);justify-content:flex-start;gap:12px}
+ body.nocam:not(.disp,.phone)[data-scr=game] .pc .lt{grid-column:1;font-size:clamp(12px,1.6vh,15px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] .pc .big{grid-column:2;grid-row:1/4;font-size:clamp(48px,10vh,108px);text-align:right;min-width:3ch;font-variant-numeric:tabular-nums}
+ body.nocam:not(.disp,.phone)[data-scr=game] .pc:not(.act) .big{opacity:.75}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) .pc .big{font-size:clamp(36px,6.5vh,72px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) .pc .lt+.lt{display:none}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) .pc{padding:6px 16px}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) #pcs{max-height:40vh}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) #miniB{display:none!important}
+ body.nocam:not(.disp,.phone)[data-scr=game] #crk{grid-column:1;grid-row:2;min-height:0;max-height:34vh;overflow:auto}
+ body.nocam:not(.disp,.phone)[data-scr=game] #turn{grid-column:1;grid-row:3}
+ body.nocam:not(.disp,.phone)[data-scr=game] .slot{min-height:clamp(48px,8vh,76px);font-size:clamp(26px,4.2vh,40px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] .hintrow{grid-column:1;grid-row:4}
+ body.nocam:not(.disp,.phone)[data-scr=game] .hint{font-size:clamp(15px,2vh,20px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] #miniB{display:grid!important;grid-column:1;grid-row:5;min-height:0;place-items:center}
+ body.nocam:not(.disp,.phone)[data-scr=game] #miniB svg{height:100%;max-height:100%;width:auto;max-width:100%;display:block;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
+ body.nocam:not(.disp,.phone)[data-scr=game] #tab-keys{grid-column:2;grid-row:1/6;min-height:0;justify-content:flex-start}
+ body.nocam:not(.disp,.phone)[data-scr=game] .kp{flex:0 1 auto;max-height:none;grid-auto-rows:clamp(46px,calc((100dvh - 170px) / 5),150px);gap:6px}
+ body.nocam:not(.disp,.phone)[data-scr=game] .kp.crkp{grid-auto-rows:clamp(46px,calc((100dvh - 170px) / 4),180px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] .kp button{font-size:clamp(22px,3.4vh,32px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] .kp.crkp button{font-size:clamp(28px,5vh,48px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] .mul{gap:6px;margin-bottom:6px}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)){grid-template-rows:auto minmax(0,1fr) auto auto}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) #crk{max-height:none;display:flex;flex-direction:column}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) #crk>.scroll{flex:1;min-height:0;display:flex}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket{height:100%;font-size:clamp(18px,3.2vh,34px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket td:first-child{font-weight:800}
+ body.nocam:not(.disp,.phone)[data-scr=game] #gl:not(:has(#crk:empty)) #crk .cricket th{font-size:clamp(16px,2.4vh,26px)}
+ body.nocam:not(.disp,.phone)[data-scr=game] .mul button{min-height:clamp(40px,6vh,54px);font-size:clamp(15px,2vh,18px)}
 }
 #miniB{display:none}
 .pc,.pc.act{border:2px solid var(--line)}
@@ -451,8 +451,8 @@ body.phone #stats .stabs{display:none!important}
 body.phone #stats>.top h2{font-size:24px}
 body.phone #stats>.top{position:relative}
 body.phone #statsMenu{position:static}
-body.phone .tabs:not(#x),body.phone #tab-cam:not(#x),body.phone #camToggle,body.phone #showHits,body.phone #miniB,body.phone #hitFx{display:none!important}
-body.phone[data-scr=game] #tab-keys:not(#x){display:flex!important}
+body.phone:not(.camtab) .tabs:not(#x),body.phone:not(.quer) .tabs:not(#x),body.phone:not(.camtab) #tab-cam:not(#x),body.phone:not(.quer) #tab-cam:not(#x),body.phone #camToggle,body.phone #showHits,body.phone #miniB,body.phone #hitFx{display:none!important}
+body.phone[data-scr=game]:not(.noinp,.quer.camtab) #tab-keys:not(#x){display:flex!important}
 body.phone #modBox table{display:block;overflow-x:auto;font-size:13px;white-space:nowrap}
 body.phone .ctl{flex-wrap:wrap}
 body.phone .ctl>select{flex:1 1 45%;min-width:0}
@@ -536,24 +536,11 @@ body.phone .weak .pri{min-height:44px}
  #kp.tgt.two .hits b{font-size:24px}
  #kp.tgt.two .hits small{font-size:13px}
 }
-body.phone[data-scr=game] #pcs:has(.pc:nth-child(5)){grid-template-columns:repeat(4,minmax(0,1fr))}
-body.phone #pcs:has(.pc:nth-child(5)) .pc{padding:4px 7px}
-body.phone #pcs:has(.pc:nth-child(5)) .pc .big{font-size:26px!important}
-body.phone #pcs:has(.pc:nth-child(5)) .pc .lt+.lt,body.phone #pcs:has(.pc:nth-child(5)) .elo{display:none}
-body.phone #pcs:has(.pc:nth-child(5)) .nm span:first-child,body.phone #pcs:has(.pc:nth-child(5)) .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .hero .chev{width:18px;margin:0}
 .hero .gic{width:22px;margin:0}
 @media(max-width:760px){
  .hcol{display:flex;flex-direction:column}
  .hcol .gorow{margin-top:auto}
-}
-@media(max-height:700px){
- body.phone #mul button{min-height:36px}
- body.phone #kp:not(.tgt){gap:4px;grid-auto-rows:minmax(30px,1fr)}
- body.phone #kp:not(.tgt) button{min-height:30px}
- body.phone .rvf{padding:1px 0}
- body.phone .rvf b{font-size:17px}
- body.phone .rvf i{font-size:9px}
 }
 /* v50: Einstellungen direkt im Spiel */
 .sw:has(input:disabled){opacity:.45;cursor:default}
@@ -581,10 +568,11 @@ body.phone #undo,body.wide #undo,body.nocam:not(.disp) #undo{display:none}
 #boss .bpic{position:relative;width:clamp(72px,13vh,130px)}
 #boss .bpic svg{display:block;width:100%}
 #boss .bdmg{position:absolute;left:0;right:0;top:20%;text-align:center;font:800 clamp(28px,6vh,56px)/1 "Barlow Condensed",sans-serif;color:#ffe08a;text-shadow:0 2px 0 #000,0 0 14px #000;opacity:0;pointer-events:none}
-#boss .bnm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 clamp(19px,3vh,30px)/1.1 "Barlow Condensed",sans-serif}
-#boss .bhp{font-variant-numeric:tabular-nums;white-space:nowrap}
-#boss .bbar{height:clamp(12px,2.2vh,20px);margin:6px 0;border-radius:99px;background:#0b0e14;overflow:hidden}
-#boss .bbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e63946,#ff7a59);transition:width .5s ease-out}
+#boss .bnm{display:block;margin-bottom:4px;font:800 clamp(20px,3.4vh,34px)/1.1 "Barlow Condensed",sans-serif}
+#boss .bbar{--bh:clamp(30px,6vh,56px);grid-column:1/-1;position:relative;height:var(--bh);border-radius:99px;background:#0b0e14;border:1px solid rgba(255,255,255,.14);overflow:hidden}
+#boss .bbar i{display:block;height:100%;background:linear-gradient(90deg,#c81e30,#f0563f);transition:width .5s ease-out}
+#boss .bhp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.25em;font:800 calc(var(--bh)*.84)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7)}
+#boss .bhp span{font-size:.7em;font-weight:700}
 #boss .bht{font-size:clamp(20px,3.2vh,32px);line-height:1;letter-spacing:.08em}
 #boss .bht i{font-style:normal;color:#ff4d5e}
 #boss .bht .x{color:#4a5466}
@@ -606,26 +594,10 @@ body.phone #undo,body.wide #undo,body.nocam:not(.disp) #undo{display:none}
 @keyframes bdmg{0%{opacity:0;transform:translateY(14px) scale(.6)}25%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-34px)}}
 @keyframes batk{40%{transform:scale(1.03);background-color:#7a0d1a;border-color:#ff2a2a}}
 @keyframes bblk{25%{border-color:var(--green);box-shadow:0 0 30px rgba(46,204,113,.6)}}
-body.phone #boss{gap:4px 10px;padding:6px 10px;margin-bottom:6px}
-body.phone #boss .binf{display:grid;grid-template-columns:1fr auto;align-items:center}
-body.phone #boss .bnm{display:contents}
-body.phone #boss .bnm>b{grid-column:1/-1;font:800 20px/1.1 "Barlow Condensed",sans-serif}
-body.phone #boss .bbar{grid-column:1/-1;order:1;margin:4px 0}
-body.phone #boss .bht{order:2;font-size:19px;letter-spacing:.03em}
-body.phone #boss .bhp{order:3;font:700 15px "Barlow Condensed",sans-serif}
-body.phone #boss .bhp span{display:none}
-body.phone[data-scr=game]:has(#boss) #pcs:has(.pc:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
-body.phone:has(#boss) .pc{padding:4px 7px}
-body.phone:has(#boss) .pc .big{font-size:28px!important}
-body.phone:has(#boss) .pc .lt,body.phone:has(#boss) .pc .elo{display:none}
-body.phone #boss .bpic{width:clamp(48px,8.5vh,72px)}
-body.phone #boss .bwk{padding:3px 8px}
-body.phone #boss .bwk b{font-size:clamp(28px,5vh,40px)}
-body.phone #boss .bwk span,body.phone #boss .bwk small{font-size:12px}
 body.disp #boss{padding:2vh 2vw;gap:2vh 2.5vw;margin:1.5vh 0}
 body.disp #boss .bpic{width:clamp(120px,24vh,300px)}
 body.disp #boss .bnm{font-size:clamp(28px,5.5vh,68px)}
-body.disp #boss .bbar{height:clamp(18px,3.5vh,44px)}
+body.disp #boss .bbar{--bh:clamp(36px,8vh,96px)}
 body.disp #boss .bht{font-size:clamp(32px,6.5vh,80px)}
 body.disp #boss .bwk{padding:1vh 2vw}
 body.disp #boss .bwk b{font-size:clamp(72px,17vh,210px)}
@@ -834,3 +806,210 @@ body.tvan main,body.tvan #tvT,body.tvan #hitFx{display:none!important}
 /* Fernseher wach halten (js/wach.js): das Video liegt bildschirmfüllend hinter dem Hintergrund */
 #wachV{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
 #wachH{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);z-index:70;padding:1.2vh 2vw;border-radius:12px;background:var(--gold);color:#14110a;font-size:clamp(16px,3vh,34px);font-weight:600;text-align:center}
+
+/* ===== v57: Spielansicht am Handy. Alles passt ohne Scrollen, fit() wählt dafür die Dichte data-d 0 (luftig) bis 4 (eng) ===== */
+.kl{display:contents}
+.kp .kl .wf{display:grid}
+#padBar,#camOpen{display:none}
+#inpOff{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body.phone{--km:42px;--big:40px;--sl:42px;--hm:62px;--mu:44px}
+body.phone[data-d="1"]{--km:38px;--big:34px;--sl:38px;--hm:50px;--mu:40px}
+body.phone[data-d="2"]{--km:35px;--big:30px;--sl:34px;--hm:44px;--mu:36px}
+body.phone[data-d="3"]{--km:32px;--big:27px;--sl:31px;--hm:40px;--mu:34px}
+body.phone[data-d="4"]{--km:30px;--big:24px;--sl:28px;--hm:36px;--mu:32px}
+body.phone[data-scr=game] main.wrap{padding:6px 10px}
+body.phone[data-scr=game] #game:not(.hide){height:calc(100dvh - 12px)}
+/* Kopfzeile unten: eine Zeile */
+body.phone #game>.top{flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:6px}
+body.phone #game>.top>div:first-child{flex:1 1 84px;line-height:1.2}
+body.phone #game>.top>.row{display:contents}
+body.phone #gTitle,body.phone #gSub{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.phone #game>.top h2{font-size:min(19px,5vw)}
+body.phone:not(.quer) #gSub{font-size:11.5px;line-height:13px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+body.phone #game>.top button{min-height:42px;min-width:44px}
+body.phone #game .lg{display:none}
+body.phone #piPull{order:10}
+body.phone #piCam{order:9;flex:1 1 50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+/* Spieler */
+body.phone #pcs{gap:6px;padding:0;margin:0 0 6px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+body.phone #pcs[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+body.phone #pcs[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.phone #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]),body.phone:not([data-d="0"]) #pcs[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.phone #pcs .pc{padding:5px 9px;border-radius:14px}
+body.phone #pcs .nm{flex-wrap:nowrap;align-items:center;line-height:1.3}
+body.phone #pcs .nm>span:first-child,body.phone #pcs .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.phone #pcs .lgs{flex:none}
+body.phone #pcs .setb{padding:0 7px;margin-right:4px;white-space:nowrap}
+body.phone #pcs .big{font-size:var(--big)!important;line-height:1;white-space:nowrap}
+body.phone #pcs .lt{line-height:1.35}
+body.phone #pcs .lt+.lt{display:none}
+body.phone:not([data-d="0"]) #pcs .elo,body.phone #pcs:not([data-n="1"],[data-n="2"]) .elo{display:none}
+body.phone:is([data-d="2"],[data-d="3"],[data-d="4"]) #pcs .lt,body.phone #gl[data-m=boss] #pcs .lt{display:none}
+/* Killer und Bob's 27: die eigene Zahl steht in dieser Zeile und bleibt immer sichtbar */
+body.phone #gl:is([data-m=killer],[data-m=bobs]) #pcs .lt:not(.lt+.lt){display:block}
+/* ab 3 Spielern: Sets und Legs neben der grossen Zahl statt neben dem Namen */
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .pc{padding:4px 7px}
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .nm{font-size:14px}
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .lgs{position:absolute;right:6px;top:24px;flex-direction:column;align-items:flex-end;gap:2px}
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .setb{margin:0;font-size:11px;line-height:14px;padding:0 5px}
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .setb span{display:none}
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .legs i{display:none}
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .legs::after{content:attr(data-l);font:700 12px/14px Barlow,sans-serif;color:var(--green)}
+body.phone #pcs:not([data-n="1"],[data-n="2"],[data-n="3"]) .big{font-size:min(var(--big),30px)!important}
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .x2{display:none}
+body.phone #pcs:not([data-n="1"],[data-n="2"]) .lt{font-size:11px}
+body.phone #gl[data-m=cricket] #pcs:not([data-n="1"],[data-n="2"],[data-n="3"]) .lt{display:none}
+/* ganz eng und 5 bis 8 Spieler: Name und Zahl in einer Zeile */
+body.phone:not(.noinp):is([data-d="3"],[data-d="4"]) #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]) .pc{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:1px 5px}
+body.phone:not(.noinp):is([data-d="3"],[data-d="4"]) #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]) .nm{flex:1;font-size:12px}
+body.phone:not(.noinp):is([data-d="3"],[data-d="4"]) #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]) .lgs{display:none}
+body.phone:not(.noinp):is([data-d="3"],[data-d="4"]) #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]) .big{font-size:20px!important}
+body.phone:not(.noinp) #gl[data-m=killer] #pcs:not([data-n="2"]) .big{font-size:min(var(--big),20px)!important;line-height:1.3;letter-spacing:-.02em}
+/* Mitte */
+body.phone #gl>*{flex-shrink:0}
+body.phone #crk .lab{display:none}
+body.phone #crk .rv,body.phone #crk .chips{margin-bottom:6px!important}
+body.phone #crk .chips{flex-wrap:nowrap;gap:4px}
+body.phone #crk .chips .slot{flex:1;padding:0!important;min-height:32px!important;font-size:17px!important}
+body.phone #crk .scroll{overflow:visible;margin-bottom:6px}
+body.phone #crk .cricket{font-size:18px;line-height:1.15;border-spacing:3px 0}
+body.phone #crk .cricket :is(td,th){padding:1px 2px;height:23px}
+body.phone #crk .cricket :is(td,th):first-child{width:14%}
+body.phone #crk .cricket th{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.phone[data-d="2"] #crk .cricket :is(td,th){height:20px;font-size:16px;line-height:1}
+body.phone:is([data-d="3"],[data-d="4"]) #crk .cricket :is(td,th){height:17px;padding:0 2px;font-size:14px;line-height:1}
+body.phone:is([data-d="1"],[data-d="2"]) .rvf{padding:2px 0}
+body.phone:is([data-d="1"],[data-d="2"]) .rvf b{font-size:18px}
+body.phone:is([data-d="3"],[data-d="4"]) .rvf{padding:0;border-width:1px;border-radius:7px}
+body.phone:is([data-d="3"],[data-d="4"]) .rvf b{font-size:15px}
+body.phone:is([data-d="3"],[data-d="4"]) .rvf i{font-size:9px;min-height:9px;line-height:9px}
+body.phone #turn .slot{min-height:var(--sl);font-size:min(26px,calc(var(--sl)*.7))}
+body.phone .hintrow{height:36px;margin:3px 0}
+body.phone #hint{margin:0;min-height:0;font-size:14px;line-height:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.phone #hint.lang{font-size:11.5px;line-height:12px;-webkit-line-clamp:3}
+/* Tasten */
+body.phone[data-scr=game] #tab-keys:not(#x){flex:1 0 auto;flex-direction:column}
+body.phone #mul{gap:5px;margin-bottom:5px}
+body.phone #mul button{min-height:var(--mu)}
+body.phone[data-scr=game] #kp:not(.tgt){flex:1 0 auto;gap:5px;max-height:none;grid-auto-rows:minmax(var(--km),1fr)}
+body.phone #kp:not(.tgt) button{min-height:0}
+body.phone .kl{display:grid;grid-column:1/-1;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+body.phone .kp .kl .wf{display:contents}
+body.phone .kl .wallk{font-size:16px!important}
+body.phone:is([data-d="2"],[data-d="3"],[data-d="4"]) #kp.crkp{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.phone:is([data-d="2"],[data-d="3"],[data-d="4"]) .crkp #kpUndo{grid-column:auto}
+body.phone[data-scr=game] #kp.tgt{flex:1 0 auto;max-height:none;grid-template-rows:minmax(min-content,1fr) max(var(--km),44px)}
+body.phone #kp.tgt .hits{overflow:visible;grid-template-rows:none;grid-auto-rows:minmax(var(--hm),1fr)}
+body.phone:not([data-d="0"]) #kp .hits button{flex-direction:row;gap:10px;min-height:0}
+body.phone:not([data-d="0"]) #kp .hits b{font-size:30px}
+body.phone:not([data-d="0"]) #kp.two .hits b{font-size:24px}
+/* Bossfight */
+body.phone #boss{gap:5px 10px;padding:6px 10px;margin-bottom:6px}
+body.phone #boss .bpic{width:62px}
+body.phone #boss .bnm{font-size:21px;margin-bottom:2px}
+body.phone #boss .bht{font-size:22px;letter-spacing:.03em}
+body.phone #boss .bbar{--bh:38px}
+body.phone #boss .bwk{padding:2px 10px}
+body.phone #boss .bwk b{font-size:32px}
+body.phone #boss .bwk :is(span,small){font-size:12px}
+body.phone:is([data-d="2"],[data-d="3"],[data-d="4"]) #boss .bpic{width:44px}
+body.phone:is([data-d="2"],[data-d="3"],[data-d="4"]) #boss .bbar{--bh:32px}
+body.phone:is([data-d="2"],[data-d="3"],[data-d="4"]) #boss .bwk small{display:none}
+body.phone:is([data-d="2"],[data-d="3"],[data-d="4"]) #boss .bwk b{font-size:26px}
+
+/* Handy quer: Spielstand links, Tasten rechts */
+body.quer[data-scr=game] #gl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(auto,1fr);column-gap:12px}
+body.quer #gl>:is(#pcs,#crk,#turn,.hintrow){grid-column:1}
+body.quer #tab-keys{grid-column:2;grid-row:1/6}
+body.quer #gTitle,body.quer #gSub{display:inline}
+body.quer #gTitle{margin-right:8px}
+body.quer[data-scr=game] #kp.crkp{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.quer .crkp #kpUndo{grid-column:1/-1}
+body.quer:is([data-d="3"],[data-d="4"]) #crk .cricket :is(td,th){height:15px;font-size:13px}
+body.quer:is([data-d="3"],[data-d="4"]) .hintrow{height:26px}
+body.quer:is([data-d="3"],[data-d="4"]) #hint{font-size:12px;line-height:13px;-webkit-line-clamp:2}
+body.quer #game>.top>div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.quer #game>.top button{min-height:36px}
+body.quer #camOpen{display:block;width:100%}
+body.quer.camtab[data-scr=game] #gwrap{flex-direction:row;gap:12px}
+body.quer.camtab #gwrap>*{flex:1 1 0}
+body.quer.camtab[data-scr=game] #gl{grid-template-columns:minmax(0,1fr)}
+body.quer.camtab #tab-keys:not(#x){display:none!important}
+body.quer.camtab .tabs{grid-column:1;align-self:start}
+body.quer.camtab #gr{overflow:auto}
+
+/* ===== Eingabe ausgeblendet: die Anzeige bekommt den ganzen Platz ===== */
+body.noinp:not(.disp) :is(#tab-keys,#inpOff,#undo),body.noinp:not(.disp,.camtab) .tabs{display:none!important}
+body.noinp:not(.disp) #padBar{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:6px}
+#padBar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+body.noinp:not(.disp)[data-scr=game] #gl{display:flex;flex-direction:column}
+body.noinp:not(.disp)[data-scr=game] #pcs#pcs{max-height:none}
+body.noinp:not(.disp)[data-scr=game] #pcs{flex:1 1 0;min-height:0;max-height:none;display:grid;grid-auto-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:8px;overflow:visible}
+body.noinp:not(.disp) #pcs:is([data-n="4"],[data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.noinp:not(.disp)[data-scr=game] #pcs .pc{container-type:size;display:flex;flex-direction:column;justify-content:center;padding:4px 14px!important;overflow:hidden}
+body.noinp:not(.disp)[data-scr=game] #pcs .nm{font-size:clamp(14px,min(13cqh,10cqw),34px);line-height:1.25;justify-content:space-between;width:100%}
+body.noinp:not(.disp)[data-scr=game] #pcs .big{font-size:min(62cqh,calc(165cqw / var(--z)))!important;line-height:.95;letter-spacing:-.01em;text-align:left}
+body.noinp:not(.disp)[data-scr=game] #pcs .lt{display:block;font-size:clamp(12px,min(9cqh,5cqw),24px);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.noinp:not(.disp)[data-scr=game] #pcs .lt+.lt{display:none}
+@container (max-height:76px){body.noinp:not(.disp)[data-scr=game] #pcs#pcs .lt{display:none}}
+body.noinp:not(.disp)[data-scr=game] #pcs .lgs{position:static;flex-direction:row;align-items:center;gap:4px}
+body.noinp:not(.disp) #turn .slot{min-height:clamp(46px,9vh,84px);font-size:clamp(28px,5.5vh,50px)}
+body.noinp.phone:not(.quer) .hintrow{height:46px}
+body.noinp.phone:not(.quer) #hint:not(.lang){font-size:min(17px,4.4vw);line-height:23px}
+body.noinp.phone:not(.quer) #hint.lang{font-size:14px;line-height:15px}
+body.wide.noinp:not(.disp) #gl{align-self:stretch}
+/* mit Tafel in der Mitte (Cricket, Revier, Boss): Spieler nebeneinander, Tafel gross */
+body.noinp:not(.disp)[data-scr=game] #gl[data-t=gross] #crk{flex:2.2 1 0;min-height:0;max-height:none;container-type:size;display:flex;flex-direction:column;margin-bottom:6px}
+body.noinp:not(.disp,.quer) #gl[data-t=gross] #pcs:is([data-n="2"],[data-n="3"],[data-n="4"]){grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+body.noinp:not(.disp,.quer) #gl[data-t=gross] #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.noinp:not(.disp) #gl[data-t=gross] #pcs:not([data-n="1"]) .pc{padding:4px 8px!important}
+body.noinp:not(.disp) #gl[data-t=gross] #pcs:not([data-n="1"],[data-n="2"]) .lt{display:none}
+body.noinp:not(.disp)[data-scr=game] #crk>.scroll{flex:1;min-height:0;margin:0;overflow:visible;display:flex}
+body.noinp:not(.disp)[data-scr=game] #crk .cricket{height:100%}
+body.noinp:not(.disp)[data-scr=game] #crk .cricket :is(td,th){height:12.5%;padding:0 2px;font-size:min(9cqh,8cqw);line-height:1}
+body.noinp:not(.disp)[data-scr=game] #crk .cricket th{font-size:min(6cqh,4.2cqw)}
+body.noinp:not(.disp) #crk .rv{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:5px;margin:0!important}
+body.noinp:not(.disp) #crk .rvf{display:flex;flex-direction:column;justify-content:center;padding:0}
+body.noinp:not(.disp) #crk .rvf b{font-size:min(13cqh,6cqw)}
+body.noinp:not(.disp) #crk .rvf i{font-size:min(6cqh,2.8cqw);min-height:1.1em;line-height:1.1}
+body.noinp:not(.disp) #boss{flex:1;min-height:0;margin:0;align-content:space-evenly;gap:2cqh 10px}
+body.noinp:not(.disp) #boss .bpic{width:min(46cqh,26cqw)}
+body.noinp:not(.disp) #boss .bnm{font-size:min(13cqh,8cqw)}
+body.noinp:not(.disp) #boss .bht{font-size:min(14cqh,6.2cqw);letter-spacing:0;white-space:nowrap}
+body.noinp:not(.disp) #boss .bbar{--bh:min(27cqh,18cqw)}
+body.noinp:not(.disp) #boss .bwk b{font-size:min(28cqh,17cqw)}
+body.noinp:not(.disp) #boss .bwk :is(span,small){display:block;font-size:min(7.5cqh,3.6cqw)}
+/* quer und Laptop ohne Kamerabild: Tafel oder Scheibe rechts, wo sonst die Tasten sind */
+body.noinp.quer[data-scr=game]:not(.camtab) #gl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto auto;column-gap:10px}
+body.noinp.quer:not(.camtab) #pcs{grid-column:1/-1!important;grid-row:1;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+body.noinp.quer:not(.camtab) #pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]){grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.noinp.quer:not(.camtab) #turn{grid-column:1/3!important;grid-row:3}
+body.noinp.quer:not(.camtab) #padBar{grid-column:3/5;grid-row:3;margin:0}
+body.noinp.quer:not(.camtab) .hintrow{grid-column:1/-1!important;grid-row:2;height:24px}
+body.noinp.quer #hint{-webkit-line-clamp:1!important;font-size:15px!important;line-height:22px!important}
+@media(max-width:760px){body.noinp.quer #hint{-webkit-line-clamp:2!important;font-size:12px!important;line-height:12px!important}}
+body.noinp:not(.disp) #gl:is([data-m=bobs],[data-m=killer]) #pcs#pcs .big{font-size:min(44cqh,calc(165cqw / var(--z)))!important}
+body.noinp.quer #padBar button{min-height:44px;font-size:14px;gap:5px;padding:0 6px}
+body.noinp.quer:not(.camtab) #gl[data-t=gross] #pcs{grid-column:1/3!important;grid-auto-flow:row;grid-template-columns:minmax(0,1fr)!important}
+body.noinp.quer:not(.camtab) #gl[data-t=gross] #pcs:is([data-n="4"],[data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.noinp.quer:not(.camtab) #gl[data-t=gross] #crk{grid-column:3/5!important;grid-row:1;margin:0 0 6px!important}
+body.noinp.quer:not(.camtab) #gl[data-t=zeile]{grid-template-rows:auto minmax(0,1fr) auto auto}
+body.noinp.quer:not(.camtab) #gl[data-t=zeile] #crk{grid-column:1/-1!important;grid-row:1}
+body.noinp.quer:not(.camtab) #gl[data-t=zeile] #pcs{grid-row:2}
+body.noinp.quer:not(.camtab) #gl[data-t=zeile] .hintrow{grid-row:3}
+body.noinp.quer:not(.camtab) #gl[data-t=zeile] :is(#turn,#padBar){grid-row:4}
+@media(min-width:760px) and (min-aspect-ratio:5/4){
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl#gl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto}
+ body.noinp.nocam:not(.disp,.phone) #pcs{grid-column:1;grid-row:1;margin:0!important}
+ body.noinp.nocam:not(.disp,.phone) #gl[data-t=zeile] #crk{grid-column:1;grid-row:2;overflow:visible}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl #turn{grid-row:3}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl .hintrow{grid-row:4}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl #miniB{grid-column:2;grid-row:1/4}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl[data-t=gross] #crk{grid-column:2;grid-row:1/4;margin:0}
+ body.noinp.nocam:not(.disp,.phone) #padBar{grid-column:2;grid-row:4;margin:0}
+}
+
+/* Startseite am Handy: „Spiel starten“ bleibt immer sichtbar */
+body.phone .hcol .gorow{position:sticky;bottom:0;z-index:2;padding:8px 0;margin-bottom:-8px;background:linear-gradient(transparent,var(--bg) 10px)}
+body.quer .hero{grid-template-columns:minmax(0,1fr)}
+body.quer #heroBoard{display:none}

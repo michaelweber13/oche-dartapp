@@ -20,7 +20,7 @@ function kpBuild(q){const k=JSON.stringify(q);if(kpMode===k)return;kpMode=k;cons
     e.innerHTML=`<div class="hits">${q.h.map(x=>`<button data-n="${x.n}" data-hm="${x.m}"><b>${x.txt||kLbl(x.n,x.m)}</b><small>${esc(x.sub)}</small></button>`).join('')}</div><button data-n="0" class="off" title="Kein Treffer auf das Ziel">Daneben</button>${KP_BU}${KP_UNDO}`}
   else if(q.t==='cr')e.innerHTML=crKeys('data-n')+KP_UNDO;
   else{const L=q.lock,sp=L===3?3:L===2?2:1;
-    e.innerHTML=[...Array(20)].map((_,i)=>num(i+1,L)).join('')+(L===3?'':L===2?'<button data-n="50">Bull</button>':num(25)+'<button data-n="50">Bull</button>')+`<button data-n="0" style="grid-column:span ${sp}">${L?'Daneben':'Miss'}</button><div class="wf">${KP_BU}</div>`+KP_UNDO}
+    e.innerHTML=[...Array(20)].map((_,i)=>num(i+1,L)).join('')+'<div class="kl">'+(L===3?'':L===2?'<button data-n="50">Bull</button>':num(25)+'<button data-n="50">Bull</button>')+`<button data-n="0" style="grid-column:span ${sp}">${L?'Daneben':'Miss'}</button><div class="wf">${KP_BU}</div>`+KP_UNDO+'</div>'}
   setMul(1)}
 // Double und Triple gelten für den nächsten Dart, nochmal antippen schaltet zurück auf Single
 function setMul(m){mul=m;$$('#mul button').forEach(x=>{const on=+x.dataset.m===m;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
@@ -33,10 +33,10 @@ $('#kp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='
 kpBuild({t:'all'});
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   ['keys','cam'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab));
-  $('#tab-cam').style.display=b.dataset.tab==='cam'?'grid':'';cam.draw()});
+  $('#tab-cam').style.display=b.dataset.tab==='cam'?'grid':'';document.body.classList.toggle('camtab',b.dataset.tab==='cam');fit(true);cam.draw()});
 // user undo: also takes back the bot darts thrown since, so the bot does not just throw again
 function userUndo(){clearTimeout(botT);botT=null;let k=0;do{const d=lastDart(G);if(!hist.length)break;undo();if(!d||d.src!=='bot')break}while(++k<30)}
-$('#undo').onclick=userUndo;
+$('#undo').onclick=$('#padUndo').onclick=userUndo;
 // animated hits on a virtual board: current turn, or the turn that just ended
 function hitDarts(){if(!G)return null;if(G.turn.length)return{p:G.P[G.cur],darts:G.turn};if(G.hold&&G.hold.darts&&G.hold.darts.length)return{p:G.P[G.hold.p],darts:G.hold.darts};
   let best=null;for(const p of G.P)if(p.last&&(!best||(p.last.t||0)>(best.last.t||0)))best=p;return best?{p:best,darts:best.last.darts}:null}
