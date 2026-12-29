@@ -98,11 +98,16 @@ test('Matchdart in Cricket, Around the Clock, Elimination und Killer',async()=>{
 /* Chaos: Karte festlegen, die Reihenfolge des Stapels steht in G.ch.D */
 const karte=(p,k,z=13,rest=[])=>p.evaluate(([k,z,rest])=>{const C=OCHE.G.ch;Object.assign(C,{k,z,left:KARTEN[k].v?2:1,info:'',p:0});C.D=[...rest.map(x=>[x,7]),...C.D];render()},[k,z,rest]);
 test('Chaos: jede Regel rechnet richtig, kein Bust, Sieg bei 0 oder darunter',async()=>{const p=await auf();
-  const soll={gerade:['T20 S19 D25',110],krumm:['T20 S19 D25',69],triple:['T20 S5 D5',115],double:['D20 S5 D25',185],bull:['D25 S25 T1',153],letzter:['S20 S20 T20',220],klein:['S1 D5 T20',170],kopf:['T1 S20 D25',111],gold:['S13 D13 S1',140],luft:['0 S20 0',-30]};
-  for(const[k,[d,v]]of Object.entries(soll)){await neu(p,{mode:'chaos',start:501});await karte(p,k);await wurf(p,...d.split(' '));const g=await G(p);A.equal(g.P[0].rem,501-v,k);A.equal(g.P[0].last.score,v,k);await p.evaluate(()=>{leaveGame();renderHome();show('home')})}
+  const soll={gerade:['T20 S19 D25',110],krumm:['T20 S19 D25',69],triple:['T20 S5 D5',115],double:['D20 S5 D25',185],bull:['D25 S25 T1',153],letzter:['S20 S20 T20',220],klein:['S1 D5 T20',170],kopf:['T1 S20 D25',111],gold:['S13 D13 S1',140],heiss:['S13 T13 S1',157],nachbarn:['T13 S4 S1',87],gegen:['S13 S8 S20',83],rechts:['S6 S11 S20',43],links:['S11 S6 S3',31],schwarz:['S20 S1 D25',91],luft:['0 S20 0',-30]};
+  for(const[k,[d,v]]of Object.entries(soll)){await neu(p,{mode:'chaos',start:501});await karte(p,k);A.deepEqual(await p.$$eval('#kp .heiss',L=>L.map(b=>+b.dataset.n).sort((a,b)=>a-b)),await p.evaluate(()=>[...chFeld()].sort((a,b)=>a-b)),k);await wurf(p,...d.split(' '));const g=await G(p);A.equal(g.P[0].rem,501-v,k);A.equal(g.P[0].last.score,v,k);await p.evaluate(()=>{leaveGame();renderHome();show('home')})}
   A.deepEqual(await p.evaluate(()=>Object.keys(KARTEN).filter(k=>KARTEN[k].v).sort()),Object.keys(soll).sort(),'alle Regeln geprüft');
   await neu(p,{start:170});await karte(p,'triple');await wurf(p,'T20','S20','T19');const g=await G(p);A.ok(g.over);A.equal(g.P[0].rem,0);
   const d=await p.evaluate(()=>({g:gamesLog()[0],e:eloCalc().map(x=>x.e)}));A.equal(d.g.mode,'chaos');A.equal(d.g.win,'aaaaaaaa');A.deepEqual(d.e,[1000,1000],'zählt nicht für ELO');await p.ende()});
+
+test('Chaos: Feld-Karten kommen oft, Karten mit Punkteverschieben selten, danach keine goldenen Tasten mehr',async()=>{const p=await auf();await neu(p,{mode:'chaos',start:501});
+  const [f,t,n]=await p.evaluate(()=>{const S=chaosStapel().map(x=>KARTEN[x[0]]);return[S.filter(c=>c.f).length,S.filter(c=>c.tu).length,S.length]});A.ok(f/n>.5,`${f} von ${n}`);A.equal(t,2);
+  await karte(p,'heiss');A.equal(await p.locator('#kp .heiss').count(),1);await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>{document.body.classList.add('nocam');setInp(false);render()});await p.waitForTimeout(50);A.equal(await p.locator('#miniB path[fill-opacity]').count(),1,'goldenes Feld auf der Scheibe');A.ok(await p.isVisible('#miniB svg'));await p.evaluate(()=>setInp(true));
+  await p.evaluate(()=>{leaveGame();renderHome();show('home')});await neu(p,{mode:'x01'});A.equal(await p.locator('#kp .heiss').count(),0);await p.ende()});
 
 test('Chaos: Sofort-Karten, Dauer, Rückgängig und Korrektur ziehen dieselbe Karte',async()=>{const p=await auf();await neu(p,{mode:'chaos',start:501,chd:2});
   await karte(p,'gerade',1,['tausch','triple']);await wurf(p,'T20','T20','S20',...NIX);let g=await G(p);A.equal(g.ch.k,'gerade');A.equal(g.ch.left,1);
@@ -117,8 +122,11 @@ test('Chaos: Bots spielen bis zum Ende, auch allein, mit 8 Spielern und im Doppe
   const r=await p.evaluate(()=>{const o=[];for(const[pl,team]of[[['bot:easy'],false],[['bot:easy','bot:mid'],false],[['bot:easy','bot:mid','bot:hard','bot:pro'],true],[['bot:easy','bot:mid','bot:hard','bot:pro','aaaaaaaa','bbbbbbbb','guest:1','guest:2'],false]])for(let i=0;i<15;i++){Object.assign(cfg,{mode:'chaos',start:501,players:pl,team});newGame();clearTimeout(botT);botT=1;let n=0;while(!G.over&&n++<3000)addDart({...botThrow(botTarget(),40),src:'bot'});o.push([G.over,G.round]);leaveGame()}botT=null;return o});
   A.ok(r.every(x=>x[0]));console.log('  Chaos 501, Runden bis zum Ende:',[0,15,30,45].map(i=>r.slice(i,i+15).map(x=>x[1]).sort((a,b)=>a-b)[7]).join(', '));await p.ende()});
 
+const karWahl=p=>p.evaluate(()=>{cfg.mode='karriere';saveCfg();renderHome()});
 const karSieg=async(p,D)=>{await p.evaluate(()=>{clearTimeout(botT);botT=1});await wurf(p,...D)};
-test('Karriere: Sieg schaltet frei, Bonus, Niederlage, Rückgängig und Löschen',async()=>{const p=await auf();A.match(await p.innerText('#karSt'),/Beiz bis zur WM/);await p.click('#karBtn');
+test('Karriere: Sieg schaltet frei, Bonus, Niederlage, Rückgängig und Löschen',async()=>{const p=await auf();A.ok(await p.isHidden('#karBtn'));await p.click('[data-sh=shGame]');await p.selectOption('#modeSel','karriere');A.ok(await p.isHidden('#legs'));await p.selectOption('#karLv','p');A.match(await p.innerText('#sumS'),/Profi/);await p.selectOption('#karLv','h');await p.click('#shGame [data-shx]');
+  A.match(await p.innerText('#sumS'),/Hobby, Quartierbeiz, Gegner 1 von 18: Beizen-Beni/);A.ok(await p.isHidden('#tourBtn'));await p.click('#ulist [data-u=bbbbbbbb]');A.equal(await p.locator('#ulist .on').innerText(),'Ben');await p.click('#ulist [data-u=aaaaaaaa]');
+  await p.click('#go');A.equal((await G(p)).P[1].name,'Beizen-Beni','Startknopf bringt den nächsten Gegner');await p.evaluate(()=>{leaveGame();renderHome();show('home')});await p.click('#karBtn');
   A.match(await p.innerText('.karS'),/0 von 18/);A.equal(await p.locator('[data-kar]').count(),1);await p.click('[data-kar="0"]');let g=await G(p);A.equal(g.P[1].name,'Beizen-Beni');A.equal(+g.cfg.start,301);A.equal(g.cfg.out,'single');A.match(await p.innerText('#gTitle'),/Karriere · Quartierbeiz/);
   await karSieg(p,[...M180,...NIX,'T20','T20','S1']);g=await G(p);A.ok(g.over);A.match(await p.innerText('#modBox'),/Bonusziel geschafft/);A.match(await p.innerText('#modBox'),/Nächster: Stammtisch-Rosa/);
   A.deepEqual(await p.evaluate(()=>gamesLog()[0].kar),{lv:'h',i:0,s:2});A.deepEqual(await p.evaluate(()=>eloCalc().map(x=>x.e)),[1000,1000]);
@@ -126,7 +134,7 @@ test('Karriere: Sieg schaltet frei, Bonus, Niederlage, Rückgängig und Löschen
   await p.click('[data-act=karWeiter].pri');g=await G(p);A.equal(g.P[1].name,'Stammtisch-Rosa');A.equal(OCHE_cfg(await p.evaluate(()=>JSON.stringify(cfg))),'aaaaaaaa,bbbbbbbb','die eigene Aufstellung bleibt');
   await karSieg(p,[...NIX,...M180,...NIX,'T20','T20','S1']);A.match(await p.innerText('#modBox'),/gleich nochmal versuchen/);await p.click('[data-act=kar]');
   A.match(await p.innerText('.karS'),/1 von 18 Gegnern besiegt · 2 von 36/);await p.click('[data-klv=p]');A.match(await p.innerText('.karS'),/0 von 18/);await p.click('[data-klv=h]');A.match(await p.innerText('.karS'),/1 von 18/);
-  await p.evaluate(()=>gameDel(gkey(gamesLog().find(g=>g.kar.s))));await p.click('#karBack');A.match(await p.innerText('#karSt'),/Beiz bis zur WM/);await p.ende()});
+  await p.evaluate(()=>gameDel(gkey(gamesLog().find(g=>g.kar.s))));await p.click('#karBack');A.match(await p.innerText('#sumS'),/Gegner 1 von 18/);await p.ende()});
 function OCHE_cfg(s){const c=JSON.parse(s);A.equal(c.kar,undefined);return c.players.join()}
 
 test('Karriere: alle 54 Gegner spielen durch, Finale mit Sätzen, Weltmeister und Abzeichen',async()=>{const p=await auf();
@@ -136,8 +144,8 @@ test('Karriere: alle 54 Gegner spielen durch, Finale mit Sätzen, Weltmeister un
   for(let k=0;k<4;k++){if((await G(p)).cur===1)await wurf(p,...NIX);await wurf(p,...M180,...NIX,...M180,...NIX,'T20','T19','D12');if(k<3)await p.click('[data-act=next]')}
   const g=await G(p);A.ok(g.over);A.equal(g.P[0].sets,2);A.match(await p.innerText('#modBox'),/Weltmeister/);await p.click('[data-act=kar]');A.match(await p.innerText('.karS'),/Weltmeister/);await p.ende()});
 
-test('Karriere: unterbrochenes Spiel geht weiter und wird nicht ungefragt verworfen',async()=>{const p=await auf(),c=p.context();await p.click('#karBtn');await p.click('[data-kar="0"]');await wurf(p,'T20');await p.waitForTimeout(50);await p.close();
-  const q=await c.newPage();await q.goto(s.url);A.match(await q.innerText('#laufBox'),/Karriere/);await q.click('#karBtn');await q.click('[data-kar="0"]');A.match(await q.innerText('#modBox'),/verworfen/);await q.click('[data-act=close]');await q.click('#karBack');
+test('Karriere: unterbrochenes Spiel geht weiter und wird nicht ungefragt verworfen',async()=>{const p=await auf(),c=p.context();await karWahl(p);await p.click('#karBtn');await p.click('[data-kar="0"]');await wurf(p,'T20');await p.waitForTimeout(50);await p.close();
+  const q=await c.newPage();await q.goto(s.url);A.match(await q.innerText('#laufBox'),/Karriere/);await q.click('#go');A.match(await q.innerText('#modBox'),/verworfen/);await q.click('[data-act=close]');await q.click('#karBtn');await q.click('[data-kar="0"]');A.match(await q.innerText('#modBox'),/verworfen/);await q.click('[data-act=close]');await q.click('#karBack');
   await q.click('[data-lauf=weiter]');const g=await G(q);A.equal(g.P[0].rem,241);A.deepEqual(g.cfg.kar,{lv:'h',i:0});await c.close()});
 
 /* Fernseher: ein zweites Fenster bekommt dieselben Nachrichten wie über WLAN oder Pi */
@@ -155,7 +163,7 @@ test('Fernseher: Vorstellung, Checkout, Spielerwechsel, Bust, Sieg und Abzeichen
   A.equal(await t.evaluate(()=>localStorage['oche.games']||null),null,'die Anzeige speichert keine Spiele');await t.ende();await p.ende()});
 
 test('Fernseher: alle Modi mit 1 bis 8 Spielern ohne Fehler und ohne abgeschnittene Zahlen',async()=>{const U8=['Anna','Ben','Cem','Dora','Maximilian','Finn','Gina','Hugo'].map((name,i)=>({id:'abcdefgh'[i].repeat(8),name})),p=await auf({daten:{users:U8}}),t=await fernseher(p,{width:1366,height:768});
-  for(const m of await p.evaluate(()=>Object.keys(MODES)))for(const n of [1,2,3,4,6,8]){if(n<2&&['killer','elim'].includes(m))continue;
+  for(const m of await p.evaluate(()=>Object.keys(MODES).filter(m=>m!=='karriere')))for(const n of [1,2,3,4,6,8]){if(n<2&&['killer','elim'].includes(m))continue;
     await p.evaluate(x=>{closeMod();if(G)leaveGame();Object.assign(cfg,x);newGame()},{mode:m,start:1001,players:U8.slice(0,n).map(u=>u.id)});await t.neu();await wurf(p,'T20','S1');await t.neu();
     const o=await t.evaluate(()=>[...document.querySelectorAll('#tv .z,#tv .nm,#tv .tl>*')].filter(e=>e.scrollWidth>e.clientWidth+2||e.closest('.tl')&&e.getBoundingClientRect().bottom>document.querySelector('#tv .tl').getBoundingClientRect().bottom+1).map(e=>e.className+' '+e.textContent));A.deepEqual(o,[],m+' '+n);
     if(n>1){await wurf(p,'0');await t.neu()}}await t.ende();await p.ende()});
@@ -206,7 +214,7 @@ test('Wach halten: das Zählgerät selbst bekommt kein Video',async()=>{const p=
 test('Handy: jede Spielart passt ohne Scrollen auf den Bildschirm, mit und ohne Eingabe',async()=>{const U8=['Anna','Maximilian','Cem','Christopher','Eva','Sebastian','Gina','Alexander'].map((name,i)=>({id:'u'+i,name}));
   await Promise.all([[360,560],[390,664],[667,331],[844,390]].map(async([width,height])=>{const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),F=[];p.on('pageerror',e=>F.push(e.message));
     await c.addInitScript(u=>{localStorage.setItem('oche.users',JSON.stringify(u));localStorage.setItem('oche.cfg',JSON.stringify({start:501,out:'double',legs:3,sets:0,fx:false,caller:'off',busse:false}))},U8);await p.goto(s.url);
-    F.push(...await p.evaluate(()=>{const f=[];for(const inp of[true,false]){setInp(inp);for(const mode in MODES)for(const[n,team]of[[2],[3],[4],[5],[6],[8],[4,true],[8,true]]){Object.assign(cfg,{mode,team:!!team,rounds:{shanghai:7,high:10},legs:3,sets:mode==='x01'?3:0,players:users.slice(0,n).map(u=>u.id)});newGame();show('game');
+    F.push(...await p.evaluate(()=>{const f=[];for(const inp of[true,false]){setInp(inp);for(const mode in MODES)if(mode!=='karriere')for(const[n,team]of[[2],[3],[4],[5],[6],[8],[4,true],[8,true]]){Object.assign(cfg,{mode,team:!!team,rounds:{shanghai:7,high:10},legs:3,sets:mode==='x01'?3:0,players:users.slice(0,n).map(u=>u.id)});newGame();show('game');
       for(let i=0;i<n*3+2;i++)addDart({n:[20,19,5,18][i%4],m:i%3?1:3});const w=[mode,n,team?'im Doppel':'',inp?'mit':'ohne','Eingabe'].join(' '),d=document.scrollingElement,g=$('#gl');
       if(d.scrollHeight>innerHeight+1||d.scrollWidth>innerWidth+1)f.push(w+': Seite scrollt');if(g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1)f.push(w+': Spielfeld zu gross');
       const top=$('#game>.top').getBoundingClientRect().top;for(const e of g.children)if(e.checkVisibility()&&e.getBoundingClientRect().bottom>top+1)f.push(w+': '+e.id+' ragt in die Leiste')}}return f}));
@@ -215,7 +223,7 @@ test('Handy: jede Spielart passt ohne Scrollen auf den Bildschirm, mit und ohne 
 test('Handy: jede Chaos-Karte ist ganz lesbar und die Karriere passt ohne Scrollen',async()=>{await Promise.all([[360,560],[390,664],[667,331],[844,390]].map(async([width,height])=>{
   const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),F=[];p.on('pageerror',e=>F.push(e.message));
   await c.addInitScript(()=>{localStorage.setItem('oche.users',JSON.stringify(['Anna','Maximilian','Cem','Christopher'].map((name,i)=>({id:'u'+i,name}))));localStorage.setItem('oche.cfg',JSON.stringify({start:501,out:'double',legs:3,sets:0,fx:false,caller:'off',busse:false}))});await p.goto(s.url);
-  const go=await p.evaluate(()=>{const a=$('#go').getBoundingClientRect(),k=$('#karBtn').getBoundingClientRect();return a.bottom<=innerHeight+1&&k.height>0});A.ok(go,'Startknopf sichtbar');
+  const go=await p.evaluate(()=>{cfg.mode='karriere';renderHome();const a=$('#go').getBoundingClientRect(),k=$('#karBtn').getBoundingClientRect();return a.bottom<=innerHeight+1&&k.height>0});A.ok(go,'Startknopf sichtbar');
   F.push(...await p.evaluate(()=>{const f=[],pr=w=>{const g=$('#gl'),d=document.scrollingElement;if(d.scrollHeight>innerHeight+1||d.scrollWidth>innerWidth+1||g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1)f.push(w+': passt nicht');
       const top=$('#game>.top').getBoundingClientRect().top;for(const e of g.children)if(e.checkVisibility()&&e.getBoundingClientRect().bottom>top+1)f.push(w+': '+e.id+' ragt in die Leiste')};
     for(const inp of[true,false]){setInp(inp);for(const n of[2,4]){Object.assign(cfg,{mode:'chaos',legs:3,sets:0,players:users.slice(0,n).map(u=>u.id)});newGame();show('game');

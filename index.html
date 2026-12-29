@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="app.css?v=59">
+<link rel="stylesheet" href="app.css?v=60">
 </head>
 <body>
 <main class="wrap">
@@ -24,11 +24,10 @@
       <div id="piLive" class="hide" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px solid var(--red);border-radius:12px;padding:10px 12px"></div>
       <div id="laufBox" class="hide"></div>
       <div class="panel"><div class="lab">Spiel</div><div class="gsum"><div><b id="sumT"></b><span id="sumS" class="mute"></span></div><button data-sh="shGame" aria-haspopup="dialog">Ändern</button></div></div>
-      <div class="panel"><div class="lab">Wer spielt? <span>Reihenfolge = Wurfreihenfolge</span></div><div id="ulist" class="pgrid"></div>
-        <button class="dash" data-sh="shPl" aria-haspopup="dialog">+ Neuer Spieler, Gast oder Bot</button></div>
-      <button class="panel nav" data-sh="shOrd" aria-haspopup="dialog"><span><b>Startreihenfolge und Doppel</b><small id="sumO" class="mute"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="panel nav" id="karBtn"><span><b>🎤 Karriere</b><small id="karSt" class="mute"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <div class="gorow"><button class="pri" id="go">Spiel starten</button><button id="tourBtn" title="Turnier mit den gewählten Spielern">🏆 Turnier</button></div>
+      <div class="panel"><div class="lab">Wer spielt? <span id="werT">Reihenfolge = Wurfreihenfolge</span></div><div id="ulist" class="pgrid"></div>
+        <button class="dash" id="plusU" data-sh="shPl" aria-haspopup="dialog">+ Neuer Spieler, Gast oder Bot</button></div>
+      <button class="panel nav nokar" data-sh="shOrd" aria-haspopup="dialog"><span><b>Startreihenfolge und Doppel</b><small id="sumO" class="mute"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="gorow"><button class="pri" id="go">Spiel starten</button><button id="tourBtn" title="Turnier mit den gewählten Spielern">🏆 Turnier</button><button id="karBtn" class="hide">🎤 Alle Gegner</button></div>
       <small class="linkSt hide" style="color:var(--green);font-weight:600"></small>
       <small id="piSt" class="mute hide"></small>
     </div>
@@ -48,6 +47,7 @@
         <div id="killOpt" class="hide"><div class="lab">Leben</div><select id="lives"><option>3</option><option>5</option></select></div>
         <div id="drOpt" class="hide" style="display:contents"><div><div class="lab">Ziel-Doppel</div><select id="dtarget"></select></div><div><div class="lab">Dauer</div><select id="dmin"><option value="3">3 Minuten</option><option value="5">5 Minuten</option><option value="10">10 Minuten</option></select></div></div>
         <div id="chOpt" class="hide"><div class="lab">Neue Karte</div><select id="chd"><option value="1">Jede Runde</option><option value="2">Alle 2 Runden</option><option value="3">Alle 3 Runden</option></select></div>
+        <div id="karOpt" class="hide"><div class="lab">Schwierigkeit</div><select id="karLv"><option value="h">Hobby</option><option value="v">Verein</option><option value="p">Profi</option></select></div>
         <div id="bossOpt" class="hide"><div class="lab">Boss</div><select id="bossLv"><option value="easy">Leicht</option><option value="mid">Mittel</option><option value="hard">Schwer</option></select></div>
         <div id="rvOpt" class="hide"><div class="lab">Felder zum Sieg</div><select id="fields"><option>3</option><option>4</option><option>5</option><option>7</option></select></div>
         <div><div class="lab">Sets</div><select id="sets"><option value="0">Ohne Sets</option><option value="2">First to 2 Sets</option><option value="3">First to 3 Sets</option><option value="4">First to 4 Sets</option></select></div>
@@ -57,8 +57,8 @@
   <div class="sheet hide" id="shPl" role="dialog" aria-modal="true" aria-labelledby="shPlT"><div class="box">
     <div class="shh"><h2 id="shPlT">Spieler hinzufügen</h2><button data-shx>Fertig</button></div>
     <div><div class="lab">Neuer Spieler</div><div class="pl"><input id="newU" placeholder="Name" aria-label="Name neuer Spieler" maxlength="24"><button id="addU">+ Anlegen</button></div></div>
-    <div><div class="lab">Bot</div><div class="pl"><select id="botLvl" aria-label="Bot-Stärke"><option value="easy">Bot: Einfach</option><option value="mid" selected>Bot: Mittel</option><option value="hard">Bot: Schwer</option><option value="pro">Bot: Pro</option></select><button id="addBot">+ Bot</button></div></div>
-    <div><div class="lab">Gast (zählt nicht in der Statistik)</div><button id="addGuest" style="width:100%">+ Gast</button></div>
+    <div class="nokar"><div class="lab">Bot</div><div class="pl"><select id="botLvl" aria-label="Bot-Stärke"><option value="easy">Bot: Einfach</option><option value="mid" selected>Bot: Mittel</option><option value="hard">Bot: Schwer</option><option value="pro">Bot: Pro</option></select><button id="addBot">+ Bot</button></div></div>
+    <div class="nokar"><div class="lab">Gast (zählt nicht in der Statistik)</div><button id="addGuest" style="width:100%">+ Gast</button></div>
   </div></div>
   <div class="sheet hide" id="shOrd" role="dialog" aria-modal="true" aria-labelledby="shOrdT"><div class="box">
     <div class="shh"><h2 id="shOrdT">Startreihenfolge und Doppel</h2><button data-shx>Fertig</button></div>
@@ -94,7 +94,7 @@
       <small class="mute piOnly hide">Fernseher am Pi: Browser-Adresse des Pi mit /tv öffnen, dann erscheint das laufende Spiel von selbst.</small>
     </div>
   </div>
-  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v59</p>
+  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v60</p>
 </section>
 
 <div id="hitFx" class="hide" role="dialog" aria-label="Treffer"></div>
@@ -227,30 +227,30 @@
 <div class="mod hide" id="mod"><div class="box" id="modBox"></div></div>
 <video id="vid" playsinline muted class="hide"></video><button id="piExit">✕ Zuschauen beenden</button>
 
-<script src="lib/qrcode.js?v=59"></script>
-<script src="lib/jsQR.js?v=59"></script>
-<script src="lib/pisync.js?v=59"></script>
-<script src="js/basis.js?v=59"></script>
-<script src="js/spiel.js?v=59"></script>
-<script src="js/boss.js?v=59"></script>
-<script src="js/matchdart.js?v=59"></script>
-<script src="js/chaos.js?v=59"></script>
-<script src="js/karriere.js?v=59"></script>
-<script src="js/fernseher.js?v=59"></script>
-<script src="js/anzeige.js?v=59"></script>
-<script src="js/statistik.js?v=59"></script>
-<script src="js/bilderkennung.js?v=59"></script>
-<script src="js/kamera.js?v=59"></script>
-<script src="js/verbindung.js?v=59"></script>
-<script src="js/lauf.js?v=59"></script>
-<script src="js/abzeichen.js?v=59"></script>
-<script src="js/start.js?v=59"></script>
-<script src="js/turnier.js?v=59"></script>
-<script src="js/pi.js?v=59"></script>
-<script src="js/daten.js?v=59"></script>
-<script src="js/eingabe.js?v=59"></script>
-<script src="js/wach.js?v=59"></script>
-<script src="js/effekte.js?v=59"></script>
-<script src="js/bedienung.js?v=59"></script>
+<script src="lib/qrcode.js?v=60"></script>
+<script src="lib/jsQR.js?v=60"></script>
+<script src="lib/pisync.js?v=60"></script>
+<script src="js/basis.js?v=60"></script>
+<script src="js/spiel.js?v=60"></script>
+<script src="js/boss.js?v=60"></script>
+<script src="js/matchdart.js?v=60"></script>
+<script src="js/chaos.js?v=60"></script>
+<script src="js/karriere.js?v=60"></script>
+<script src="js/fernseher.js?v=60"></script>
+<script src="js/anzeige.js?v=60"></script>
+<script src="js/statistik.js?v=60"></script>
+<script src="js/bilderkennung.js?v=60"></script>
+<script src="js/kamera.js?v=60"></script>
+<script src="js/verbindung.js?v=60"></script>
+<script src="js/lauf.js?v=60"></script>
+<script src="js/abzeichen.js?v=60"></script>
+<script src="js/start.js?v=60"></script>
+<script src="js/turnier.js?v=60"></script>
+<script src="js/pi.js?v=60"></script>
+<script src="js/daten.js?v=60"></script>
+<script src="js/eingabe.js?v=60"></script>
+<script src="js/wach.js?v=60"></script>
+<script src="js/effekte.js?v=60"></script>
+<script src="js/bedienung.js?v=60"></script>
 </body>
 </html>
