@@ -65,7 +65,7 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='payOk'){const v=+$('#payAmt').value||0;if(v>0){const K=kasseGet();const pay={t:Date.now(),id:b.dataset.id,a:v};K.p.push(pay);store.set('kasse',K);piNet.op('kasse',{k:{b:[],p:[pay]}})}closeMod();renderKasse()}
   if(a==='close'&&G&&G.bo)G.bo=null;
   if(a==='bull'&&G){G.bo=null;const i=+b.dataset.i;G.starter=i;G.cur=i;G.msg=`${G.P[i].name} gewinnt das Bull-Off und beginnt`;closeMod();render()}
-  if(['wipe','deluser','delgame','impRepl'].includes(a)&&piNet.gesperrt(b))return;
+  if(['wipe','heat0','deluser','delgame','impRepl'].includes(a)&&piNet.gesperrt(b))return;
   if(a==='freiOk'){e.preventDefault();piNet.freiOk();return}if(a==='pwOk'){e.preventDefault();piNet.pwOk();return}
   if(a==='pinOk'){e.preventDefault();piNet.pinOk();return}if(a==='pinNeu'){e.preventDefault();piNet.pinNeu();return}if(a==='pinAus'){piNet.pinNeu(true);return}
   if(a==='impMerge')applyImport(true);
@@ -75,7 +75,8 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='home'){leaveGame();renderHome();show('home')}
   if(a==='delgame'){gameDel(b.dataset.k);closeMod();renderStats()}
   if(a==='deluser'){const id=b.dataset.id;users=users.filter(u=>u.id!==id);store.set('users',users);piNet.op('deluser',{id,t:Date.now()});const S=store.get('stats',{});delete S[id];store.set('stats',S);cfg.players=cfg.players.filter(x=>x!==id);saveCfg();closeMod();renderStats()}
-  if(a==='wipe'){store.set('gdel',{});store.set('kasse',{b:[],p:[]});store.set('dbl',{});store.set('stats',{});store.set('hist',[]);store.set('games',[]);store.set('heat',{});piNet.op('wipe');closeMod();renderStats()}
+  if(a==='heat0'){piNet.op('heat0',{t:heatLeer()});closeMod();renderStats()}
+  if(a==='wipe'){store.set('heat0',0);store.set('gdel',{});store.set('kasse',{b:[],p:[]});store.set('dbl',{});store.set('stats',{});store.set('hist',[]);store.set('games',[]);store.set('heat',{});piNet.op('wipe');closeMod();renderStats()}
   if(a==='piForce'&&G){piNet.asked[G.gid]='ja';closeMod();piNet.send()}
   if(a==='piLocal'&&G){piNet.asked[G.gid]='nein';closeMod();piNet.ui()}};
 

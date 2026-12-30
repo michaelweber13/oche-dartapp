@@ -237,6 +237,7 @@ body[data-scr=stats] #stats:not(.hide){display:flex;flex-direction:column;height
 #stats .spane{flex:1;min-height:0;overflow:auto}
 .heatwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .heatwrap select{margin-bottom:8px}
+#heatReset{color:var(--red);margin-top:16px}
 .heat{width:100%;max-width:min(460px,52dvh);display:block;margin:auto}
 .htop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .hn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}

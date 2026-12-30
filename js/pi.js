@@ -8,7 +8,7 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   save(){store.set('pi',this.st)},q(){return store.get('piq',[])},
   async post(p,b){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch('/api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:c.signal});if(r.status===401)this.sperre();else if(r.ok)this.zu=false;if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}},
   /* --- Statistik --- */
-  op(y,d){if(!this.st||this.tv||this.applying)return;const q=this.q();this.st.seq=(this.st.seq||0)+1;this.save();const w=y==='wipe'||y==='deluser'||y==='delgame'?{tok:this.tok}:{};this.tok=undefined;q.push({q:this.st.seq,y,...JSON.parse(JSON.stringify(d||{})),...w});store.set('piq',q);clearTimeout(this.ot);this.ot=setTimeout(()=>this.sync(),600);this.ui()},
+  op(y,d){if(!this.st||this.tv||this.applying)return;const q=this.q();this.st.seq=(this.st.seq||0)+1;this.save();const w=y==='wipe'||y==='heat0'||y==='deluser'||y==='delgame'?{tok:this.tok}:{};this.tok=undefined;q.push({q:this.st.seq,y,...JSON.parse(JSON.stringify(d||{})),...w});store.set('piq',q);clearTimeout(this.ot);this.ot=setTimeout(()=>this.sync(),600);this.ui()},
   base(){store.set('piq',[]);const d=statsData();if(d.users.length||d.games.length)this.op('base',{d})},
   async first(){this.st={dev:uid()+uid(),srv:null,rev:0,seq:0};this.save();
     try{localStorage.setItem('oche.vorPi',JSON.stringify(statsData()))}catch(e){} // Sicherheitskopie von vor dem ersten Abgleich
@@ -24,7 +24,7 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
     catch(e){}finally{this.busy=false;this.ui()}
     if(this.again)setTimeout(()=>this.sync(),300)},
   apply(s){const S={...PiSync.empty(),...s,del:{}};this.applying=true;try{const q=this.q();for(const o of q)PiSync.applyOp(S,o);
-      users=S.users;store.set('users',users);store.set('games',S.games.slice(0,1500));for(const k of['hist','heat','dbl','kasse','stats','gdel'])store.set(k,S[k]);
+      users=S.users;store.set('users',users);store.set('games',S.games.slice(0,1500));for(const k of['hist','heat','dbl','kasse','stats','gdel','heat0'])store.set(k,S[k]);
       cfg=PiSync.remap(cfg,S.alias);cfg.players=[...new Set(cfg.players)].filter(id=>noTrack(id)||users.some(u=>u.id===id));saveCfg();
       const t=store.get('tour',null);if(t)store.set('tour',PiSync.remap(t,S.alias));if(G)G=PiSync.remap(G,S.alias);recC=null}finally{this.applying=false}
     const sc=document.body.dataset.scr;if(sc==='stats')renderStats();else if(sc==='karriere')karriere.view();else if(sc!=='game'&&sc!=='tour'&&!['newU'].includes((document.activeElement||{}).id))renderHome()},
