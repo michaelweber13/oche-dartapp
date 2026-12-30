@@ -1,5 +1,6 @@
 /* ===== Grundgerüst: Anordnung und Grössen, Farben stehen im Theme darunter ===== */
-*{box-sizing:border-box;min-width:0}
+/* manipulation: schnelles Tippen zoomt am iPhone nicht hinein, Zoomen mit zwei Fingern geht weiter */
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 body{margin:0;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 h1{font-weight:800}

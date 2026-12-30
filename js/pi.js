@@ -2,7 +2,7 @@
 /* ---------- Raspberry Pi: gemeinsame Statistik, laufendes Spiel auf allen Geräten, Treffer der Pi-Kameras ----------
    Ohne Pi läuft die App genau wie vorher. Alles wird zuerst auf dem Gerät gespeichert und abgeglichen, sobald der Pi erreichbar ist. */
 const pinFeld=(id,t)=>`<label>${t}<input id="${id}" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>`;
-const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:null,mine:false,ack:0,busy:false,asked:{},offen:[],tv:/\/tv\/?$/.test(location.pathname),watch:false,
+const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:null,mine:false,ack:0,busy:false,asked:{},offen:[],sperr:0,zur:{n:0,t:0},tv:/\/tv\/?$/.test(location.pathname),watch:false,
   can(){return /^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|github\.io/.test(location.hostname)&&!!window.PiSync},
   name(){const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android-Handy':'Android-Tablet'):/Windows/.test(u)?'Windows-Laptop':/Mac/.test(u)?'Mac':'Browser'},
   save(){store.set('pi',this.st)},q(){return store.get('piq',[])},
@@ -82,13 +82,22 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   /* --- Pi-Kameras --- */
   cam(){return this.on&&!!this.kam&&this.kam.ok>0&&!(G&&this.asked[G.gid]==='nein')&&!cam.live},
   wurf(e){if(this.tv||this.watch||!this.mine||!(e.cs>this.ack))return;this.ack=e.cs;if(!G||cam.live)return;
-    if(e.t==='dart'){if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id})}
-    else if(e.t==='pulled'&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){for(let k=3-G.turn.length;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}}
+    if(e.t==='dart'){if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;
+      const s=this.sperr-Date.now();if(s>0){this.cmd('undo',{k:1,id:e.id,n:Math.ceil(s/1000)});return} // kam noch während der Korrektur an
+      addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id})}
+    else if(e.t==='pulled'&&!this.korrigiert()&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){for(let k=3-G.turn.length;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}}
     this.send()},
-  cmd(c,x){if(!this.mine||!this.st||cam.live)return;this.post('cmd',{dev:this.st.dev,cmd:c,ack:this.ack,...x}).catch(()=>{})},
+  cmd(c,x){if(c==='ended')this.sperr=0;if(!this.mine||!this.st||cam.live)return;this.post('cmd',{dev:this.st.dev,cmd:c,ack:this.ack,...x}).catch(()=>{})},
+  /* Während einer Korrektur zählen die Kameras nicht mit: 5 s nach „Rückgängig“ und solange das Korrekturfenster offen ist.
+     Danach nehmen sie die Scheibe so, wie sie dann aussieht. Ist die Aufnahme vorher komplett, geht es sofort weiter. */
+  pause(s){this.sperr=Date.now()+s*1000;this.cmd('pause',{n:s})},
+  zurueck(d){const s=5;this.sperr=Date.now()+s*1000;this.zur={n:this.zur.n+1,t:Date.now()};this.cmd('undo',{k:d&&d.src==='cam'?1:0,id:d&&d.pid||'',n:s})},
+  // zurückgenommene Darts noch nicht neu eingegeben: gezogene Darts füllen die Aufnahme dann nicht mit Fehlwürfen auf
+  korrigiert(){const z=this.zur;if(Date.now()-z.t>20000)z.n=0;return z.n>0||Date.now()<this.sperr},
+  fenster(auf){if(auf){this.korrF=true;this.pause(60)}else if(this.korrF){this.korrF=false;this.pause(1)}},
   // Korrekturen melden, damit die Pi-Kameras daraus lernen
   korr(id,n,m){if(!n&&tgMode())n=-1;if(id||n>0)this.cmd('korr',{id:id||'',n,m:m||1})},
-  lern(d){if(train.mute||!this.mine)return;if(d.src==='cam'){this.offen=[];return}
+  lern(d){if(train.mute||!this.mine)return;if(this.zur.n)this.zur={n:this.zur.n-1,t:Date.now()};if(d.src==='cam'){this.offen=[];return}
     const i=this.offen.findIndex(o=>o.gid===G.gid&&o.cur===G.cur&&o.len===G.turn.length),o=i<0?null:this.offen.splice(i,1)[0];if(o){d.pid=o.id;this.korr(o.id,d.n,d.m)}else if(d.n&&!G.bo&&this.cam())this.korr('',d.n,d.m)},
   /* --- Anzeige --- */
   ui(){const n=this.st&&!this.tv?this.q().length:0,k=this.kam,ks=!k?'':k.ok?`${k.ok} Kamera${k.ok===1?'':'s'} bereit`:k.cams&&k.cams.length?(k.cams.some(c=>c.scheibe&&!c.bestaetigt)?'Kameras: in den Einstellungen einrichten und die 20 antippen':'Kameras noch nicht bereit'):'keine Kamera';
