@@ -15,7 +15,7 @@ const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v
 $('#camToggle').onclick=()=>setNoCam(!document.body.classList.contains('nocam'));setNoCam(store.get('nocam',false));
 // correct any dart of the current (or just finished) turn: undo back to it, enter the right value, replay the rest
 let editIdx=-1,editMul=1;
-$('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link.disp)return;const i=+sl.dataset.slot,hd=!G.turn.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:G.turn,neu=!td[i];
+$('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link.disp)return;const i=+sl.dataset.slot,hd=!G.turn.length&&G.hold&&Date.now()-G.hold.t<HALT?G.hold:null,td=hd?hd.darts:G.turn,neu=!td[i];
   if(neu&&(cfg.inp!==false||hd||G.bo||G.legOver!=null||isBot(thrId(G.P[G.cur]))))return; // ohne Eingabefeld: leeres Feld antippen trägt einen nicht erkannten Dart nach
   if(hd)G.hold.t=Date.now()+60000; // keep showing while editing
   editIdx=neu?-1:i;editMul=1;
@@ -31,7 +31,7 @@ function replaceDart(i,nd){const hd=!G.turn.length&&G.hold?G.hold:null,cnt=(hd?h
 $('#modBox').addEventListener('click',e=>{const b=e.target.closest('[data-em],[data-en]');if(!b)return;
   if(b.dataset.em){editMul=+b.dataset.em;$$('#emul button').forEach(x=>x.classList.toggle('on',x===b));return}
   let n=+b.dataset.en,m=editMul;if(n===50){n=25;m=2}else if(n===25)m=Math.min(m,2);else if(n===0)m=1;
-  closeMod();if(editIdx<0){addDart({n,m});return}replaceDart(editIdx,{n,m});if(G.hold)G.hold.t=Date.now();render();setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3100)});
+  closeMod();if(editIdx<0){addDart({n,m});return}replaceDart(editIdx,{n,m});if(G.hold)G.hold.t=Date.now();render();setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=HALT-100){G.hold=null;render()}},HALT+100)});
 $('#quit').onclick=()=>modal(`<h3>Spiel beenden?</h3><p class="mute">Nicht beendete Spiele werden nicht in die Statistik übernommen.</p>${G?statRows():''}<div class="row"><button class="pri" data-act="home">Beenden</button><button data-act="close">Weiterspielen</button></div>`);
 function leaveGame(){saveHeat();closeMod();cam.wasLive=cam.wasLive||cam.live;cam.stopLive();G=null;link.send();lauf.jetzt();lauf.fertig()}
 $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='mod'&&!(G&&G.legOver!=null))closeMod();return}
@@ -119,5 +119,5 @@ document.addEventListener('keydown',e=>{if($('#game').classList.contains('hide')
 
 try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-lauf.start();piNet.start();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')piNet.wakeUp()});window.addEventListener('online',()=>piNet.wakeUp());setInterval(()=>{if(document.visibilityState==='visible'&&piNet.st&&(piNet.late&&!(G&&!G.over)||(piNet.on&&piNet.q().length)))piNet.sync()},15000);
+lauf.start();piNet.start();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')piNet.wakeUp()});window.addEventListener('online',()=>piNet.wakeUp());setInterval(()=>piNet.wache(),2000);setInterval(()=>{if(document.visibilityState==='visible'&&piNet.st&&(piNet.late&&!(G&&!G.over)||(piNet.on&&piNet.q().length)))piNet.sync()},15000);
 window.OCHE={get cfg(){return cfg},get G(){return G},newGame,addDart}; // für die automatischen Tests

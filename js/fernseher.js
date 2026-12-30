@@ -49,11 +49,11 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
     if(neu){this.male();this.reihe([[()=>this.szene(this.vorstellung(),'rein'),4000]]);return}
     if(!wurf){this.male();return}
     const S=[];
-    if(ende){const w=G.P[G.legOver],D=w.last&&w.last.darts;if(D&&!isBoss())S.push([()=>this.male({i:G.legOver,D}),1300]);S.push([()=>this.male(),G.over&&G.abz&&G.abz.length?3500:0]);
+    if(ende){const w=G.P[G.legOver],D=w.last&&w.last.darts;if(D&&!isBoss())S.push([()=>this.male({i:G.legOver,D}),2500]);S.push([()=>this.male(),G.over&&G.abz&&G.abz.length?3500:0]);
       if(G.over)for(const x of(G.abz||[]).slice(0,6))S.push([()=>this.szene(this.abzeichen(x),'dreh'),2600]);this.reihe(S);return}
     const H=G.hold;
     if(H&&!G.turn.length&&H.t!==a.h&&G.P[H.p]){const bust=H.darts.some(d=>d.bust);
-      if(bust)S.push([()=>this.szene(this.bust(H.p),'wackel',true),1700]);else S.push([()=>this.male({i:H.p,D:H.darts}),1000]);
+      if(bust)S.push([()=>this.szene(this.bust(H.p),'wackel',true),1700]);else S.push([()=>this.male({i:H.p,D:H.darts}),2500]);
       if(isChaos()&&a.ch!==jetzt.ch)S.push([()=>{this.male();this.szene(this.neueKarte(),'dreh')},2800]);
       if(G.P.length>1)S.push([()=>{this.male();this.szene(this.wechsel(),'gleit')},1100]);S.push([()=>this.male(),0]);this.reihe(S);return}
     this.male()},
@@ -113,7 +113,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
     const w=this.wert(p,cur),ww=k=>{const q=G.P[k],x=this.wert(q,k),s=this.werte(q,k,false);return `<div class="card tw${m==='killer'&&q.lives<=0?' raus':''}"><b class="fit">${this.name(q)}</b><span>${s.filter(x=>x[0]!=='Status').slice(0,1).concat(s.filter(x=>x[0]==='Legs'||x[0]==='Sets')).map(x=>x[0]+' '+x[1]).join(' · ')}</span><b class="z"${x[1]!=null?` data-i="${k}" data-z="${x[1]}"`:''}>${x[0]}</b></div>`};
     const zl=Z.length?[Z[0]]:m==='killer'&&!v?G.P.filter(o=>o!==p&&o.lives>0).map(o=>({n:o.kn,m:2})):[];
     this.setze(this.kopf(this.titel(),this.rechtsOben())+`<div class="tl w${n>3?(n>6?7:n>4?5:4):n}"><div class="card on ta"><div><b class="nm fit">${p.members?`${esc(nmOf(p.members[v?0:p.mi||0]))}`:this.name(p)}</b>${p.members?`<small class="tm fit">${this.name(p)}</small>`:''}<div class="st">${this.werte(p,cur,true,v).slice(0,4).map(x=>`<span>${x[0]}<b>${x[1]}</b></span>`).join('')}</div></div><b class="z fit"${w[1]!=null?` data-i="${cur}" data-z="${w[1]}"`:''}>${w[0]}</b></div>
-      ${n?`<div class="tws">${W.map(ww).join('')}</div>`:''}<div class="tf">${f}</div></div><div class="card tr">${m==='cricket'?this.cricket():m==='revier'?this.revier():isBoss()?this.boss():isChaos()?this.karte():this.scheibe(zl,D,D.length-1)}</div><div class="tz"></div>`);
+      ${n?`<div class="tws">${W.map(ww).join('')}</div>`:''}<div class="tf">${f}</div></div><div class="card tr">${v&&p.last&&!["cricket","revier","boss","atc","killer","drill"].includes(m)?`<div class="tsu"><span>Aufnahme</span><b class="fit">${chPlus(p.last.score)}</b></div>`:m==='cricket'?this.cricket():m==='revier'?this.revier():isBoss()?this.boss():isChaos()?this.karte():this.scheibe(zl,D,D.length-1)}</div><div class="tz"></div>`);
     if(isBoss()&&this.fx()){const B=G.boss,o=this.bossAlt;this.bossAlt={r:B.r,hp:B.hp};if(o&&(B.r>o.r||B.hp<o.hp)){const e=this.el.querySelector('.tbp svg');if(e)e.classList.add(B.r>o.r&&B.ev==='hit'?'atk':'hurt')}}},
   sieg(){const b=isBoss(),w=G.P[G.legOver],win=!b||G.boss.win,m=G.cfg.mode,x=m==='x01',L=G.P.map((p,i)=>({p,i})).sort((a,c)=>(c.i===G.legOver)-(a.i===G.legOver)||(c.p.sets||0)-(a.p.sets||0)||c.p.legs-a.p.legs);
     const t=b?(win?'Boss besiegt':'Boss gewinnt'):G.over?'Spiel gewonnen':G.setWon?'Set gewonnen':'Leg gewonnen',nm=b?(win?'Geschafft':BOSSE[G.boss.lv].n):this.name(w);

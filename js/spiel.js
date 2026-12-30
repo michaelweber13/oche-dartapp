@@ -171,7 +171,7 @@ function endTurn(){
   recordTurn();
   if(G.cfg.mode==='split'&&p.last)p.last.score=p.sc-p.tsc;
   if(G.cfg.mode==='elim'&&!G.turn.some(d=>d.bust)&&p.sc>0)G.P.forEach(o=>{if(o!==p&&o.sc===p.sc){o.sc=0;o.tsc=0;G.msg=`${p.name} schickt ${o.name} zurück auf 0!`}});
-  G.hold={p:G.cur,darts:G.turn,score:p.last?p.last.score:'',t:Date.now()};setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3050);
+  G.hold={p:G.cur,darts:G.turn,score:p.last?p.last.score:'',t:Date.now()};setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=HALT-100){G.hold=null;render()}},HALT+50);
   p.tsr=p.rem;p.tsc=p.sc;G.turn=[];
   const N=G.P.length;let nx=G.cur;
   do{nx=(nx+1)%N;if(nx===G.starter)G.round++}while((G.cfg.mode==='killer'&&G.P[nx].lives<=0)||(G.cfg.mode==='bobs'&&bobDone(G.P[nx])&&!G.P.every(bobDone)));

@@ -106,11 +106,13 @@ function botTarget(){
 }
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 function botThrow(t,sd){const[x,y]=aimPt(t);return scoreAt(x+gauss()*sd,y+gauss()*sd)}
+// So lange bleibt die beendete Aufnahme stehen (ms). Der nächste Dart löst sie sofort ab, der Bot wartet BOT_START
+const HALT=5000,BOT_START=2400;
 let botT=null;
 function botTick(){
   if(botT||!G||G.over||G.legOver!=null||link.disp)return;const p=G.P[G.cur];if(!p||!isBot(thrId(p)))return;
   botT=setTimeout(()=>{botT=null;if(!G||G.over||G.legOver!=null)return;const q=G.P[G.cur];if(!q||!isBot(thrId(q))||$('#game').classList.contains('hide')||!$('#mod').classList.contains('hide'))return;
-    const kb=isKar(q.id);addDart({...botThrow(kb?karZiel(q,botTarget()):botTarget(),kb?karSd(q):botLvl(thrId(q)).sd),src:'bot'})},G.turn.length?850:1300)}
+    const kb=isKar(q.id);addDart({...botThrow(kb?karZiel(q,botTarget()):botTarget(),kb?karSd(q):botLvl(thrId(q)).sd),src:'bot'})},G.turn.length?850:G.hold?BOT_START:1300)}
 
 /* ---------- Users ---------- */
 const uid=()=>Math.random().toString(36).slice(2,10);
