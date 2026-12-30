@@ -33,8 +33,8 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
     if(!this.can())return;if(!this.st&&!this.tv){try{const r=await fetch('/api/info',{cache:'no-store'});const j=await r.json();if(j.app!=='oche-pi')return}catch(e){return}await this.first()}
     this.connect();this.sync()},
   connect(){if(this.es||!this.can()||(!this.st&&!this.tv))return;clearTimeout(this.ct);let es;try{es=new EventSource('/api/events?dev='+(this.tv||this.watch?'tv':this.st.dev))}catch(e){return}this.es=es;this.puls=Date.now();const on=(t,f)=>es.addEventListener(t,e=>{if(this.es!==es)return;this.puls=Date.now();let d;try{d=JSON.parse(e.data)}catch(x){return}f(d)});
-    on('hallo',d=>{this.on=true;this.zu=false;this.pulst=!!d.puls;if(this.st){this.st.pin=!!d.pin;this.save()}this.wait=2000;this.kam=d.kamera;this.setLive(d.live);if(!this.tv&&!this.watch){if(G&&d.live&&d.live.gid===G.gid){if(d.live.dev!==this.st.dev){this.weg();this.ui();return}if(!this.mine){this.mine=true;this.gid=G.gid;this.ack=d.ev&&d.ev.length?d.ev[0].cs-1:d.cs}}if(!this.mine&&!G)this.ack=d.cs;if(G&&(this.mine||!G.over))this.send();for(const e of d.ev||[])this.wurf(e);if(d.srv!==this.st.srv||d.rev!==this.st.rev||this.q().length)this.sync()}this.ui()});
-    on('puls',()=>{});on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.tv&&tv.modus==='pause')tv.holen();if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.ui()});on('wurf',d=>this.wurf(d));
+    on('hallo',d=>{this.on=true;this.zu=false;this.pulst=!!d.puls;if(this.st){this.st.pin=!!d.pin;this.save()}this.wait=2000;this.kam=d.kamera;this.kamUI();this.setLive(d.live);if(!this.tv&&!this.watch){if(G&&d.live&&d.live.gid===G.gid){if(d.live.dev!==this.st.dev){this.weg();this.ui();return}if(!this.mine){this.mine=true;this.gid=G.gid;this.ack=d.ev&&d.ev.length?d.ev[0].cs-1:d.cs}}if(!this.mine&&!G)this.ack=d.cs;if(G&&(this.mine||!G.over))this.send();for(const e of d.ev||[])this.wurf(e);if(d.srv!==this.st.srv||d.rev!==this.st.rev||this.q().length)this.sync()}this.ui()});
+    on('puls',()=>{});on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.tv&&tv.modus==='pause')tv.holen();if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.kamUI();this.ui()});on('wurf',d=>this.wurf(d));
     on('taken',()=>{if(this.mine)this.weg();this.ui()});
     es.onerror=()=>{es.close();if(this.es!==es)return;this.es=null;this.on=false;this.ui();this.zuPruefen();clearTimeout(this.ct);this.ct=setTimeout(()=>{if(document.visibilityState==='visible'||this.tv)this.connect()},this.wait);this.wait=Math.min(this.tv||this.mine?5000:60000,this.wait*1.6)}},
   /* Das iPhone kappt die Leitung im Hintergrund, ohne einen Fehler zu melden: das Spiel geht dann zum Pi, aber kein Treffer kommt zurück.
@@ -84,13 +84,20 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
       if(r.m.tour)store.set('tour',r.m.tour);G=r.m.G;hist=r.h||[];this.mine=true;this.gid=r.gid;this.ack=r.ack;closeMod();show('game');render();if(G.legOver!=null)showLegEnd();for(const e of r.ev||[])this.wurf(e)}catch(e){this.ui()}},
   look(){this.watch=true;link.role='display';link.disp=true;document.body.classList.add('disp','piwatch');if(this.live&&this.live.m)link.msg(JSON.stringify(this.live.m))},
   /* --- Pi-Kameras --- */
-  cam(){return this.on&&!!this.kam&&this.kam.ok>0&&!(G&&this.asked[G.gid]==='nein')&&!cam.live},
-  wurf(e){if(this.tv||this.watch||!this.mine||!(e.cs>this.ack))return;this.ack=e.cs;if(!G||cam.live)return;
+  cam(){return this.on&&!!this.kam&&!this.kam.aus&&this.kam.ok>0&&!(G&&this.asked[G.gid]==='nein')&&!cam.live},
+  wurf(e){if(this.tv||this.watch||!this.mine||!(e.cs>this.ack))return;this.ack=e.cs;if(!G||cam.live||this.kam&&this.kam.aus)return;
     if(e.t==='dart'){if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;
       const s=this.sperr-Date.now();if(s>0){this.cmd('undo',{k:1,id:e.id,n:Math.ceil(s/1000)});return} // kam noch während der Korrektur an
       addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id})}
     else if(e.t==='pulled'&&!this.korrigiert()&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){for(let k=3-G.turn.length;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}}
     this.send()},
+  /* Pi-Kameras von Hand aus- und einschalten. Gilt für alle Geräte, alles andere läuft weiter über den Pi. */
+  kamAus(){return this.on&&!!this.kam&&!!this.kam.aus&&!cam.live},
+  async kamSchalten(){const an=!!(this.kam&&this.kam.aus),b=$('#kamBtn');b.disabled=true;try{const r=await this.post('kameras',{an});if(this.kam){this.kam.aus=r.aus;this.kamUI()}}catch(e){note('Der Pi antwortet nicht. Die Kameras sind unverändert.','Nicht geklappt')}finally{b.disabled=false;this.ui()}},
+  // Tastenfeld zeigen, solange die Kameras aus sind, danach wieder wie vorher
+  kamUI(){if(this.tv||this.watch)return;const a=!!(this.kam&&this.kam.aus),v=store.get('kamAus',null);if(a===!!v)return;
+    if(a){store.set('kamAus',{inp:cfg.inp!==false});if(cfg.inp===false)setInp(true);if(G&&G.bo&&G.bo.auto&&!cam.live){G.bo.auto=false;boShow()}}
+    else{store.set('kamAus',null);if(!v.inp&&cfg.inp!==false)setInp(false)}},
   cmd(c,x){if(c==='ended')this.sperr=0;if(!this.mine||!this.st||cam.live)return;this.post('cmd',{dev:this.st.dev,cmd:c,ack:this.ack,...x}).catch(()=>{})},
   /* Während einer Korrektur zählen die Kameras nicht mit: 5 s nach „Rückgängig“ und solange das Korrekturfenster offen ist.
      Danach nehmen sie die Scheibe so, wie sie dann aussieht. Ist die Aufnahme vorher komplett, geht es sofort weiter. */
@@ -104,12 +111,13 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   lern(d){if(train.mute||!this.mine)return;if(this.zur.n)this.zur={n:this.zur.n-1,t:Date.now()};if(d.src==='cam'){this.offen=[];return}
     const i=this.offen.findIndex(o=>o.gid===G.gid&&o.cur===G.cur&&o.len===G.turn.length),o=i<0?null:this.offen.splice(i,1)[0];if(o){d.pid=o.id;this.korr(o.id,d.n,d.m)}else if(d.n&&!G.bo&&this.cam())this.korr('',d.n,d.m)},
   /* --- Anzeige --- */
-  ui(){const n=this.st&&!this.tv?this.q().length:0,k=this.kam,ks=!k?'':k.ok?`${k.ok} Kamera${k.ok===1?'':'s'} bereit`:k.cams&&k.cams.length?(k.cams.some(c=>c.scheibe&&!c.bestaetigt)?'Kameras: in den Einstellungen einrichten und die 20 antippen':'Kameras noch nicht bereit'):'keine Kamera';
+  ui(){const n=this.st&&!this.tv?this.q().length:0,k=this.kam,ks=!k?'':k.aus?'Kameras ausgeschaltet':k.ok?`${k.ok} Kamera${k.ok===1?'':'s'} bereit`:k.cams&&k.cams.length?(k.cams.some(c=>c.scheibe&&!c.bestaetigt)?'Kameras: in den Einstellungen einrichten und die 20 antippen':'Kameras noch nicht bereit'):'keine Kamera';
     const e=$('#piSt');if(e){e.classList.toggle('hide',!this.st);e.innerHTML=this.on?`<b style="color:var(--green)">●</b> Pi verbunden · ${ks}${n?' · gleicht ab …':' · Statistik aktuell'}`:this.zu?`<b class="red">●</b> Dieses Gerät ist nicht am Pi angemeldet. <a href="/anmelden">Anmelden</a>`:`<b class="mute">○</b> Pi nicht erreichbar. Alles läuft weiter${n?` und wird später abgeglichen (${n} offen)`:''}.`}
-    const s=$('#piCam');if(s){const v=!!(G&&this.mine&&this.cam());s.classList.toggle('hide',!v);const neu=$('#piPull').classList.contains('hide')===v;$('#piPull').classList.toggle('hide',!v);if(neu)fit(true);if(v)s.textContent='📷 '+(k.msg||ks)}
+    const s=$('#piCam');if(s){const v=!!(G&&this.mine&&this.cam()),a=!!(G&&this.mine&&this.kamAus()),kb=$('#kamBtn'),z=v+'/'+a;s.classList.toggle('hide',!v&&!a);s.classList.toggle('aus',a);$('#piPull').classList.toggle('hide',!v);
+      if(v||a){s.textContent=a?'Kameras aus, von Hand eingeben':'📷 '+(k.msg||ks);kb.querySelector('span').textContent=a?'Einschalten':'Kameras ausschalten';kb.setAttribute('aria-label',a?'Kameras einschalten':'Kameras ausschalten')}kb.classList.toggle('hide',!v&&!a||typeof k.aus!=='boolean');kb.classList.toggle('aus',a);if(this.kz!==z){this.kz=z;fit(true)}}
     const b=$('#piLive');if(b){const l=this.live,g=l&&l.m&&l.m.G,ok=g&&!g.over&&!G&&!this.tv&&!this.watch;b.classList.toggle('hide',!ok);if(ok)b.innerHTML=`<div style="flex:1 1 160px"><b class="red">● LIVE</b> ${g.P.map(p=>esc(p.name)).join(' – ')}<br><small class="mute">${this.st&&l.dev===this.st.dev?'Dein laufendes Spiel':'gestartet auf: '+esc(l.name||'')}</small></div>${this.st&&l.dev===this.st.dev?'':'<button id="piLook">Zuschauen</button>'}<button class="pri" id="piTake">Hier weiterspielen</button>`}
     const sp=$('#statsPin');if(sp){sp.classList.toggle('hide',!this.st||!this.on);sp.textContent=this.st&&this.st.pin?'🔒 PIN ändern':'🔓 PIN festlegen'}
     $$('.piOnly').forEach(x=>x.classList.toggle('hide',!this.st))}};
 
 $('#piFrei').onclick=()=>piNet.freiMenu();$('#piPw').onclick=()=>piNet.pwMenu();
-$('#piLive').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='piTake'?piNet.take():piNet.look()});$('#piExit').onclick=()=>{location.href='./'};$('#piPull').onclick=()=>piNet.cmd('pulled');
+$('#piLive').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='piTake'?piNet.take():piNet.look()});$('#piExit').onclick=()=>{location.href='./'};$('#piPull').onclick=()=>piNet.cmd('pulled');$('#kamBtn').onclick=()=>piNet.kamSchalten();

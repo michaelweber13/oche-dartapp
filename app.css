@@ -546,6 +546,10 @@ body.phone .weak .pri{min-height:44px}
 }
 /* v50: Einstellungen direkt im Spiel */
 .sw:has(input:disabled){opacity:.45;cursor:default}
+#kamBtn:not(.hide){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#kamBtn:not(.aus) .durch{display:none}
+#kamBtn.aus{background:var(--gold);border-color:var(--gold);color:#14110a}
+#piCam.aus{color:var(--gold);font-weight:600}
 #playSet{display:inline-grid;place-items:center;min-width:44px}
 #shPlay{padding:0;background:none}
 #shPlay .box{position:absolute;width:min(360px,calc(100vw - 16px));gap:8px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.65);border-color:rgba(255,255,255,.18);border-radius:20px}
@@ -866,7 +870,9 @@ body.phone:not(.quer) #gSub{font-size:11.5px;line-height:13px;white-space:normal
 body.phone #game>.top button{min-height:42px;min-width:44px}
 body.phone #game .lg{display:none}
 body.phone #piPull{order:10}
-body.phone #piCam{order:9;flex:1 1 50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+body.phone #kamBtn{order:11;padding:0 10px}
+body.phone #kamBtn:not(.aus) span{display:none}
+body.phone #piCam{order:9;flex:1 1 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 /* Spieler */
 body.phone #pcs{gap:6px;padding:0;margin:0 0 6px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
 body.phone #pcs[data-n="1"]{grid-template-columns:minmax(0,1fr)}
@@ -1138,6 +1144,8 @@ body.phone.eng #kp:not(.tgt) button{font-size:19px;line-height:1}
 body.phone[data-h="3"] #home .gorow{margin-bottom:-4px}
 body.phone.eng #piCam,body.phone.eng #game>.top:has(#piPull:not(.hide))>div:first-child{display:none}
 body.phone.eng #piPull{order:0;flex:1}
+body.phone.eng #kamBtn{order:0}
+body.phone.eng #kamBtn span{display:none}
 body.phone.eng[data-scr=game] #kp.tgt{grid-template-rows:minmax(min-content,1fr) 34px}
 body.phone.eng #kp .hits b,body.phone.eng #kp.two .hits b{font-size:20px}
 body.phone.eng #kp.tgt button{min-height:0;padding-top:0;padding-bottom:0}
