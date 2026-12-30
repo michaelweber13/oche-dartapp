@@ -51,7 +51,6 @@ function chaosRunde(){if(--G.ch.left<=0)chaosKarte()}
 // bestes Ziel unter der aktuellen Karte, zum Fertigmachen das leichteste Feld
 function chaosZiel(){const k=G.turn.length+1,r=G.P[G.cur].rem,L=DARTS.map(d=>({n:d.n,m:d.m,c:d.c,v:chVal(d,k)})),F=L.filter(d=>d.v>=r).sort((a,b)=>a.c-b.c)[0];
   return F||L.sort((a,b)=>b.v-a.v||a.c-b.c)[0]}
-const chaosMd=p=>p.rem<=60&&DARTS.some(d=>chVal(d,G.turn.length+1)>=p.rem);
 const chRest=()=>chK().v?`noch ${G.ch.left} Runde${G.ch.left===1?'':'n'}`:'einmalig';
 let chAlt=0;
 function chaosRender(){const c=chK(),neu=G.ch.nr!==chAlt&&(link.disp?link.fxOn:cfg.fx)!==false;chAlt=G.ch.nr;

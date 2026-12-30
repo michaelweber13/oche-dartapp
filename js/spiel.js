@@ -46,7 +46,7 @@ function resetLeg(){
   const nums=ATC.slice(0,20).sort(()=>Math.random()-.5);
   G.P.forEach((p,i)=>{p.rem=G.cfg.start;p.tsr=G.cfg.start;p.inn=!+G.cfg.din;p.marks={};CR.forEach(n=>p.marks[n]=0);p.cp=0;p.ti=0;p.legD=0;p.legTurns=0;p.last=null;
     p.sc=G.cfg.mode==='split'?40:G.cfg.mode==='bobs'?27:0;p.tsc=p.sc;p.kn=nums[i];p.lives=G.cfg.mode==='bobs'?1:+G.cfg.lives;p.killer=false});
-  G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';G.rv={};G.dend=null;delete G.mdA;if(isBoss())bossInit();if(isChaos())chaosInit();
+  G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';G.rv={};G.dend=null;if(isBoss())bossInit();if(isChaos())chaosInit();
 }
 function snap(){hist.push(JSON.stringify(G));if(hist.length>200)hist.shift()}
 function lastDart(g){if(g.turn.length)return g.turn[g.turn.length-1];let best=null;for(const p of g.P)if(p.last&&p.last.darts.length&&(!best||p.last.t>best.t))best={d:p.last.darts[p.last.darts.length-1],t:p.last.t||0};return best&&best.d}
@@ -76,10 +76,9 @@ function addDart(d){
   if(r.ended&&cam.live&&d.src!=='cam'){cam.state='wait';cam.status('Bitte Darts ziehen')}
   if(train.mute)return r;
   const alarm=k=>{if(!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:'',k),50)};
-  if(wall){alarm('wall');fineAdd(fid,'wall')}else if(miss&&cfg.missAlarm!==false)alarm('miss');
+  if(wall){alarm('wall');fineAdd(fid,'wall')}else if(miss&&cfg.missAlarm===true)alarm('miss');
   if(d.floor){alarm('floor');fineAdd(fid,'floor')}
-  if(r.ended){train.capture(pi);if(!link.disp){if(cfg.fx!==false)celebCheck(pi);caller.turn(pi);if(G.md)G.mdA=true}if(d.src!=='bot')piNet.cmd('ended')}
-  else if(G.md&&!G.mdA&&!link.disp){G.mdA=true;caller.call('md1')}
+  if(r.ended){train.capture(pi);if(!link.disp){if(cfg.fx!==false)celebCheck(pi);caller.turn(pi)}if(d.src!=='bot')piNet.cmd('ended')}
   if(!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
 function addDart0(d){
   snap();G.msg='';
@@ -173,7 +172,7 @@ function endTurn(){
   if(G.cfg.mode==='split'&&p.last)p.last.score=p.sc-p.tsc;
   if(G.cfg.mode==='elim'&&!G.turn.some(d=>d.bust)&&p.sc>0)G.P.forEach(o=>{if(o!==p&&o.sc===p.sc){o.sc=0;o.tsc=0;G.msg=`${p.name} schickt ${o.name} zurück auf 0!`}});
   G.hold={p:G.cur,darts:G.turn,score:p.last?p.last.score:'',t:Date.now()};setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3050);
-  p.tsr=p.rem;p.tsc=p.sc;G.turn=[];delete G.mdA;
+  p.tsr=p.rem;p.tsc=p.sc;G.turn=[];
   const N=G.P.length;let nx=G.cur;
   do{nx=(nx+1)%N;if(nx===G.starter)G.round++}while((G.cfg.mode==='killer'&&G.P[nx].lives<=0)||(G.cfg.mode==='bobs'&&bobDone(G.P[nx])&&!G.P.every(bobDone)));
   if(G.cfg.mode==='bobs'&&G.P.every(bobDone)){let w=0;G.P.forEach((o,i)=>{const a=G.P[w];if((o.lives>0)-(a.lives>0)>0||((o.lives>0)===(a.lives>0)&&(o.lives>0?o.sc>a.sc:o.ti>a.ti)))w=i});G.cur=w;return endLeg(w,true)}

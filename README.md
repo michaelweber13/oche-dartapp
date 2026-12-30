@@ -20,7 +20,7 @@ Die App braucht keinen Bauschritt. `index.html` lädt die Dateien aus `js/` der 
 |---|---|
 | `js/basis.js` | Speicher, Scheibe, Checkout-Wege, Bots, Spieler |
 | `js/spiel.js` | Spiel-Engine mit allen Regeln |
-| `js/boss.js`, `js/matchdart.js` | Bossfight und Matchdart-Moment |
+| `js/boss.js` | Bossfight |
 | `js/chaos.js`, `js/karriere.js` | Chaos-Karten und Karriere |
 | `js/fernseher.js` | Fernseher-Anzeige: Spielbild, Szenen und Pausenbild |
 | `js/wach.js` | Fernseher wach halten: stummes Video aus `video/`, wenn `wakeLock` fehlt (http) |

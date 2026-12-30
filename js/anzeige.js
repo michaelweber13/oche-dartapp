@@ -95,7 +95,7 @@ function render(){
   if(hd&&G.legOver==null)h=`<b>${esc(G.P[hd.p].name)}: ${esc(String(chPlus(hd.score)))}${hd.darts.some(d=>d.bust)?' (Bust)':''}</b> · `+h;
   $('#hint').innerHTML=h;$('#hint').classList.toggle('lang',$('#hint').textContent.length>88);
   $('#undo').disabled=!hist.length;for(const id of['kpUndo','padUndo'])if($('#'+id))$('#'+id).disabled=!hist.length;
-  bossKeys();mdRender();cam.draw();fit();
+  bossKeys();cam.draw();fit();
   link.send();botTick();lauf.merken();
 }
 

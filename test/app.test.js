@@ -83,17 +83,15 @@ test('Bossfight: ohne Herzen gewinnt der Boss, auch allein',async()=>{const p=aw
   const g=await G(p);A.ok(g.over);A.equal(g.boss.win,false);A.equal(g.round,4);A.match(await p.innerText('#modBox'),/Lord Triple gewinnt/);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.stats']).aaaaaaaa.wins),0);
   await p.evaluate(()=>document.querySelector('[data-act=undo]').click());A.equal((await G(p)).boss.h,1);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.games']||'[]').length),0);await p.ende()});
 
-test('Matchdart: nur wenn der nächste Dart das ganze Spiel beendet',async()=>{const p=await auf(),md=()=>p.evaluate(()=>[!!OCHE.G.md,document.body.classList.contains('md')].join());
-  await neu(p,{start:170,legs:2});await wurf(p,'T20','T20');A.equal(await md(),'false,false','erstes Leg von zwei');await wurf(p,'D25');await p.click('[data-act=next]');
-  await wurf(p,...NIX,'T20','T20');A.equal(await md(),'true,true');await p.click('#kpUndo');A.equal(await md(),'false,false');await wurf(p,'T20','S10');A.equal(await md(),'false,false','Gegner ist dran');
-  await wurf(p,...NIX);A.equal(await md(),'true,true');await wurf(p,'D20');A.ok((await G(p)).over);A.equal(await md(),'false,false');
-  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{start:170,legs:1,md:false});await wurf(p,'T20','T20');A.equal(await md(),'false,false','ausgeschaltet');await p.ende()});
+test('Kein Matchdart-Moment mehr, auch nicht mit altem Spielstand',async()=>{const p=await auf();await neu(p,{start:170,legs:1,md:true});await p.evaluate(()=>{OCHE.G.md=true});await wurf(p,'T20','T20');
+  A.equal(await p.evaluate(()=>document.body.classList.contains('md')),false);A.doesNotMatch(await p.innerText('#gTitle'),/matchdart/i);A.equal(await p.locator('[data-cfg=md]').count(),0);await wurf(p,'D25');A.ok((await G(p)).over);await p.ende()});
 
-test('Matchdart in Cricket, Around the Clock, Elimination und Killer',async()=>{const p=await auf(),md=()=>p.evaluate(()=>!!OCHE.G.md);
-  await neu(p,{mode:'cricket',legs:1});await wurf(p,'T20','T19','T18',...NIX,'T17','T16','T15',...NIX,'D25');A.equal(await md(),true);await wurf(p,'S25');A.ok((await G(p)).over);
-  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{mode:'elim',etarget:301});await wurf(p,...M180,...NIX,'T20','S1');A.equal(await md(),true);await wurf(p,'T20');A.ok((await G(p)).over);
-  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{mode:'atc'});for(let i=0;i<18;i+=3)await wurf(p,...[1,2,3].map(k=>'S'+(i+k)),...NIX);await wurf(p,'S19');A.equal(await md(),false);await wurf(p,'S20');A.equal(await md(),true);
-  await p.evaluate(()=>document.querySelector('#quit').click());await p.evaluate(()=>{const b=document.querySelector('#modBox [data-act=home]');b&&b.click()});await neu(p,{mode:'killer',lives:3});const k=(await G(p)).P[1].kn,e=(await G(p)).P[0].kn;await wurf(p,'D'+e,'D'+k,'D'+k);A.equal(await md(),false);await wurf(p,...NIX);A.equal(await md(),true);await p.ende()});
+test('Blaulicht bei verfehlt: ohne eigene Wahl aus, eingeschaltet bleibt es an',async()=>{const p=await auf(),auf2=()=>p.locator('#busse.bmiss').count();
+  const fehl=()=>p.evaluate(()=>OCHE.addDart({n:0,m:1,src:'cam',bp:[200,0]}));
+  A.deepEqual(await p.$$eval('[data-cfg=missAlarm]',L=>L.map(e=>e.checked)),[false,false]);A.deepEqual(await p.$$eval('[data-cfg=busse]',L=>L.map(e=>e.checked)),[true,true]);
+  await neu(p);await fehl();await p.waitForTimeout(200);A.equal(await auf2(),0);
+  await p.evaluate(()=>{const e=document.querySelector('.sheet [data-cfg=missAlarm]');e.checked=true;e.onchange()});await p.reload();
+  A.deepEqual(await p.$$eval('[data-cfg=missAlarm]',L=>L.map(e=>e.checked)),[true,true]);await fehl();await p.waitForTimeout(200);A.equal(await auf2(),1);await p.ende()});
 
 /* Chaos: Karte festlegen, die Reihenfolge des Stapels steht in G.ch.D */
 const karte=(p,k,z=13,rest=[])=>p.evaluate(([k,z,rest])=>{const C=OCHE.G.ch;Object.assign(C,{k,z,left:KARTEN[k].v?2:1,info:'',p:0});C.D=[...rest.map(x=>[x,7]),...C.D];render()},[k,z,rest]);

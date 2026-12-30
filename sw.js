@@ -1,8 +1,8 @@
 /* Offline-Speicher. Bei jeder neuen Version die Nummer mit „node test/version.js 52“ überall gemeinsam erhöhen. */
-const V='65',C='oche-v'+V,v=f=>f+'?v='+V;
+const V='66',C='oche-v'+V,v=f=>f+'?v='+V;
 const FILES=["./","index.html","fonts.css","manifest.webmanifest","icon-192.png","icon-512.png",
   ...["Barlow-400","Barlow-500","Barlow-600","BarlowCondensed-600","BarlowCondensed-700","BarlowCondensed-800"].map(f=>`fonts/${f}.woff2`),
-  ...["app.css","voice/caller-en.mp3","lib/qrcode.js","lib/jsQR.js","lib/pisync.js",...["basis","spiel","boss","matchdart","chaos","karriere","fernseher","anzeige","statistik","bilderkennung","kamera","verbindung","lauf","abzeichen","start","turnier","pi","daten","eingabe","wach","effekte","bedienung"].map(f=>`js/${f}.js`)].map(v)];
+  ...["app.css","voice/caller-en.mp3","lib/qrcode.js","lib/jsQR.js","lib/pisync.js",...["basis","spiel","boss","chaos","karriere","fernseher","anzeige","statistik","bilderkennung","kamera","verbindung","lauf","abzeichen","start","turnier","pi","daten","eingabe","wach","effekte","bedienung"].map(f=>`js/${f}.js`)].map(v)];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

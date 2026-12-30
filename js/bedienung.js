@@ -1,6 +1,6 @@
 /* Schalter, Knöpfe in Fenstern, Kamera-Bedienung, Programmstart */
 // Schalter mit data-cfg gibt es auf der Einstellungsseite und im Menü während des Spiels, beide zeigen denselben Wert
-const swUI=()=>{$$('[data-cfg]').forEach(e=>{e.checked=cfg[e.dataset.cfg]!==false});$$('[data-cfg=siren],[data-cfg=missAlarm]').forEach(e=>e.disabled=cfg.busse===false);const c=cfg.caller||'en';$('#callerSel').value=c;
+const swUI=()=>{$$('[data-cfg]').forEach(e=>{const k=e.dataset.cfg;e.checked=k==='missAlarm'?cfg[k]===true:cfg[k]!==false});$$('[data-cfg=siren],[data-cfg=missAlarm]').forEach(e=>e.disabled=cfg.busse===false);const c=cfg.caller||'en';$('#callerSel').value=c;
   $$('#playCaller button').forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#playHue').classList.toggle('hide',!hue.c.user)};
 // Eingabe ausblenden: die Kameras zählen, die Anzeige bekommt den ganzen Platz
 const inpUI=()=>{document.body.classList.toggle('noinp',cfg.inp===false);fit(true);if(G)miniBoard();cam.draw()},setInp=v=>{cfg.inp=v;saveCfg();swUI();inpUI()};
