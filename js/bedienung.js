@@ -21,7 +21,7 @@ $('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link
   editIdx=neu?-1:i;editMul=1;
   modal(`<h3>${neu?`Dart ${G.turn.length+1} nachtragen`:`Dart ${i+1} korrigieren (jetzt: ${lbl(td[i])})`}</h3><div class="mul" id="emul"><button data-em="1" class="on">Single</button><button data-em="2" class="d">Double</button><button data-em="3" class="t">Triple</button></div>
     <div class="kp${G.cfg.mode==='cricket'?' crkp':''}" id="ekp">${G.cfg.mode==='cricket'?crKeys('data-en'):[...Array(20)].map((_,k)=>`<button data-en="${k+1}">${k+1}</button>`).join('')+'<button data-en="25">25</button><button data-en="50">Bull</button><button data-en="0" style="grid-column:span 3">Miss</button>'}</div>
-    <div class="row"><button data-act="close">Abbrechen</button></div>`)};
+    <div class="row"><button data-act="close">Abbrechen</button></div>`);piNet.fenster(true)};
 function replaceDart(i,nd){const hd=!G.turn.length&&G.hold?G.hold:null,cnt=(hd?hd.darts.length:G.turn.length)-i;if(cnt<=0)return;
   const cs0={st:cam.state,bl:cam.blobs.slice(),ref:cam.ref,em:cam.empty};let endd=false,korr=null;
   train.mute=true;try{const removed=[];for(let k=0;k<cnt;k++){removed.unshift(lastDart(G));undo()}

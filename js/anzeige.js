@@ -96,11 +96,11 @@ function render(){
   link.send();botTick();lauf.merken();
 }
 
-function modal(html){$('#modBox').innerHTML=html;$('#mod').classList.remove('hide')}
+function modal(html){piNet.fenster(false);$('#modBox').innerHTML=html;$('#mod').classList.remove('hide')}
 // Meldung mit OK, Rückfrage mit Knopf und Abbrechen
 const note=(t,h)=>modal(`${h?`<h3>${h}</h3>`:''}<p>${t}</p><div class="row"><button data-act="close">OK</button></div>`);
 const ask=(html,btn,act,x='')=>modal(`${html}<div class="row"><button class="pri" data-act="${act}" ${x}>${btn}</button><button data-act="close">Abbrechen</button></div>`);
-function closeMod(){$('#mod').classList.add('hide')}
+function closeMod(){piNet.fenster(false);$('#mod').classList.add('hide')}
 const piBull=()=>{if(G)piNet.cmd('ended')};
 function statRows(){
   const mode=G.cfg.mode;
