@@ -74,7 +74,7 @@ function render(){
   // gross = Tafel, die sich den Platz mit den Spielern teilt, zeile = schmale Zeile darüber
   $('#gl').dataset.t=!$('#crk').firstChild?'':['cricket','revier','boss'].includes(mode)?'gross':'zeile';
   const t=G.turn;
-  const hd=!t.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold:null,td=hd?hd.darts:t;
+  const hd=!t.length&&G.hold&&Date.now()-G.hold.t<HALT?G.hold:null,td=hd?hd.darts:t;
   $('#turn').innerHTML=[0,1,2].map(i=>`<div class="slot ${td[i]?'f':''}" data-slot="${i}" title="${td[i]?'Klicken zum Korrigieren':''}" style="${hd?'border-color:var(--red)':''}">${td[i]?lbl(td[i])+(td[i].v!=null&&td[i].v!==val(td[i])?`<small class="chv${td[i].v<0?' minus':''}">${chPlus(td[i].v)}</small>`:''):''}</div>`).join('')+`<div class="slot t" style="${hd?'background:var(--red);border-color:var(--red);color:#fff':''}">${hd?chPlus(hd.score):t.length?chPlus(turnScore()):'–'}</div>`;
   let h;const p=G.P[G.cur],nm=`<b>${esc(thrName(p))}</b>`;
   if(G.legOver!=null)h='';

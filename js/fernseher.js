@@ -49,11 +49,11 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
     if(neu){this.male();this.reihe([[()=>this.szene(this.vorstellung(),'rein'),4000]]);return}
     if(!wurf){this.male();return}
     const S=[];
-    if(ende){const w=G.P[G.legOver],D=w.last&&w.last.darts;if(D&&!isBoss())S.push([()=>this.male({i:G.legOver,D}),1300]);S.push([()=>this.male(),G.over&&G.abz&&G.abz.length?3500:0]);
+    if(ende){const w=G.P[G.legOver],D=w.last&&w.last.darts;if(D&&!isBoss())S.push([()=>this.male({i:G.legOver,D}),2500]);S.push([()=>this.male(),G.over&&G.abz&&G.abz.length?3500:0]);
       if(G.over)for(const x of(G.abz||[]).slice(0,6))S.push([()=>this.szene(this.abzeichen(x),'dreh'),2600]);this.reihe(S);return}
     const H=G.hold;
     if(H&&!G.turn.length&&H.t!==a.h&&G.P[H.p]){const bust=H.darts.some(d=>d.bust);
-      if(bust)S.push([()=>this.szene(this.bust(H.p),'wackel',true),1700]);else S.push([()=>this.male({i:H.p,D:H.darts}),1000]);
+      if(bust)S.push([()=>this.szene(this.bust(H.p),'wackel',true),2500]);else S.push([()=>this.male({i:H.p,D:H.darts}),2500]);
       if(isChaos()&&a.ch!==jetzt.ch)S.push([()=>{this.male();this.szene(this.neueKarte(),'dreh')},2800]);
       if(G.P.length>1)S.push([()=>{this.male();this.szene(this.wechsel(),'gleit')},1100]);S.push([()=>this.male(),0]);this.reihe(S);return}
     this.male()},

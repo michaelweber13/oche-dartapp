@@ -160,8 +160,8 @@ test('Fernseher: Vorstellung, Checkout, Spielerwechsel, Bust, Sieg und Abzeichen
   await t.neu();A.match(await t.text('#tv .tvs'),/Gleich geht’s los/i,'dieselbe Nachricht noch einmal stört die Szene nicht');
   await wurf(p,'T20');await t.neu();A.equal(await t.evaluate(()=>document.querySelector('#tv .tvs').className),'tvs','ein Wurf bricht die Szene ab');A.match(await t.text('#tv .tf'),/T20 getroffen T20 nächster Dart Bull danach/);
   await t.waitForTimeout(1000);A.equal(await t.text('#tv .ta .z'),'110');
-  await wurf(p,'T20','T20');await t.neu();A.match(await t.text('#tv .tvs'),/Anna Bust/);await t.waitForTimeout(2000);A.match(await t.text('#tv .tvs'),/Jetzt wirft Ben 170/);await t.waitForTimeout(1200);A.match(await t.text('#tv .ta'),/Ben.*170/);
-  await wurf(p,...NIX,'T20','T20');await t.neu();await wurf(p,'D25');await t.neu();await t.waitForTimeout(1700);A.match(await t.text('#tv .tvm'),/Spiel gewonnen 170 Anna/);A.ok(await t.isHidden('#mod'));await t.waitForTimeout(3500);A.match(await t.text('#tv .tvs'),/Neues Abzeichen/);
+  await wurf(p,'T20','T20');await t.neu();A.match(await t.text('#tv .tvs'),/Anna Bust/);await t.waitForTimeout(2800);A.match(await t.text('#tv .tvs'),/Jetzt wirft Ben 170/);await t.waitForTimeout(1200);A.match(await t.text('#tv .ta'),/Ben.*170/);
+  await wurf(p,...NIX,'T20','T20');await t.neu();await wurf(p,'D25');await t.neu();await t.waitForTimeout(2800);A.match(await t.text('#tv .tvm'),/Spiel gewonnen 170 Anna/);A.ok(await t.isHidden('#mod'));await t.waitForTimeout(3500);A.match(await t.text('#tv .tvs'),/Neues Abzeichen/);
   await p.evaluate(()=>document.querySelector('[data-act=undo]').click());await t.neu();await t.waitForTimeout(100);A.equal(await t.text('#tv .ta .z'),'50');
   A.equal(await t.evaluate(()=>localStorage['oche.games']||null),null,'die Anzeige speichert keine Spiele');await t.ende();await p.ende()});
 
@@ -171,8 +171,16 @@ test('Fernseher: alle Modi mit 1 bis 8 Spielern ohne Fehler und ohne abgeschnitt
     const o=await t.evaluate(()=>[...document.querySelectorAll('#tv .z,#tv .nm,#tv .tl>*')].filter(e=>e.scrollWidth>e.clientWidth+2||e.closest('.tl')&&e.getBoundingClientRect().bottom>document.querySelector('#tv .tl').getBoundingClientRect().bottom+1).map(e=>e.className+' '+e.textContent));A.deepEqual(o,[],m+' '+n);
     if(n>1){await wurf(p,'0');await t.neu()}}await t.ende();await p.ende()});
 
+test('Getroffene Punkte bleiben stehen, der nächste Dart löst sie sofort ab',async()=>{const p=await auf(),t=await fernseher(p);await neu(p,{fx:true});await t.neu();
+  await wurf(p,'T20','T19','S5');await t.neu();await t.waitForTimeout(2000);A.match(await t.text('#tv .ta'),/Anna.*122.*379/);A.match(await t.text('#tv .tf'),/T20 getroffen T19 getroffen (S)?5 getroffen/);
+  await t.waitForTimeout(800);A.match(await t.text('#tv .tvs'),/Jetzt wirft Ben/);await p.waitForTimeout(1300);A.match(await p.innerText('#hint'),/Anna: \+?122/);
+  await p.waitForTimeout(1300);A.doesNotMatch(await p.innerText('#hint'),/Anna/);
+  await wurf(p,...M180);await t.neu();await wurf(p,'S7');await t.neu();A.match(await t.text('#tv .tf'),/7 getroffen/);A.match(await t.text('#tv .ta'),/Anna.*Aufnahme 7/);A.doesNotMatch(await p.innerText('#hint'),/180/);await t.ende();await p.ende()});
+
+test('Bot wartet, bis die Punkte des Spielers zu sehen waren',async()=>{const p=await auf();await neu(p,{players:['aaaaaaaa','bot:easy']});await wurf(p,...M180);await p.waitForTimeout(1900);A.equal((await G(p)).turn.length,0);await p.waitForTimeout(900);A.equal((await G(p)).turn.length,1);await p.ende()});
+
 test('Fernseher: neue Chaos-Karte und Vorstellung in der Karriere',async()=>{const p=await auf(),t=await fernseher(p);await neu(p,{mode:'chaos',start:501,fx:true});await karte(p,'gerade',1,['triple']);await p.evaluate(()=>{G.ch.left=1});await t.neu();
-  await wurf(p,'T20','S19');await t.neu();A.match(await t.text('#tv .tch'),/Gerade Sache/);A.match(await t.text('#tv .tf'),/T20 getroffen 19 zählt 0/);await wurf(p,'0');await t.neu();await wurf(p,...NIX);await t.neu();await t.waitForTimeout(1300);A.match(await t.text('#tv .tvs'),/Neue Karte .*Triple-Rausch/i);
+  await wurf(p,'T20','S19');await t.neu();A.match(await t.text('#tv .tch'),/Gerade Sache/);A.match(await t.text('#tv .tf'),/T20 getroffen 19 zählt 0/);await wurf(p,'0');await t.neu();await wurf(p,...NIX);await t.neu();await t.waitForTimeout(2800);A.match(await t.text('#tv .tvs'),/Neue Karte .*Triple-Rausch/i);
   await p.evaluate(()=>{leaveGame();karriere.play(0,'aaaaaaaa','h');clearTimeout(botT);botT=1});await t.neu();A.match(await t.text('#tv .tvs'),/Beizen-Beni.*Runde schlechter/);await t.ende();await p.ende()});
 
 test('Fernseher: Hochformat behält die einfache Anzeige, ohne Animationen kommt keine Szene',async()=>{const p=await auf(),t=await fernseher(p,{width:400,height:800});await neu(p,{start:301,fx:false});await t.neu();A.ok(await t.isHidden('#tv'));A.match(await t.text('#pcs'),/Anna.*301/);

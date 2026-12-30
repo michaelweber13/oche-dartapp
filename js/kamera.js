@@ -189,7 +189,7 @@ const cam={
           x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(lx,ly,S,S)}
       }
     }
-    const hdd=G&&!G.turn.length&&G.hold&&Date.now()-G.hold.t<3000?G.hold.darts:null;
+    const hdd=G&&!G.turn.length&&G.hold&&Date.now()-G.hold.t<HALT?G.hold.darts:null;
     if(G)(hdd||G.turn).forEach(d=>{if(!d.pt)return;const[u,v]=d.pt;x.strokeStyle='#14ff7a';x.lineWidth=2.5;x.beginPath();x.arc(u*w,v*h,7,0,7);x.stroke();
       x.fillStyle='#14ff7a';x.font='bold 15px Barlow';x.textAlign='left';x.textBaseline='alphabetic';x.fillText(lbl(d),u*w+10,v*h-6)});
   },
