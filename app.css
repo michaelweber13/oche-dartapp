@@ -546,6 +546,12 @@ body.phone .weak .pri{min-height:44px}
 }
 /* v50: Einstellungen direkt im Spiel */
 .sw:has(input:disabled){opacity:.45;cursor:default}
+/* Umschalter WG / Online auf der Startseite */
+#umBox{gap:6px}
+.umr{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.umr .seg{flex:0 1 220px}
+.umr .seg button:disabled{opacity:.6;cursor:default}
+#umS a{color:inherit;font-weight:600}
 #kamBtn:not(.hide){display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #kamBtn:not(.aus) .durch{display:none}
 #kamBtn.aus{background:var(--gold);border-color:var(--gold);color:#14110a}
