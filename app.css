@@ -237,6 +237,7 @@ body[data-scr=stats] #stats:not(.hide){display:flex;flex-direction:column;height
 #stats .spane{flex:1;min-height:0;overflow:auto}
 .heatwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .heatwrap select{margin-bottom:8px}
+#heatReset{color:var(--red);margin-top:16px}
 .heat{width:100%;max-width:min(460px,52dvh);display:block;margin:auto}
 .htop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .hn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
@@ -605,17 +606,7 @@ body.disp #boss .bwk b{font-size:clamp(72px,17vh,210px)}
 body.disp #boss .bwk span,body.disp #boss .bwk small{font-size:clamp(16px,2.6vh,32px)}
 body.disp #gl:has(#boss) .pc .big:not(#x){font-size:clamp(48px,13vh,150px)}
 
-/* Matchdart-Moment */
-body.md::after{content:"";position:fixed;inset:0;z-index:11;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(120,0,12,.5) 100%);box-shadow:inset 0 0 0 4px var(--gold),inset 0 0 70px 10px rgba(230,57,70,.85);animation:mdpuls 1.1s ease-in-out infinite}
-body.md[data-scr=game]{background:#07080b}
-body.md #gTitle{color:var(--gold);text-transform:uppercase;letter-spacing:.03em}
-body.md .pc:not(.act){opacity:.35}
-body.md .pc.act{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 44px rgba(245,197,66,.45)}
-body.md .pc.act .big{color:var(--gold)}
-body.disp.md #gTitle{font-size:clamp(36px,8vh,96px)}
-body:not([data-scr=game]).md::after{display:none}
-@keyframes mdpuls{50%{opacity:.45}}
-@media(prefers-reduced-motion:reduce){body.md::after,#boss,#boss *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#boss,#boss *{animation:none!important}}
 
 /* ===== Fernseher (js/fernseher.js): feste Bühne 1920 × 1080, alle Masse in Bühnen-Pixeln ===== */
 #tv{display:none}
@@ -653,8 +644,6 @@ body.tvan main,body.tvan #tvT,body.tvan #hitFx{display:none!important}
 #tv .ta .z small{font-size:.4em}
 #tv .ta .hz{font-size:150px;letter-spacing:0;color:var(--red)}
 #tv .tw .hz{color:inherit}
-#tv .ta.md{border-color:var(--gold)}
-#tv .ta.md .z{color:var(--gold)}
 #tv .w2 .ta .z,#tv .w3 .ta .z,#tv .w4 .ta .z,#tv .w5 .ta .z{font-size:270px}
 #tv .w7 .ta .z{font-size:220px}
 #tv .w2 .ta .nm,#tv .w3 .ta .nm,#tv .w4 .ta .nm,#tv .w5 .ta .nm,#tv .w7 .ta .nm{font-size:96px}

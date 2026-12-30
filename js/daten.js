@@ -15,7 +15,7 @@ $$('.sheet').forEach(x=>x.addEventListener('click',e=>{if(e.target===x||e.target
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mod').classList.contains('hide')&&$$('.sheet:not(.hide)').length)shDone()});
 $('#openSet').onclick=()=>show('settings');$('#setBack').onclick=()=>{renderHome();show('home')};
 $('#statsBack').onclick=()=>{renderHome();show('home')};
-function statsData(){return{app:'wg169-stats',v:1,created:new Date().toISOString(),users,stats:store.get('stats',{}),games:gamesLog(),hist:store.get('hist',[]),heat:store.get('heat',{}),kasse:kasseGet(),dbl:store.get('dbl',{}),gdel:store.get('gdel',{})}}
+function statsData(){return{app:'wg169-stats',v:1,created:new Date().toISOString(),users,stats:store.get('stats',{}),games:gamesLog(),hist:store.get('hist',[]),heat:store.get('heat',{}),kasse:kasseGet(),dbl:store.get('dbl',{}),gdel:store.get('gdel',{}),heat0:store.get('heat0',0)}}
 /* ---------- Device sync: short code, then the data goes directly device to device ---------- */
 const sync={ws:null,pc:null,dc:null,buf:'',sent:false,got:false,relay:null,parts:null,
   ui(h){const e=$('#syncSt');if(e)e.innerHTML=h},
@@ -83,7 +83,7 @@ function syncMerge(d){let txt=JSON.stringify(d);const mine=new Map(users.filter(
   for(const u of d.users||[]){const k=(u.name||'').trim().toLowerCase(),id=mine.get(k);if(id&&id!==u.id&&u.id.length>=4){txt=txt.split(u.id).join(id);same++}}
   d=JSON.parse(txt);
   // auf einem der beiden Geräte gelöschte Spiele bleiben gelöscht
-  const gd=store.get('gdel',{}),rd=Object.entries(d.gdel||{});for(const[k,t]of Object.entries(gd))delGame(d,k,t);if(!piNet.st){const S=delState();for(const[k,t]of rd)delGame(S,k,t);if(rd.length)delSave(S)}
+  const gd=store.get('gdel',{}),rd=Object.entries(d.gdel||{});for(const[k,t]of Object.entries(gd))delGame(d,k,t);if(!piNet.st){const S=delState();for(const[k,t]of rd)delGame(S,k,t);if(rd.length)delSave(S);if(d.heat0>store.get('heat0',0))heatLeer(d.heat0)}
   const nU=(d.users||[]).filter(u=>!users.some(x=>x.id===u.id)).length,nG=gamesLog().length,nK=kasseGet();const k0=nK.b.length+nK.p.length;
   for(const u of d.users||[]){const me=users.find(x=>x.id===u.id);if(me&&!me.fav&&u.fav)me.fav=u.fav}
   impData=d;applyImport(true,true);const K=kasseGet();recC=null;
@@ -95,11 +95,13 @@ function statsImport(file){const fr=new FileReader();fr.onload=()=>{try{const d=
     catch(e){note('Das ist keine Statistik-Datei vom WG 169 Dartzähler.')}};fr.readAsText(file)}
 function applyImport(merge,still){const d=impData;if(!d)return;impData=null;const d0=JSON.parse(JSON.stringify(d));
   if(!merge)store.set('gdel',{});else if(!still){const D=store.get('gdel',{});for(const g of d.games||[])delete D[gkey(g)];store.set('gdel',D)} // bewusster Import holt gelöschte Spiele zurück
-  if(!merge){users=d.users;store.set('users',users);store.set('stats',d.stats||{});store.set('games',d.games||[]);store.set('hist',d.hist||[]);store.set('heat',d.heat||{});store.set('kasse',d.kasse||{b:[],p:[]});store.set('dbl',d.dbl||{})}
+  if(!merge){users=d.users;store.set('users',users);store.set('stats',d.stats||{});store.set('games',d.games||[]);store.set('hist',d.hist||[]);store.set('heat',d.heat||{});store.set('heat0',d.heat0||0);store.set('kasse',d.kasse||{b:[],p:[]});store.set('dbl',d.dbl||{})}
   else{const ids=new Set(users.map(u=>u.id));for(const u of d.users)if(!ids.has(u.id)){users.push(u);ids.add(u.id)}store.set('users',users);
     const L=gamesLog(),key=g=>g.t+'|'+g.mode,have=new Set(L.map(key));const add=(d.games||[]).filter(g=>!have.has(key(g)));store.set('games',[...L,...add].sort((a,b)=>b.t-a.t).slice(0,1500));
     const S=store.get('stats',{});for(const[k,v]of Object.entries(d.stats||{}))if(!S[k])S[k]=v;store.set('stats',S);
-    const H=store.get('heat',{});for(const[k,v]of Object.entries(d.heat||{})){if(!H[k])H[k]=v;else if(add.length){const h=H[k];for(const[s2,c]of Object.entries(v.s||{}))h.s[s2]=Math.max(h.s[s2]||0,c);h.n=Math.max(h.n,v.n||0)}}store.set('heat',H)}
+    const H=store.get('heat',{});let h0=store.get('heat0',0);if(d.heat0>h0&&!Object.keys(H).length)store.set('heat0',h0=d.heat0);
+    // hier zurückgesetzt, dort nicht: nur Würfe aus neueren Spielen übernehmen
+    if(h0>(d.heat0||0))PiSync.heatDazu(H,PiSync.heatNach({games:add,heat:d.heat},h0));else for(const[k,v]of Object.entries(d.heat||{})){if(!H[k])H[k]=v;else if(add.length){const h=H[k];for(const[s2,c]of Object.entries(v.s||{}))h.s[s2]=Math.max(h.s[s2]||0,c);h.n=Math.max(h.n,v.n||0)}}store.set('heat',H)}
   if(merge&&d.dbl){const D=store.get('dbl',{});for(const[k,v]of Object.entries(d.dbl))if(!D[k])D[k]=v;store.set('dbl',D)}
   if(merge&&d.kasse){const K=kasseGet(),kb=new Set(K.b.map(x=>x.t+x.id)),kp=new Set(K.p.map(x=>x.t+x.id));K.b.push(...d.kasse.b.filter(x=>!kb.has(x.t+x.id)));K.p.push(...d.kasse.p.filter(x=>!kp.has(x.t+x.id)));store.set('kasse',K)}
   if(!merge)piNet.op('wipe');piNet.op('base',{d:d0,imp:true,still:!!still});
@@ -117,4 +119,5 @@ $('#spFav').onchange=()=>{const u=users.find(x=>x.id===$('#spU').value);if(!u)re
 $('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-drill]');if(!b)return;cfg.mode='drill';cfg.dtarget=+b.dataset.drill;cfg.dmin=5;cfg.players=[b.dataset.u];cfg.team=false;cfg.sets=0;cfg.legs=1;cfg.bulloff=false;saveCfg();newGame();show('game')});$('#vsA').onchange=$('#vsB').onchange=$('#vsM').onchange=renderVs;
 $('#spDel').onclick=()=>{const id=$('#spU').value;if(!id)return;ask(`<h3>Spieler „${esc(uname(id))}“ samt Statistik löschen?</h3>${piNet.st?'<p>Das gilt auch für den Pi und alle anderen Geräte.</p>':''}`,'Löschen','deluser',`data-id="${id}"`)};
 $('#statsPin').onclick=()=>piNet.pinMenu();
+$('#heatReset').onclick=()=>ask(`<h3>Heatmap aller Spieler zurücksetzen?</h3><p>Nur die Heatmap beginnt bei allen von vorne. Spiele, Siege, Schnitt, Rekorde, ELO, Doppelquoten und Bussen bleiben.</p>${piNet.st?'<p>Das gilt auch für den Pi und alle anderen Geräte. Der Pi legt vorher eine Sicherung an.</p>':''}`,'Zurücksetzen','heat0');
 $('#statsReset').onclick=()=>ask(`<h3>Alle Statistiken löschen?</h3>${piNet.st?'<p>Das gilt auch für den Pi und alle anderen Geräte. Der Pi legt vorher eine Sicherung an.</p>':''}`,'Löschen','wipe');

@@ -83,17 +83,15 @@ test('Bossfight: ohne Herzen gewinnt der Boss, auch allein',async()=>{const p=aw
   const g=await G(p);A.ok(g.over);A.equal(g.boss.win,false);A.equal(g.round,4);A.match(await p.innerText('#modBox'),/Lord Triple gewinnt/);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.stats']).aaaaaaaa.wins),0);
   await p.evaluate(()=>document.querySelector('[data-act=undo]').click());A.equal((await G(p)).boss.h,1);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.games']||'[]').length),0);await p.ende()});
 
-test('Matchdart: nur wenn der nächste Dart das ganze Spiel beendet',async()=>{const p=await auf(),md=()=>p.evaluate(()=>[!!OCHE.G.md,document.body.classList.contains('md')].join());
-  await neu(p,{start:170,legs:2});await wurf(p,'T20','T20');A.equal(await md(),'false,false','erstes Leg von zwei');await wurf(p,'D25');await p.click('[data-act=next]');
-  await wurf(p,...NIX,'T20','T20');A.equal(await md(),'true,true');await p.click('#kpUndo');A.equal(await md(),'false,false');await wurf(p,'T20','S10');A.equal(await md(),'false,false','Gegner ist dran');
-  await wurf(p,...NIX);A.equal(await md(),'true,true');await wurf(p,'D20');A.ok((await G(p)).over);A.equal(await md(),'false,false');
-  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{start:170,legs:1,md:false});await wurf(p,'T20','T20');A.equal(await md(),'false,false','ausgeschaltet');await p.ende()});
+test('Kein Matchdart-Moment mehr, auch nicht mit altem Spielstand',async()=>{const p=await auf();await neu(p,{start:170,legs:1,md:true});await p.evaluate(()=>{OCHE.G.md=true});await wurf(p,'T20','T20');
+  A.equal(await p.evaluate(()=>document.body.classList.contains('md')),false);A.doesNotMatch(await p.innerText('#gTitle'),/matchdart/i);A.equal(await p.locator('[data-cfg=md]').count(),0);await wurf(p,'D25');A.ok((await G(p)).over);await p.ende()});
 
-test('Matchdart in Cricket, Around the Clock, Elimination und Killer',async()=>{const p=await auf(),md=()=>p.evaluate(()=>!!OCHE.G.md);
-  await neu(p,{mode:'cricket',legs:1});await wurf(p,'T20','T19','T18',...NIX,'T17','T16','T15',...NIX,'D25');A.equal(await md(),true);await wurf(p,'S25');A.ok((await G(p)).over);
-  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{mode:'elim',etarget:301});await wurf(p,...M180,...NIX,'T20','S1');A.equal(await md(),true);await wurf(p,'T20');A.ok((await G(p)).over);
-  await p.evaluate(()=>document.querySelector('[data-act=home]').click());await neu(p,{mode:'atc'});for(let i=0;i<18;i+=3)await wurf(p,...[1,2,3].map(k=>'S'+(i+k)),...NIX);await wurf(p,'S19');A.equal(await md(),false);await wurf(p,'S20');A.equal(await md(),true);
-  await p.evaluate(()=>document.querySelector('#quit').click());await p.evaluate(()=>{const b=document.querySelector('#modBox [data-act=home]');b&&b.click()});await neu(p,{mode:'killer',lives:3});const k=(await G(p)).P[1].kn,e=(await G(p)).P[0].kn;await wurf(p,'D'+e,'D'+k,'D'+k);A.equal(await md(),false);await wurf(p,...NIX);A.equal(await md(),true);await p.ende()});
+test('Blaulicht bei verfehlt: ohne eigene Wahl aus, eingeschaltet bleibt es an',async()=>{const p=await auf(),auf2=()=>p.locator('#busse.bmiss').count();
+  const fehl=()=>p.evaluate(()=>OCHE.addDart({n:0,m:1,src:'cam',bp:[200,0]}));
+  A.deepEqual(await p.$$eval('[data-cfg=missAlarm]',L=>L.map(e=>e.checked)),[false,false]);A.deepEqual(await p.$$eval('[data-cfg=busse]',L=>L.map(e=>e.checked)),[true,true]);
+  await neu(p);await fehl();await p.waitForTimeout(200);A.equal(await auf2(),0);
+  await p.evaluate(()=>{const e=document.querySelector('.sheet [data-cfg=missAlarm]');e.checked=true;e.onchange()});await p.reload();
+  A.deepEqual(await p.$$eval('[data-cfg=missAlarm]',L=>L.map(e=>e.checked)),[true,true]);await fehl();await p.waitForTimeout(200);A.equal(await auf2(),1);await p.ende()});
 
 /* Chaos: Karte festlegen, die Reihenfolge des Stapels steht in G.ch.D */
 const karte=(p,k,z=13,rest=[])=>p.evaluate(([k,z,rest])=>{const C=OCHE.G.ch;Object.assign(C,{k,z,left:KARTEN[k].v?2:1,info:'',p:0});C.D=[...rest.map(x=>[x,7]),...C.D];render()},[k,z,rest]);
@@ -274,3 +272,22 @@ test('Pi-Kameras: Pause, solange das Korrekturfenster offen ist',async()=>{const
 
 test('Schnelles Tippen zoomt am iPhone nicht: alle Tasten mit touch-action manipulation',async()=>{const p=await auf();await neu(p);
   A.deepEqual(await p.evaluate(()=>[...new Set([...document.querySelectorAll('body,#game *')].filter(e=>e.tagName!=='CANVAS').map(e=>getComputedStyle(e).touchAction))]),['manipulation']);await p.ende()});
+
+test('Heatmap zurücksetzen: nur die Heatmap wird leer, alte Würfe kommen beim Zusammenführen nicht zurück',async()=>{const p=await auf();await neu(p,{start:170});await wurf(p,'T20','T20','0',...NIX,'S10','D20');await p.evaluate(()=>{leaveGame();renderHome();show('home')});
+  const alt=await p.evaluate(()=>statsData());A.equal(alt.games.length,1);A.ok(alt.heat.aaaaaaaa.n>=5);
+  await p.click('#openStats');await p.click('#stats [data-st=hm]');await p.click('#heatReset');A.match(await p.innerText('#modBox'),/Nur die Heatmap/);await p.click('[data-act=close]');A.deepEqual((await p.evaluate(()=>statsData())).heat,alt.heat,'Abbrechen ändert nichts');
+  await p.click('#heatReset');await p.click('[data-act=heat0]');const neuS=await p.evaluate(()=>statsData());A.deepEqual(neuS.heat,{});A.match(await p.innerText('#heatTop'),/Noch keine/);A.ok(await p.isDisabled('#heatReset'));
+  for(const k of['users','games','stats','hist','kasse','dbl','gdel'])A.deepEqual(neuS[k],alt[k],k);
+  await p.evaluate(d=>{impData=d;applyImport(true)},alt);A.deepEqual(await p.evaluate(()=>statsData().heat),{},'Zusammenführen holt sie nicht zurück');
+  await p.evaluate(()=>{Object.assign(cfg,{start:170});newGame();show('game')});await wurf(p,'T20','T20','0',...NIX,'S10','D20');await p.evaluate(()=>{leaveGame();renderHome();show('home')});const n=await p.evaluate(()=>statsData());A.equal(n.heat.aaaaaaaa.s['20_3'],2);
+  await p.evaluate(()=>{const g=gamesLog();gameDel(gkey(g[1]))});A.deepEqual((await p.evaluate(()=>statsData())).heat,n.heat,'altes Spiel löschen zieht nichts mehr ab');
+  await p.evaluate(d=>{impData=d;applyImport(false)},alt);A.deepEqual((await p.evaluate(()=>statsData())).heat,alt.heat,'Ersetzen holt den alten Stand');await p.ende()});
+
+test('Heatmap zurücksetzen: Abgleich über den Pi',()=>{const PS=require('../lib/pisync.js'),t=Date.now()-10000,h=(n,k)=>({a:{s:{'20_1':n},pts:[[1,2,k]],n}}),spiel=(dt,n,k)=>({t:t+dt,mode:'x01',k,h:{a:{'20_1':n}},pl:[{id:'a',legs:1}],win:'a'});
+  const S=PS.empty(),op=o=>PS.applyOp(S,o);op({y:'user',u:{id:'a',name:'A'}});op({y:'heat',h:h(3,'k1'),t:t+1});op({y:'game',g:spiel(1,3,'k1')});op({y:'dbl',d:{a:{20:[2,1]}}});const alt=JSON.parse(JSON.stringify(S));
+  op({y:'heat',h:h(4,'k3'),t:t+200});op({y:'game',g:spiel(200,4,'k3')});op({y:'heat0',t:t+100});A.deepEqual(S.heat,h(4,'k3'),'Würfe nach dem Zeitpunkt bleiben');A.equal(S.games.length,2);A.deepEqual(S.dbl,alt.dbl);
+  op({y:'heat',h:h(9,'k0'),t:t+50});A.equal(S.heat.a.n,4,'verspätete alte Würfe zählen nicht');op({y:'heat0',t:t+20});A.equal(S.heat.a.n,4,'älteres Zurücksetzen zählt nicht');
+  const B=JSON.parse(JSON.stringify(alt));B.games.push(spiel(300,5,'k4'));B.heat=h(8,'k1');B.heat.a.pts.push([3,4,'k4']);op({y:'base',d:B});A.equal(S.heat.a.n,9);A.equal(S.heat.a.pts.length,2);op({y:'base',d:B});A.equal(S.heat.a.n,9,'nichts zählt doppelt');
+  op({y:'delgame',k:PS.gkey(spiel(1)),t:1});A.equal(S.heat.a.n,9);op({y:'delgame',k:PS.gkey(spiel(200)),t:1});A.equal(S.heat.a.n,5);
+  const N=PS.empty();PS.applyOp(N,{y:'base',d:S});A.equal(N.heat0,S.heat0,'neuer Pi übernimmt den Zeitpunkt');A.equal(N.heat.a.n,5);
+  const V=JSON.parse(JSON.stringify(alt));PS.applyOp(V,{y:'base',d:S});A.ok(V.heat.a.n>0&&!V.heat0,'ein fremder Stand leert keine vorhandene Heatmap')});

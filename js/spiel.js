@@ -46,7 +46,7 @@ function resetLeg(){
   const nums=ATC.slice(0,20).sort(()=>Math.random()-.5);
   G.P.forEach((p,i)=>{p.rem=G.cfg.start;p.tsr=G.cfg.start;p.inn=!+G.cfg.din;p.marks={};CR.forEach(n=>p.marks[n]=0);p.cp=0;p.ti=0;p.legD=0;p.legTurns=0;p.last=null;
     p.sc=G.cfg.mode==='split'?40:G.cfg.mode==='bobs'?27:0;p.tsc=p.sc;p.kn=nums[i];p.lives=G.cfg.mode==='bobs'?1:+G.cfg.lives;p.killer=false});
-  G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';G.rv={};G.dend=null;delete G.mdA;if(isBoss())bossInit();if(isChaos())chaosInit();
+  G.cur=G.starter;G.turn=[];G.legOver=null;G.round=1;G.msg='';G.rv={};G.dend=null;if(isBoss())bossInit();if(isChaos())chaosInit();
 }
 function snap(){hist.push(JSON.stringify(G));if(hist.length>200)hist.shift()}
 function lastDart(g){if(g.turn.length)return g.turn[g.turn.length-1];let best=null;for(const p of g.P)if(p.last&&p.last.darts.length&&(!best||p.last.t>best.t))best={d:p.last.darts[p.last.darts.length-1],t:p.last.t||0};return best&&best.d}
@@ -76,10 +76,9 @@ function addDart(d){
   if(r.ended&&cam.live&&d.src!=='cam'){cam.state='wait';cam.status('Bitte Darts ziehen')}
   if(train.mute)return r;
   const alarm=k=>{if(!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:'',k),50)};
-  if(wall){alarm('wall');fineAdd(fid,'wall')}else if(miss&&cfg.missAlarm!==false)alarm('miss');
+  if(wall){alarm('wall');fineAdd(fid,'wall')}else if(miss&&cfg.missAlarm===true)alarm('miss');
   if(d.floor){alarm('floor');fineAdd(fid,'floor')}
-  if(r.ended){train.capture(pi);if(!link.disp){if(cfg.fx!==false)celebCheck(pi);caller.turn(pi);if(G.md)G.mdA=true}if(d.src!=='bot')piNet.cmd('ended')}
-  else if(G.md&&!G.mdA&&!link.disp){G.mdA=true;caller.call('md1')}
+  if(r.ended){train.capture(pi);if(!link.disp){if(cfg.fx!==false)celebCheck(pi);caller.turn(pi)}if(d.src!=='bot')piNet.cmd('ended')}
   if(!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
 function addDart0(d){
   snap();G.msg='';
@@ -173,7 +172,7 @@ function endTurn(){
   if(G.cfg.mode==='split'&&p.last)p.last.score=p.sc-p.tsc;
   if(G.cfg.mode==='elim'&&!G.turn.some(d=>d.bust)&&p.sc>0)G.P.forEach(o=>{if(o!==p&&o.sc===p.sc){o.sc=0;o.tsc=0;G.msg=`${p.name} schickt ${o.name} zurück auf 0!`}});
   G.hold={p:G.cur,darts:G.turn,score:p.last?p.last.score:'',t:Date.now()};setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=2900){G.hold=null;render()}},3050);
-  p.tsr=p.rem;p.tsc=p.sc;G.turn=[];delete G.mdA;
+  p.tsr=p.rem;p.tsc=p.sc;G.turn=[];
   const N=G.P.length;let nx=G.cur;
   do{nx=(nx+1)%N;if(nx===G.starter)G.round++}while((G.cfg.mode==='killer'&&G.P[nx].lives<=0)||(G.cfg.mode==='bobs'&&bobDone(G.P[nx])&&!G.P.every(bobDone)));
   if(G.cfg.mode==='bobs'&&G.P.every(bobDone)){let w=0;G.P.forEach((o,i)=>{const a=G.P[w];if((o.lives>0)-(a.lives>0)>0||((o.lives>0)===(a.lives>0)&&(o.lives>0?o.sc>a.sc:o.ti>a.ti)))w=i});G.cur=w;return endLeg(w,true)}
@@ -218,15 +217,17 @@ const a9=st=>st.first9.length?st.first9.reduce((a,b)=>a+b,0)/st.first9.length:0;
 
 /* ---------- Persistent stats (per user) ---------- */
 const gkey=PiSync.gkey,delGame=PiSync.delGame;
-const DELK=['games','heat','dbl','stats','hist'],delState=()=>({games:gamesLog(),heat:store.get('heat',{}),dbl:store.get('dbl',{}),stats:store.get('stats',{}),hist:store.get('hist',[]),gdel:store.get('gdel',{})});
-const delSave=S=>{for(const k of[...DELK,'gdel'])store.set(k,S[k]);recC=null};
+const DELK=['games','heat','dbl','stats','hist'],delState=()=>({games:gamesLog(),heat:store.get('heat',{}),dbl:store.get('dbl',{}),stats:store.get('stats',{}),hist:store.get('hist',[]),gdel:store.get('gdel',{}),heat0:store.get('heat0',0)});
+const delSave=S=>{for(const k of[...DELK,'gdel','heat0'])store.set(k,S[k]);recC=null};
 function gameDel(k){const S=delState(),t=Date.now();delGame(S,k,t);delSave(S);piNet.op('delgame',{k,t})}
+// nur die Heatmap aller Spieler leeren, alles andere bleibt
+function heatLeer(t=Date.now()){const S=delState();PiSync.applyOp(S,{y:'heat0',t});delSave(S);return t}
 const gGuest=()=>G&&G.P.some(p=>(p.members||[p.id]).some(isGuest));
 function saveHeat(){if(!G)return;fineFlush();if(gGuest()){G.hdm={};G.dbl={};return}dblFlush();const H=store.get('heat',{}),ops={};let ch=false;
   for(const[id,hd]of Object.entries(G.hdm||{})){if(noTrack(id)||!hd.length)continue;const h=H[id]||{s:{},pts:[],n:0};const gs=((G.ghs=G.ghs||{})[id]=G.ghs[id]||{});G.hk=G.hk||uid();const dl=(ops[id]={s:{},pts:[]});
     for(const d of hd){const k=d[0]===0?'0':d[0]+'_'+d[1];h.s[k]=(h.s[k]||0)+1;gs[k]=(gs[k]||0)+1;dl.s[k]=(dl.s[k]||0)+1;h.n++;if(d.length>2){const q=[+d[2].toFixed(1),+d[3].toFixed(1),G.hk];h.pts.push(q);dl.pts.push(q)}}
     h.pts=h.pts.slice(-1500);H[id]=h;G.hdm[id]=[];ch=true}
-  if(ch){store.set('heat',H);piNet.op('heat',{h:ops})}}
+  if(ch){store.set('heat',H);piNet.op('heat',{h:ops,t:Date.now()})}}
 function heatSVG(h){const ST=` stroke="#3a3f4a" stroke-width=".8"`,sec=(...a)=>sector(...a,ST);
   const S=h?h.s:{},mx=Math.max(1,...Object.entries(S).filter(([k])=>k!=='0').map(([k,v])=>k.endsWith('_1')?v/2:v));
   const col=c=>{if(!c)return '#1c1f26';const t=Math.min(1,c/mx);return `hsl(${Math.round(55-55*t)} 95% ${Math.round(30+28*t)}%)`};
@@ -246,7 +247,7 @@ function heatTop(h){if(!h||!h.n)return '<p class="mute">Noch keine Würfe gespei
 function renderHeat(){const sel=$('#heatUser');if(!sel)return;const hu=users.filter(u=>!isBot(u.id));const H=store.get('heat',{});
   const cur=hu.some(u=>u.id===sel.value)?sel.value:(hu[0]&&hu[0].id);
   sel.innerHTML=hu.map(u=>`<option value="${u.id}" ${u.id===cur?'selected':''}>${esc(u.name)}</option>`).join('')||'<option>–</option>';
-  const h=cur&&H[cur];$('#heatBox').innerHTML=heatSVG(h);$('#heatTop').innerHTML=heatTop(h)}
+  const h=cur&&H[cur];$('#heatBox').innerHTML=heatSVG(h);$('#heatTop').innerHTML=heatTop(h);$('#heatReset').disabled=!Object.values(H).some(x=>x&&x.n)}
 function logGame(){if(G.P.every(p=>(p.members||[p.id]).every(noTrack)))return;recC=null;const L=store.get('games',null)||migrateLog(),mode=G.cfg.mode;
   L.unshift({t:Date.now(),mode,start:mode==='x01'?+G.cfg.start:null,kar:G.cfg.kar?karErgebnis():undefined,dt:mode==='drill'?+G.cfg.dtarget:undefined,win:isBoss()?null:G.P[G.legOver].id,boss:isBoss()?{w:G.boss.win?1:0,lv:G.boss.lv,hp:G.boss.hp}:undefined,k:G.hk,h:G.ghs,d:G.gdb,pl:G.P.map(p=>{const st=p.st,bl=Math.min(...st.legDarts.filter(x=>x>0),1e9);
     return{id:p.id,n:p.name,members:p.members||undefined,sets:+G.cfg.sets>0?p.sets||0:undefined,legs:p.legs,avg:mode==='x01'&&st.darts?+avg(st).toFixed(2):null,darts:st.darts,s180:st.s180,s140:st.s140,s100:st.s100,hiCo:st.hiCo,coA:st.coA,coH:st.coH,bl:bl<1e9?bl:null,best:p.best||0,mpr:mode==='cricket'&&st.darts?+(st.marks/st.darts*3).toFixed(2):null}})});
