@@ -9,7 +9,7 @@ function sumHome(){const m=cfg.mode,tx=id=>{const e=$('#'+id);return e.selectedI
   if(m==='chaos')a.unshift('Start '+cfg.start,tx('chd').replace(/^J/,'neue Karte j').replace(/^A/,'neue Karte a'));
   $('#sumT').textContent=m==='x01'?cfg.start:MODES[m];$('#sumS').textContent=a.filter(Boolean).join(', ');
   $('#sumO').textContent=[cfg.rnd?'Zufällig':'Wie angetippt',m==='boss'?'alle gemeinsam':cfg.team?'Doppel 2 gegen 2':'jeder für sich',cfg.bulloff&&m!=='boss'?'mit Bull-Off':''].filter(Boolean).join(', ')}
-function renderHome(){const kar=cfg.mode==='karriere';
+function renderHome(){const kar=cfg.mode==='karriere';queueMicrotask(fitHome);
   $('#modeSel').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${cfg.mode===k?'selected':''}>${v}</option>`).join('');
   $('#x01opt').classList.toggle('hide',cfg.mode!=='x01'&&cfg.mode!=='chaos');for(const k of['out','din'])$('#'+k).parentElement.classList.toggle('hide',cfg.mode==='chaos');$('#chOpt').classList.toggle('hide',cfg.mode!=='chaos');$('#chd').value=cfg.chd||2;
   const ro=cfg.mode==='shanghai'?[7,10,20]:cfg.mode==='high'?[5,7,10,15,20]:null;
@@ -31,9 +31,12 @@ function show(id){document.body.dataset.scr=id;wake.set(id==='game');if(id!=='ga
 
 /* Handy: so dicht wie nötig setzen, damit das ganze Spiel ohne Scrollen auf den Bildschirm passt. Stufe 0 ist die luftigste.
    Die Stufe steigt während eines Spiels nur, sonst würden die Tasten unter dem Finger wandern. */
-let dicht=0;
-function fit(neu){const g=$('#gl'),b=document.body;if(neu)dicht=0;if(!G||b.dataset.scr!=='game')return;b.dataset.d=dicht;if(!b.classList.contains('phone')||link.disp)return;
-  while(dicht<4&&(g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1))b.dataset.d=++dicht}
+let dicht=0; // 5 heisst: Stufe 4 und dazu .eng, für ganz kleine iPhones
+function fit(neu){const g=$('#gl'),b=document.body,st=()=>{b.dataset.d=Math.min(dicht,4);b.classList.toggle('eng',dicht>4)};if(neu)dicht=0;if((b.dataset.scr||'home')==='home')return fitHome();if(!G||b.dataset.scr!=='game')return;st();if(!b.classList.contains('phone')||link.disp)return;
+  while(dicht<5&&(g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1)){dicht++;st()}}
+// Startseite: Stufe 0 bis 3, bis alles auf den Bildschirm passt. Bei sehr vielen Spielern bleibt sie scrollbar
+function fitHome(){const b=document.body,d=document.scrollingElement;let h=0;if((b.dataset.scr||'home')!=='home')return;b.dataset.h=0;if(!b.classList.contains('phone')||b.classList.contains('quer'))return;
+  while(h<3&&d.scrollHeight>innerHeight+1)b.dataset.h=++h}
 // ungefähre Breite der grossen Zahl in Ziffern, danach richtet sich die Schrift ohne Eingabefeld
 const bigZ=(m,p)=>m==='killer'?(p.lives>0?p.lives*1.9:2):m==='revier'?4:m==='atc'&&p.ti===20?4:Math.max(2,String(m==='x01'||m==='chaos'?p.rem:m==='cricket'?p.cp:p.sc).length);
 const nmOf=id=>G&&G.nm&&G.nm[id]||uname0(id),eloOf=id=>G&&G.elo&&G.elo[id]!=null?` <small class="elo">(${G.elo[id]})</small>`:'';

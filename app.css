@@ -159,8 +159,8 @@ body.disp .slot{min-height:80px;font-size:clamp(28px,5vw,56px)}
 /* ===== Theme: Farben und Aussehen ===== */
 :root,:root[data-theme]{color-scheme:dark;--bg:#0a0d12;--card:#141922;--card2:#1b212c;--line:rgba(255,255,255,.08);--ink:#f3f5f9;--mute:#8d97a8;--red:#e63946;--red2:#b5172b;--green:#2ecc71;--gold:#f5c542;--glow:0 0 0 1px rgba(230,57,70,.6),0 8px 30px rgba(230,57,70,.25)}
 html{background:var(--bg)}
-body{background:radial-gradient(1200px 600px at 50% -200px,#1a2130 0%,transparent 70%),var(--bg);min-height:100dvh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-.wrap{padding:12px}
+body{background:radial-gradient(1200px 600px at 50% -200px,#1a2130 0%,transparent 70%),var(--bg);min-height:var(--vh,100dvh);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.wrap{padding:calc(12px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal))}
 button{border-radius:12px;background:var(--card2);border:1px solid var(--line);transition:transform .08s,background .15s,border-color .15s;font-weight:600;min-height:40px}
 button:active{transform:scale(.96)}
 button.pri{background:linear-gradient(180deg,var(--red),var(--red2));border:0;box-shadow:0 6px 20px rgba(230,57,70,.3)}
@@ -202,8 +202,8 @@ h1 span{color:var(--red)}
 #game>.top{gap:6px}
 #game>.top h2{font-size:20px}
 #game>.top button{min-height:34px;padding:0 10px;font-size:14px}
-body[data-scr=game] main.wrap{padding:8px 10px}
-body[data-scr=game] #game:not(.hide){display:flex;flex-direction:column;height:calc(100dvh - 16px)}
+body[data-scr=game] main.wrap{padding:calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal))}
+body[data-scr=game] #game:not(.hide){display:flex;flex-direction:column;height:calc(var(--vi) - 16px)}
 body[data-scr=game] #gwrap{flex:1;min-height:0;display:flex;flex-direction:column}
 body[data-scr=game] #gl{flex:1;min-height:0;display:flex;flex-direction:column}
 body[data-scr=game] #tab-keys:not(.hide){flex:1;min-height:0;display:flex!important;flex-direction:column}
@@ -233,7 +233,7 @@ body.disp[data-scr=game] #game:not(.hide){height:auto}
 #stats .stabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:10px 0}
 #stats .stabs button{flex:1;min-height:34px;border:0;background:none}
 #stats .stabs button.on{background:var(--ink);color:#0a0d12}
-body[data-scr=stats] #stats:not(.hide){display:flex;flex-direction:column;height:calc(100dvh - 24px)}
+body[data-scr=stats] #stats:not(.hide){display:flex;flex-direction:column;height:calc(var(--vi) - 24px)}
 #stats .spane{flex:1;min-height:0;overflow:auto}
 .heatwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .heatwrap select{margin-bottom:8px}
@@ -270,7 +270,7 @@ body[data-scr=stats] #stats:not(.hide){display:flex;flex-direction:column;height
 .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px}
 .seg button{flex:1;border:0;background:none;min-height:36px}
 .seg button.on{background:var(--ink);color:#0a0d12}
-body[data-scr=tour] #tour:not(.hide){display:flex;flex-direction:column;height:calc(100dvh - 24px)}
+body[data-scr=tour] #tour:not(.hide){display:flex;flex-direction:column;height:calc(var(--vi) - 24px)}
 .tbody{flex:1;min-height:0;overflow:auto;margin-top:10px}
 .bracket{display:flex;gap:14px;min-width:max-content;align-items:stretch}
 .bround{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:170px}
@@ -491,14 +491,14 @@ body.phone .weak .pri{min-height:44px}
 #home #go,#home #tourBtn{min-height:58px}
 #home #go{font-size:20px}
 .sheet{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
-.sheet .box{width:100%;max-width:520px;max-height:90dvh;overflow:auto;display:grid;gap:14px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.sheet .box{width:100%;max-width:520px;max-height:calc(var(--vi)*.92);overflow:auto;display:grid;gap:14px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
 .shh{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .shh button{min-height:44px;background:var(--ink);color:#0a0d12}
 @media(max-width:760px){
  .sheet{place-items:end stretch;padding:0}
  .sheet .box{max-width:none;border-radius:20px 20px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
  .hdr .lg{display:none}
- .hcol{min-height:calc(100dvh - 24px);align-content:start;grid-auto-rows:max-content}
+ .hcol{min-height:calc(var(--vi) - 24px);align-content:start;grid-auto-rows:max-content}
 }
 .sw{display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer;font-weight:600}
 .sw select{width:auto;max-width:55%;flex:none}
@@ -859,8 +859,10 @@ body.phone[data-d="1"]{--km:38px;--big:34px;--sl:38px;--hm:50px;--mu:40px}
 body.phone[data-d="2"]{--km:35px;--big:30px;--sl:34px;--hm:44px;--mu:36px}
 body.phone[data-d="3"]{--km:32px;--big:27px;--sl:31px;--hm:40px;--mu:34px}
 body.phone[data-d="4"]{--km:30px;--big:24px;--sl:28px;--hm:36px;--mu:32px}
-body.phone[data-scr=game] main.wrap{padding:6px 10px}
-body.phone[data-scr=game] #game:not(.hide){height:calc(100dvh - 12px)}
+/* Im Spiel klebt alles am sichtbaren Rand: die Seite selbst kann nicht scrollen, unten bleibt der Streifen am iPhone frei */
+body.phone[data-scr=game] main.wrap{position:fixed;inset:0;max-width:none;margin:0;overflow:hidden;padding:calc(6px + var(--sat)) calc(10px + var(--sar)) calc(6px + max(0px,var(--sab) - 8px)) calc(10px + var(--sal))}
+body.phone[data-scr=game]{overflow:hidden;overscroll-behavior:none}
+body.phone[data-scr=game] #game:not(.hide){height:100%}
 /* Kopfzeile unten: eine Zeile */
 body.phone #game>.top{flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:6px}
 body.phone #game>.top>div:first-child{flex:1 1 84px;line-height:1.2}
@@ -1056,7 +1058,7 @@ body.noinp.quer:not(.camtab) #gl[data-t=zeile] :is(#turn,#padBar){grid-row:4}
 }
 
 /* Startseite am Handy: „Spiel starten“ bleibt immer sichtbar */
-body.phone .hcol .gorow{position:sticky;bottom:0;z-index:2;padding:8px 0;margin-bottom:-8px;background:linear-gradient(transparent,var(--bg) 10px)}
+body.phone .hcol .gorow{position:sticky;bottom:var(--sab);z-index:2;padding:8px 0;margin-bottom:-8px;background:linear-gradient(transparent,var(--bg) 10px)}
 body.quer .hero{grid-template-columns:minmax(0,1fr)}
 body.quer #heroBoard{display:none}
 
@@ -1102,3 +1104,47 @@ body.phone #pcs:has(.mem) .x2{display:none}
 /* Chaos: Zahlen, die gerade Punkte dazugeben */
 #kp button.boese{border-color:#ff5a68;color:#ff7d88;box-shadow:inset 0 0 0 1px #ff5a68}
 .slot .chv.minus{color:#ff7d88}
+
+/* ===== v65: iPhone. --vh ist die sichtbare Höhe in px (lay()), --sat/--sar/--sab/--sal sind die Ränder für Statusleiste, Kamera-Insel
+   und Streifen unten, --vi ist die Höhe dazwischen. Safari vergrössert Text nicht mehr selbst ===== */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+body{--vi:calc(var(--vh,100dvh) - var(--sat) - var(--sab))}
+.mod{padding:calc(16px + var(--sat)) 16px calc(16px + var(--sab))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.phone.eng{--km:26px;--big:22px;--sl:24px;--hm:30px;--mu:28px}
+body.phone.eng .hintrow{height:20px;margin:1px 0}
+body.phone.eng #hint,body.phone.eng #hint.lang{font-size:11px;line-height:10px;-webkit-line-clamp:2}
+body.phone.eng #game>.top{margin-top:3px;padding-top:3px}
+body.phone.eng #game>.top button{min-height:36px}
+body.phone.eng #pcs{margin-bottom:3px!important}
+body.phone.eng #pcs .pc{padding-top:2px;padding-bottom:2px}
+body.phone.eng #boss{gap:2px 8px;padding:3px 8px;margin-bottom:3px}
+body.phone.eng #boss .bpic{width:32px}
+body.phone.eng #boss .bnm{font-size:16px;margin:0}
+body.phone.eng #boss .bbar{--bh:24px}
+body.phone.eng #boss .bht{font-size:17px}
+body.phone.eng #boss .bwk b{font-size:20px}
+body.phone.eng #boss .bwk{padding:0 8px}
+body.phone.eng #crk .rv{gap:2px;margin-bottom:3px!important}
+body.phone.eng .rvf b{font-size:13px;line-height:14px}
+body.phone.eng .rvf i{font-size:8px;min-height:8px;line-height:8px}
+/* Startseite am Handy: rückt in drei Stufen zusammen, bis sie ohne Scrollen passt (fitHome) */
+body.phone[data-h="1"] .hcol,body.phone[data-h="2"] .hcol,body.phone[data-h="3"] .hcol{gap:8px}
+body.phone:is([data-h="1"],[data-h="2"],[data-h="3"]) #home .hcol>.panel{padding-top:9px;padding-bottom:9px;gap:6px}
+body.phone:is([data-h="2"],[data-h="3"]) #home .hcol>.panel:has(.gsum) .lab{display:none}
+body.phone:is([data-h="2"],[data-h="3"]) #home #ulist{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.phone:is([data-h="2"],[data-h="3"]) #home #ulist button{padding:0 4px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.phone[data-h="3"][data-scr=home] main.wrap{padding-top:calc(6px + var(--sat));padding-bottom:calc(6px + var(--sab))}
+body.phone[data-h="3"] .hcol{gap:6px;min-height:calc(var(--vi) - 12px)}
+body.phone[data-h="3"] #home .hcol>.panel{padding-top:6px;padding-bottom:6px;gap:4px;min-height:0}
+body.phone[data-h="3"] #home :is(#ulist button,#plusU,.hdr button){min-height:38px}
+body.phone[data-h="3"] #home #sumT{font-size:28px}
+body.phone[data-h="3"] #home .gorow{padding:4px 0}
+body.phone[data-h="3"] #home .gorow button{min-height:48px}
+body.phone.eng #kp:not(.tgt) button{font-size:19px;line-height:1}
+body.phone[data-h="3"] #home .gorow{margin-bottom:-4px}
+body.phone.eng #piCam,body.phone.eng #game>.top:has(#piPull:not(.hide))>div:first-child{display:none}
+body.phone.eng #piPull{order:0;flex:1}
+body.phone.eng[data-scr=game] #kp.tgt{grid-template-rows:minmax(min-content,1fr) 34px}
+body.phone.eng #kp .hits b,body.phone.eng #kp.two .hits b{font-size:20px}
+body.phone.eng #kp.tgt button{min-height:0;padding-top:0;padding-bottom:0}

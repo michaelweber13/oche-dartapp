@@ -82,7 +82,7 @@ $('#camScan').onclick=()=>cam.listCams(true);
 if(navigator.mediaDevices){navigator.mediaDevices.addEventListener?.('devicechange',()=>cam.listCams());cam.listCams()}
 $('#camSel').onchange=async e=>{store.set('camId',e.target.value);if(cam.live){cam.stopLive();await cam.startLive()}};
 // phone = Handy hoch oder quer, quer = Handy im Querformat
-const lay=()=>{const c=document.body.classList,q=innerHeight<=500&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches;c.toggle('wide',innerWidth>=1000&&!q);c.toggle('phone',innerWidth<=640||q);c.toggle('quer',q);fit(true)};window.addEventListener('resize',lay);lay();
+const lay=()=>{document.documentElement.style.setProperty('--vh',innerHeight+'px');const c=document.body.classList,q=innerHeight<=500&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches;c.toggle('wide',innerWidth>=1000&&!q);c.toggle('phone',innerWidth<=640||q);c.toggle('quer',q);fit(true)};window.addEventListener('resize',lay);window.addEventListener('orientationchange',()=>setTimeout(lay,300));window.addEventListener('pageshow',lay);document.fonts&&document.fonts.ready.then(lay);lay();
 $('#camLive').onclick=()=>{cam.wasLive=false;cam.live?cam.stopLive():cam.startLive()};
 $('#photoBtn').onclick=()=>$('#photo').click();
 $('#photoBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#photo').click()}};
