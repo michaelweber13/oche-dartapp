@@ -66,6 +66,7 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='close'&&G&&G.bo)G.bo=null;
   if(a==='bull'&&G){G.bo=null;const i=+b.dataset.i;G.starter=i;G.cur=i;G.msg=`${G.P[i].name} gewinnt das Bull-Off und beginnt`;closeMod();render()}
   if(['wipe','deluser','delgame','impRepl'].includes(a)&&piNet.gesperrt(b))return;
+  if(a==='freiOk'){e.preventDefault();piNet.freiOk();return}if(a==='pwOk'){e.preventDefault();piNet.pwOk();return}
   if(a==='pinOk'){e.preventDefault();piNet.pinOk();return}if(a==='pinNeu'){e.preventDefault();piNet.pinNeu();return}if(a==='pinAus'){piNet.pinNeu(true);return}
   if(a==='impMerge')applyImport(true);
   if(a==='impRepl')applyImport(false);

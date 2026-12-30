@@ -6,7 +6,7 @@ const FILES=["./","index.html","fonts.css","manifest.webmanifest","icon-192.png"
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  if(/^\/(api\/|tv|kamera|start|ca\.crt|dart-zertifikat)/.test(u.pathname))return; // läuft nur mit Verbindung zum Pi
+  if(/^\/(api\/|anmelden|tv|kamera|start|ca\.crt|dart-zertifikat)/.test(u.pathname))return; // läuft nur mit Verbindung zum Pi
   if(u.pathname.includes('/video/'))return; // nur für Fernseher, wird in Stücken geladen
   const net=()=>fetch(e.request).then(res=>{if(res.ok){const c=res.clone();caches.open(C).then(x=>x.put(e.request,c))}return res});
   // Dateien mit Versionsnummer ändern sich nie: zuerst der Speicher, sonst könnten alte und neue Teile gemischt werden

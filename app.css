@@ -1148,3 +1148,4 @@ body.phone.eng #piPull{order:0;flex:1}
 body.phone.eng[data-scr=game] #kp.tgt{grid-template-rows:minmax(min-content,1fr) 34px}
 body.phone.eng #kp .hits b,body.phone.eng #kp.two .hits b{font-size:20px}
 body.phone.eng #kp.tgt button{min-height:0;padding-top:0;padding-bottom:0}
+body.phone.eng #crk .chips .slot{font-size:14px!important;min-height:28px!important}
