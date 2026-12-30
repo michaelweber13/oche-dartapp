@@ -11,9 +11,8 @@ const lauf={t:null,mein:false,offen:null,
   /* Spielende: Stand von vorher aufheben, damit „Letzten Dart zurück“ das Ergebnis wieder ganz aus der Statistik nimmt.
      Der Pi bekommt das Ergebnis erst, wenn das Ende-Fenster verlassen ist. Bis dahin wartet es im Speicher des Geräts. */
   vor:null,VK:['games','heat','dbl','stats','hist','kasse','tour','piq'],
-  ende(){this.vor={s:this.VK.map(k=>[k,localStorage.getItem('oche.'+k)]),seq:piNet.st&&piNet.st.seq}},
-  zurueck(){const v=this.vor;if(!v)return;this.vor=null;for(const[k,x]of v.s)if(x==null)localStorage.removeItem('oche.'+k);else localStorage.setItem('oche.'+k,x);
-    if(piNet.st&&v.seq!=null){piNet.st.seq=v.seq;piNet.save()}recC=null},
+  ende(){this.vor={s:this.VK.map(k=>[k,localStorage.getItem('oche.'+k)])}},
+  zurueck(){const v=this.vor;if(!v)return;this.vor=null;for(const[k,x]of v.s)if(x==null)localStorage.removeItem('oche.'+k);else localStorage.setItem('oche.'+k,x);recC=null},
   fertig(){if(!this.vor)return;this.vor=null;piNet.sync()},
   start(){if(this.aus())return;const L=store.get('lauf',null);if(!L||!L.G||!Array.isArray(L.G.P)||!L.G.cfg||!MODES[L.G.cfg.mode]||L.G.over)return;this.offen=L;
     let tab=false;try{tab=!!sessionStorage.getItem('oche.lauf')}catch(e){}if(tab)this.weiter();else this.ui()},

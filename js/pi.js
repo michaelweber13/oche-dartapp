@@ -5,10 +5,14 @@ const pinFeld=(id,t)=>`<label>${t}<input id="${id}" type="password" inputmode="n
 const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:null,mine:false,ack:0,busy:false,asked:{},offen:[],sperr:0,zur:{n:0,t:0},tv:/\/tv\/?$/.test(location.pathname),watch:false,
   can(){return /^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|github\.io/.test(location.hostname)&&!!window.PiSync},
   name(){const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android-Handy':'Android-Tablet'):/Windows/.test(u)?'Windows-Laptop':/Mac/.test(u)?'Mac':'Browser'},
-  save(){store.set('pi',this.st)},q(){return store.get('piq',[])},
+  /* Zwei Fenster im selben Browser teilen sich den Speicher: die Fernseher-Ansicht speichert darum nichts, und kein Fenster dreht die Nummer der Buchungen zurück.
+     Der Pi hält Buchungen mit alter Nummer für schon erledigt und verwirft sie. */
+  save(){if(this.tv)return;const a=store.get('pi',null);if(a&&this.st&&a.dev===this.st.dev&&a.seq>this.st.seq)this.st.seq=a.seq;store.set('pi',this.st)},q(){return store.get('piq',[])},
   async post(p,b){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch('/api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:c.signal});if(r.status===401)this.sperre();else if(r.ok)this.zu=false;if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}},
   /* --- Statistik --- */
-  op(y,d){if(!this.st||this.tv||this.applying)return;const q=this.q();this.st.seq=(this.st.seq||0)+1;this.save();const w=y==='wipe'||y==='heat0'||y==='deluser'||y==='delgame'?{tok:this.tok}:{};this.tok=undefined;q.push({q:this.st.seq,y,...JSON.parse(JSON.stringify(d||{})),...w});store.set('piq',q);clearTimeout(this.ot);this.ot=setTimeout(()=>this.sync(),600);this.ui()},
+  op(y,d){if(!this.st||this.tv||this.applying)return;const q=this.q();
+    // die Uhrzeit als Nummer holt auch Geräte zurück, deren Nummer schon zu tief war; gezählt wird weiter ab der höchsten im Speicher
+    const a=store.get('pi',null);this.st.seq=Math.max(Date.now(),(this.st.seq||0)+1,a&&a.dev===this.st.dev&&a.seq+1||0);this.save();const w=y==='wipe'||y==='heat0'||y==='deluser'||y==='delgame'?{tok:this.tok}:{};this.tok=undefined;q.push({q:this.st.seq,y,...JSON.parse(JSON.stringify(d||{})),...w});store.set('piq',q);clearTimeout(this.ot);this.ot=setTimeout(()=>this.sync(),600);this.ui()},
   base(){store.set('piq',[]);const d=statsData();if(d.users.length||d.games.length)this.op('base',{d})},
   async first(){this.st={dev:uid()+uid(),srv:null,rev:0,seq:0};this.save();
     try{localStorage.setItem('oche.vorPi',JSON.stringify(statsData()))}catch(e){} // Sicherheitskopie von vor dem ersten Abgleich
