@@ -453,7 +453,7 @@ body.phone #stats .stabs{display:none!important}
 body.phone #stats>.top h2{font-size:24px}
 body.phone #stats>.top{position:relative}
 body.phone #statsMenu{position:static}
-body.phone:not(.camtab) .tabs:not(#x),body.phone:not(.quer) .tabs:not(#x),body.phone:not(.camtab) #tab-cam:not(#x),body.phone:not(.quer) #tab-cam:not(#x),body.phone #camToggle,body.phone #showHits,body.phone #miniB,body.phone #hitFx{display:none!important}
+body.phone:not(.camtab) .tabs:not(#x),body.phone:not(.quer) .tabs:not(#x),body.phone:not(.camtab) #tab-cam:not(#x),body.phone:not(.quer) #tab-cam:not(#x),body.phone #camRow,body.phone #showHits,body.phone #miniB,body.phone #hitFx{display:none!important}
 body.phone[data-scr=game]:not(.noinp,.quer.camtab) #tab-keys:not(#x){display:flex!important}
 body.phone #modBox table{display:block;overflow-x:auto;font-size:13px;white-space:nowrap}
 body.phone .ctl{flex-wrap:wrap}
@@ -555,6 +555,8 @@ body.phone .weak .pri{min-height:44px}
 #kamBtn:not(.hide){display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #kamBtn:not(.aus) .durch{display:none}
 #kamBtn.aus{background:var(--gold);border-color:var(--gold);color:#14110a}
+/* Kameras aus: das Menü-Symbol wird gelb, denn der Knopf zum Einschalten liegt im Menü */
+body:has(#kamBtn.aus:not(.hide)) #playSet{color:var(--gold);border-color:var(--gold)}
 #piCam.aus{color:var(--gold);font-weight:600}
 #playSet{display:inline-grid;place-items:center;min-width:44px}
 #shPlay{padding:0;background:none}
@@ -856,7 +858,6 @@ body.tvan main,body.tvan #tvT,body.tvan #hitFx{display:none!important}
 .kl{display:contents}
 .kp .kl .wf{display:grid}
 #padBar,#camOpen{display:none}
-#inpOff{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 body.phone{--km:42px;--big:40px;--sl:42px;--hm:62px;--mu:44px}
 body.phone[data-d="1"]{--km:38px;--big:34px;--sl:38px;--hm:50px;--mu:40px}
 body.phone[data-d="2"]{--km:35px;--big:30px;--sl:34px;--hm:44px;--mu:36px}
@@ -876,8 +877,6 @@ body.phone:not(.quer) #gSub{font-size:11.5px;line-height:13px;white-space:normal
 body.phone #game>.top button{min-height:42px;min-width:44px}
 body.phone #game .lg{display:none}
 body.phone #piPull{order:10}
-body.phone #kamBtn{order:11;padding:0 10px}
-body.phone #kamBtn:not(.aus) span{display:none}
 body.phone #piCam{order:9;flex:1 1 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 /* Spieler */
 body.phone #pcs{gap:6px;padding:0;margin:0 0 6px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -989,7 +988,7 @@ body.quer.camtab .tabs{grid-column:1;align-self:start}
 body.quer.camtab #gr{overflow:auto}
 
 /* ===== Eingabe ausgeblendet: die Anzeige bekommt den ganzen Platz ===== */
-body.noinp:not(.disp) :is(#tab-keys,#inpOff,#undo),body.noinp:not(.disp,.camtab) .tabs{display:none!important}
+body.noinp:not(.disp) :is(#tab-keys,#undo),body.noinp:not(.disp,.camtab) .tabs{display:none!important}
 body.noinp:not(.disp) #padBar{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:6px}
 #padBar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
 body.noinp:not(.disp)[data-scr=game] #gl{display:flex;flex-direction:column}
@@ -1150,8 +1149,6 @@ body.phone.eng #kp:not(.tgt) button{font-size:19px;line-height:1}
 body.phone[data-h="3"] #home .gorow{margin-bottom:-4px}
 body.phone.eng #piCam,body.phone.eng #game>.top:has(#piPull:not(.hide))>div:first-child{display:none}
 body.phone.eng #piPull{order:0;flex:1}
-body.phone.eng #kamBtn{order:0}
-body.phone.eng #kamBtn span{display:none}
 body.phone.eng[data-scr=game] #kp.tgt{grid-template-rows:minmax(min-content,1fr) 34px}
 body.phone.eng #kp .hits b,body.phone.eng #kp.two .hits b{font-size:20px}
 body.phone.eng #kp.tgt button{min-height:0;padding-top:0;padding-bottom:0}
