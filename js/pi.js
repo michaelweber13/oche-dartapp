@@ -93,7 +93,19 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
     this.send()},
   /* Pi-Kameras von Hand aus- und einschalten. Gilt für alle Geräte, alles andere läuft weiter über den Pi. */
   kamAus(){return this.on&&!!this.kam&&!!this.kam.aus&&!cam.live},
-  async kamSchalten(){const an=!!(this.kam&&this.kam.aus),b=$('#kamBtn');b.disabled=true;try{const r=await this.post('kameras',{an});if(this.kam){this.kam.aus=r.aus;this.kamUI()}}catch(e){note('Der Pi antwortet nicht. Die Kameras sind unverändert.','Nicht geklappt')}finally{b.disabled=false;this.ui()}},
+  async kamSchalten(){if(this.online()){this.umschalten('wg');return}const an=!!(this.kam&&this.kam.aus),b=$('#kamBtn');b.disabled=true;try{const r=await this.post('kameras',{an});if(this.kam){this.kam.aus=r.aus;this.kamUI()}}catch(e){note('Der Pi antwortet nicht. Die Kameras sind unverändert.','Nicht geklappt')}finally{b.disabled=false;this.ui()}},
+  /* Umschalter WG / Online: online gehören die Kameras Autodarts, gespielt wird dann auf play.autodarts.com. Gilt für alle Geräte. */
+  online(){const m=this.on&&this.kam&&this.kam.modus;return !!m&&(m.m==='online'||m.soll==='online')},
+  async umschalten(z,ok){const m=this.kam&&this.kam.modus,l=this.live;if(!m||m.wechsel)return;
+    if(z===m.m&&!(z==='wg'&&(m.fehler||!this.kam.ok)))return; // nochmals WG hilft, wenn Autodarts die Kameras noch festhält
+    if(z==='online'&&!ok&&l&&l.m&&l.m.G&&!l.m.G.over){modal(`<h3>Es läuft noch ein Spiel</h3><p>Auf „Online“ zählen die Kameras hier nicht mehr mit. Ihr könnt von Hand weiterspielen.</p><div class="row"><button class="pri" data-act="umOnline">Trotzdem umschalten</button><button data-act="close">Abbrechen</button></div>`);return}
+    try{const r=await this.post('modus',{m:z});if(r.modus&&this.kam)this.kam.modus=r.modus;if(r.fehler)note(r.fehler,'Nicht umgeschaltet')}catch(e){note('Der Pi antwortet nicht. Die Kameras sind unverändert.','Nicht geklappt')}this.kamUI();this.ui()},
+  umUI(){const x=$('#umBox'),m=this.on&&!this.tv&&!this.watch&&this.kam&&this.kam.modus;x.classList.toggle('hide',!m);if(!m)return;
+    const F={fehlt:'Autodarts ist auf diesem Pi nicht installiert. Die Kameras bleiben bei der WG.',start:'Autodarts liess sich nicht starten. Die Kameras sind wieder bei der WG.',stumm:'Der Pi hat nicht umgeschaltet. Bitte nochmals versuchen.'};
+    for(const b of $$('#umBox button')){const an=b.dataset.um===m.soll;b.classList.toggle('on',an);b.setAttribute('aria-pressed',an);b.disabled=m.wechsel}
+    const t=m.wechsel?(m.soll==='online'?'Autodarts übernimmt die Kameras …':'Die Kameras kommen zurück zur WG …'):m.fehler?`<span class="red">${F[m.fehler]||'Das Umschalten hat nicht geklappt.'}</span>`
+      :m.m==='online'?(m.ad==='aus'?'Autodarts startet noch oder antwortet nicht. ':m.ad==='offline'?'Autodarts läuft, ist aber nicht mit deinem Konto verbunden. ':m.ad?'Autodarts ist bereit. ':'Autodarts startet … ')+'<a href="https://play.autodarts.com" target="_blank" rel="noopener">play.autodarts.com öffnen</a>':'';
+    const s=$('#umS');if(s.dataset.t!==t){s.dataset.t=t;s.innerHTML=t;s.classList.toggle('hide',!t);fitHome()}},
   // Tastenfeld zeigen, solange die Kameras aus sind, danach wieder wie vorher
   kamUI(){if(this.tv||this.watch)return;const a=!!(this.kam&&this.kam.aus),v=store.get('kamAus',null);if(a===!!v)return;
     if(a){store.set('kamAus',{inp:cfg.inp!==false});if(cfg.inp===false)setInp(true);if(G&&G.bo&&G.bo.auto&&!cam.live){G.bo.auto=false;boShow()}}
@@ -111,13 +123,13 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   lern(d){if(train.mute||!this.mine)return;if(this.zur.n)this.zur={n:this.zur.n-1,t:Date.now()};if(d.src==='cam'){this.offen=[];return}
     const i=this.offen.findIndex(o=>o.gid===G.gid&&o.cur===G.cur&&o.len===G.turn.length),o=i<0?null:this.offen.splice(i,1)[0];if(o){d.pid=o.id;this.korr(o.id,d.n,d.m)}else if(d.n&&!G.bo&&this.cam())this.korr('',d.n,d.m)},
   /* --- Anzeige --- */
-  ui(){const n=this.st&&!this.tv?this.q().length:0,k=this.kam,ks=!k?'':k.aus?'Kameras ausgeschaltet':k.ok?`${k.ok} Kamera${k.ok===1?'':'s'} bereit`:k.cams&&k.cams.length?(k.cams.some(c=>c.scheibe&&!c.bestaetigt)?'Kameras: in den Einstellungen einrichten und die 20 antippen':'Kameras noch nicht bereit'):'keine Kamera';
+  ui(){const n=this.st&&!this.tv?this.q().length:0,k=this.kam,ks=!k?'':this.online()?'Kameras bei Autodarts':k.aus?'Kameras ausgeschaltet':k.ok?`${k.ok} Kamera${k.ok===1?'':'s'} bereit`:k.cams&&k.cams.length?(k.cams.some(c=>c.scheibe&&!c.bestaetigt)?'Kameras: in den Einstellungen einrichten und die 20 antippen':'Kameras noch nicht bereit'):'keine Kamera';
     const e=$('#piSt');if(e){e.classList.toggle('hide',!this.st);e.innerHTML=this.on?`<b style="color:var(--green)">●</b> Pi verbunden · ${ks}${n?' · gleicht ab …':' · Statistik aktuell'}`:this.zu?`<b class="red">●</b> Dieses Gerät ist nicht am Pi angemeldet. <a href="/anmelden">Anmelden</a>`:`<b class="mute">○</b> Pi nicht erreichbar. Alles läuft weiter${n?` und wird später abgeglichen (${n} offen)`:''}.`}
     const s=$('#piCam');if(s){const v=!!(G&&this.mine&&this.cam()),a=!!(G&&this.mine&&this.kamAus()),kb=$('#kamBtn'),z=v+'/'+a;s.classList.toggle('hide',!v&&!a);s.classList.toggle('aus',a);$('#piPull').classList.toggle('hide',!v);
-      if(v||a){s.textContent=a?'Kameras aus, von Hand eingeben':'📷 '+(k.msg||ks);kb.querySelector('span').textContent=a?'Einschalten':'Kameras ausschalten';kb.setAttribute('aria-label',a?'Kameras einschalten':'Kameras ausschalten')}kb.classList.toggle('hide',!v&&!a||typeof k.aus!=='boolean');kb.classList.toggle('aus',a);if(this.kz!==z){this.kz=z;fit(true)}}
+      if(v||a){const on=this.online();s.textContent=on?'Kameras bei Autodarts, von Hand eingeben':a?'Kameras aus, von Hand eingeben':'📷 '+(k.msg||ks);kb.querySelector('span').textContent=on?'Auf WG umschalten':a?'Kameras einschalten':'Kameras ausschalten';kb.setAttribute('aria-label',on?'Kameras auf WG umschalten':a?'Kameras einschalten':'Kameras ausschalten')}kb.classList.toggle('hide',!v&&!a||typeof k.aus!=='boolean');kb.classList.toggle('aus',a);if(this.kz!==z){this.kz=z;fit(true)}}
     const b=$('#piLive');if(b){const l=this.live,g=l&&l.m&&l.m.G,ok=g&&!g.over&&!G&&!this.tv&&!this.watch;b.classList.toggle('hide',!ok);if(ok)b.innerHTML=`<div style="flex:1 1 160px"><b class="red">● LIVE</b> ${g.P.map(p=>esc(p.name)).join(' – ')}<br><small class="mute">${this.st&&l.dev===this.st.dev?'Dein laufendes Spiel':'gestartet auf: '+esc(l.name||'')}</small></div>${this.st&&l.dev===this.st.dev?'':'<button id="piLook">Zuschauen</button>'}<button class="pri" id="piTake">Hier weiterspielen</button>`}
     const sp=$('#statsPin');if(sp){sp.classList.toggle('hide',!this.st||!this.on);sp.textContent=this.st&&this.st.pin?'🔒 PIN ändern':'🔓 PIN festlegen'}
-    $$('.piOnly').forEach(x=>x.classList.toggle('hide',!this.st))}};
+    $$('.piOnly').forEach(x=>x.classList.toggle('hide',!this.st));this.umUI()}};
 
 $('#piFrei').onclick=()=>piNet.freiMenu();$('#piPw').onclick=()=>piNet.pwMenu();
-$('#piLive').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='piTake'?piNet.take():piNet.look()});$('#piExit').onclick=()=>{location.href='./'};$('#piPull').onclick=()=>piNet.cmd('pulled');$('#kamBtn').onclick=()=>piNet.kamSchalten();
+$('#piLive').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='piTake'?piNet.take():piNet.look()});$('#piExit').onclick=()=>{location.href='./'};$('#piPull').onclick=()=>piNet.cmd('pulled');$('#kamBtn').onclick=()=>{shClose();piNet.kamSchalten()};$('#umBox').addEventListener('click',e=>{const b=e.target.closest('[data-um]');if(b)piNet.umschalten(b.dataset.um)});

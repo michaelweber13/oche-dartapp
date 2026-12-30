@@ -256,7 +256,7 @@ test('Handy: jede Chaos-Karte ist ganz lesbar und die Karriere passt ohne Scroll
       for(const i of[0,4,17]){leaveGame();karriere.play(i,'u1','h');clearTimeout(botT);pr('Karriere '+i+(inp?' mit':' ohne'))}leaveGame()}return f}));
   A.deepEqual(F,[],width+'x'+height);await c.close()}))});
 
-test('Eingabe ausblenden: bleibt nach dem Neuladen, fehlender Dart lässt sich nachtragen, ein Tipp holt sie zurück',async()=>{const p=await auf();await neu(p);await wurf(p,'T20');await p.click('#inpOff');A.ok(await p.isHidden('#kp'));
+test('Eingabe ausblenden: bleibt nach dem Neuladen, fehlender Dart lässt sich nachtragen, ein Tipp holt sie zurück',async()=>{const p=await auf();await neu(p);await wurf(p,'T20');await p.click('#playSet');await p.click('#shPlay label:has([data-cfg=inp])');await p.click('#shPlay [data-shx]');A.ok(await p.isHidden('#kp'));
   await p.click('#turn [data-slot="1"]');await p.click('#emul [data-em="3"]');await p.click('#ekp [data-en="19"]');A.equal((await G(p)).P[0].rem,501-60-57);
   await p.click('#padUndo');A.equal((await G(p)).turn.length,1);await p.waitForTimeout(50);await p.reload();A.ok(await p.isHidden('#kp'));await p.click('#inpOn');A.ok(await p.isVisible('#kp'));await p.ende()});
 

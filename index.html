@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="app.css?v=72">
+<link rel="stylesheet" href="app.css?v=74">
 </head>
 <body>
 <main class="wrap">
@@ -29,6 +29,7 @@
       <button class="panel nav nokar" data-sh="shOrd" aria-haspopup="dialog"><span><b>Startreihenfolge und Doppel</b><small id="sumO" class="mute"></small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="gorow"><button class="pri" id="go">Spiel starten</button><button id="tourBtn" title="Turnier mit den gewählten Spielern">🏆 Turnier</button><button id="karBtn" class="hide">🎤 Alle Gegner</button></div>
       <small class="linkSt hide" style="color:var(--green);font-weight:600"></small>
+      <div id="umBox" class="panel hide"><div class="umr"><b id="umT">Kameras</b><div class="seg" role="group" aria-labelledby="umT"><button data-um="wg">WG</button><button data-um="online">Online</button></div></div><small id="umS" class="mute" role="status"></small></div>
       <small id="piSt" class="mute hide"></small>
     </div>
   </div>
@@ -95,7 +96,7 @@
       <small class="mute piOnly hide">Fernseher am Pi: Browser-Adresse des Pi mit /tv öffnen, dann erscheint das laufende Spiel von selbst.</small>
     </div>
   </div>
-  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v72</p>
+  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v74</p>
 </section>
 
 <div id="hitFx" class="hide" role="dialog" aria-label="Treffer"></div>
@@ -104,7 +105,7 @@
 <section id="game" class="hide">
   <div class="top">
     <div><h2 id="gTitle"></h2><small class="mute" id="gSub"></small> <small class="linkSt hide" style="color:var(--green);font-weight:600"></small></div>
-    <div class="row noDisp"><small id="piCam" class="mute hide" style="align-self:center"></small><button id="piPull" class="hide" title="Den Pi-Kameras sagen, dass die Scheibe leer ist">Darts gezogen</button><button id="kamBtn" class="hide" title="Kameras am Pi aus- oder einschalten. Spiel, Fernseher und Statistik laufen weiter"><svg class="gic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM16 11l5-3v8l-5-3"/><path class="durch" d="M4 21L20 3"/></svg><span></span></button><button id="camToggle" title="Kamerabild ein- oder ausblenden, die Kamera zählt weiter">Kamerabild aus</button><button id="undo">↶ Rückgängig</button><button id="inpOff" aria-label="Eingabe ausblenden" title="Eingabe ausblenden, die Anzeige wird grösser"><svg class="gic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01M9 17h6"/></svg><span class="lg">Eingabe aus</span></button><button id="playSet" data-sh="shPlay" aria-haspopup="dialog" aria-label="Einstellungen" title="Ton, Animationen und Alarm"><svg class="gic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button id="quit">Beenden</button></div>
+    <div class="row noDisp"><small id="piCam" class="mute hide" style="align-self:center"></small><button id="piPull" class="hide" title="Den Pi-Kameras sagen, dass die Scheibe leer ist">Darts gezogen</button><button id="undo">↶ Rückgängig</button><button id="playSet" data-sh="shPlay" aria-haspopup="dialog" aria-label="Einstellungen" title="Kameras, Eingabe, Ton und Alarm"><svg class="gic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button id="quit">Beenden</button></div>
   </div>
   <div id="gwrap"><div id="gl">
   <div class="board" id="pcs"></div>
@@ -183,9 +184,11 @@
 
 <div class="sheet hide" id="shPlay" role="dialog" aria-modal="true" aria-labelledby="shPlayT"><div class="box">
   <div class="shh"><h3 id="shPlayT" style="margin:0">Einstellungen</h3><button data-shx>Fertig</button></div>
+  <button id="kamBtn" class="hide" title="Kameras am Pi aus- oder einschalten. Spiel, Fernseher und Statistik laufen weiter"><svg class="gic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM16 11l5-3v8l-5-3"/><path class="durch" d="M4 21L20 3"/></svg><span></span></button>
   <div><div class="lab">Caller-Stimme</div><div class="seg" id="playCaller"><button data-c="off">Aus</button><button data-c="en">Englisch</button><button data-c="de">Deutsch</button></div></div>
   <button id="camOpen">Kamera dieses Handys</button>
-  <div><label class="sw"><span>Eingabe anzeigen<small>Aus: grössere Anzeige, wenn die Kameras zählen</small></span><input type="checkbox" data-cfg="inp"></label>
+  <div><label class="sw" id="camRow"><span>Kamerabild anzeigen<small>Die Kamera zählt auch ohne Bild weiter</small></span><input type="checkbox" id="camToggle"></label>
+  <label class="sw"><span>Eingabe anzeigen<small>Aus: grössere Anzeige, wenn die Kameras zählen</small></span><input type="checkbox" data-cfg="inp"></label>
   <label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" data-cfg="fx"></label>
   <label class="sw"><span>Alarm bei Dart in der Wand</span><input type="checkbox" data-cfg="busse"></label>
   <label class="sw"><span>Sirene<small>Ton beim Alarm</small></span><input type="checkbox" data-cfg="siren"></label>
@@ -227,29 +230,29 @@
 <div class="mod hide" id="mod"><div class="box" id="modBox"></div></div>
 <video id="vid" playsinline muted class="hide"></video><button id="piExit">✕ Zuschauen beenden</button>
 
-<script src="lib/qrcode.js?v=72"></script>
-<script src="lib/jsQR.js?v=72"></script>
-<script src="lib/pisync.js?v=72"></script>
-<script src="js/basis.js?v=72"></script>
-<script src="js/spiel.js?v=72"></script>
-<script src="js/boss.js?v=72"></script>
-<script src="js/chaos.js?v=72"></script>
-<script src="js/karriere.js?v=72"></script>
-<script src="js/fernseher.js?v=72"></script>
-<script src="js/anzeige.js?v=72"></script>
-<script src="js/statistik.js?v=72"></script>
-<script src="js/bilderkennung.js?v=72"></script>
-<script src="js/kamera.js?v=72"></script>
-<script src="js/verbindung.js?v=72"></script>
-<script src="js/lauf.js?v=72"></script>
-<script src="js/abzeichen.js?v=72"></script>
-<script src="js/start.js?v=72"></script>
-<script src="js/turnier.js?v=72"></script>
-<script src="js/pi.js?v=72"></script>
-<script src="js/daten.js?v=72"></script>
-<script src="js/eingabe.js?v=72"></script>
-<script src="js/wach.js?v=72"></script>
-<script src="js/effekte.js?v=72"></script>
-<script src="js/bedienung.js?v=72"></script>
+<script src="lib/qrcode.js?v=74"></script>
+<script src="lib/jsQR.js?v=74"></script>
+<script src="lib/pisync.js?v=74"></script>
+<script src="js/basis.js?v=74"></script>
+<script src="js/spiel.js?v=74"></script>
+<script src="js/boss.js?v=74"></script>
+<script src="js/chaos.js?v=74"></script>
+<script src="js/karriere.js?v=74"></script>
+<script src="js/fernseher.js?v=74"></script>
+<script src="js/anzeige.js?v=74"></script>
+<script src="js/statistik.js?v=74"></script>
+<script src="js/bilderkennung.js?v=74"></script>
+<script src="js/kamera.js?v=74"></script>
+<script src="js/verbindung.js?v=74"></script>
+<script src="js/lauf.js?v=74"></script>
+<script src="js/abzeichen.js?v=74"></script>
+<script src="js/start.js?v=74"></script>
+<script src="js/turnier.js?v=74"></script>
+<script src="js/pi.js?v=74"></script>
+<script src="js/daten.js?v=74"></script>
+<script src="js/eingabe.js?v=74"></script>
+<script src="js/wach.js?v=74"></script>
+<script src="js/effekte.js?v=74"></script>
+<script src="js/bedienung.js?v=74"></script>
 </body>
 </html>

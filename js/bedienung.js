@@ -4,15 +4,15 @@ const swUI=()=>{$$('[data-cfg]').forEach(e=>{const k=e.dataset.cfg;e.checked=k==
   $$('#playCaller button').forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#playHue').classList.toggle('hide',!hue.c.user)};
 // Eingabe ausblenden: die Kameras zählen, die Anzeige bekommt den ganzen Platz
 const inpUI=()=>{document.body.classList.toggle('noinp',cfg.inp===false);fit(true);if(G)miniBoard();cam.draw()},setInp=v=>{cfg.inp=v;saveCfg();swUI();inpUI()};
-$('#inpOff').onclick=()=>setInp(false);$('#inpOn').onclick=()=>setInp(true);$('#camOpen').onclick=()=>{$('#shPlay').classList.add('hide');$('.tabs [data-tab=cam]').click()};
+$('#inpOn').onclick=()=>setInp(true);$('#camOpen').onclick=()=>{$('#shPlay').classList.add('hide');$('.tabs [data-tab=cam]').click()};
 $$('[data-cfg]').forEach(e=>e.onchange=()=>{const k=e.dataset.cfg;cfg[k]=e.checked;saveCfg();swUI();if(k==='inp')inpUI();if(k==='fx'){if(!e.checked){fxHide();$('#celeb').click()}link.send()}});
 $('#playCaller').onclick=e=>{const b=e.target.closest('button');if(b)setCaller(b.dataset.c)};
 $('#playSet').addEventListener('click',()=>{swUI();const r=$('#playSet').getBoundingClientRect(),b=$('#shPlay .box'),up=r.top>innerHeight/2;
   b.style.cssText=`right:${Math.max(8,Math.min(innerWidth-r.right,innerWidth-368))}px;${up?`bottom:${innerHeight-r.top+8}px;max-height:${r.top-16}px`:`top:${r.bottom+8}px;max-height:${innerHeight-r.bottom-16}px`}`});
 window.addEventListener('resize',()=>$('#shPlay').classList.add('hide'));swUI();inpUI();
-const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').textContent=v?'Kamerabild an':'Kamerabild aus';
+const setNoCam=v=>{document.body.classList.toggle('nocam',v);store.set('nocam',v);$('#camToggle').checked=!v;
   if(!v)setTimeout(()=>cam.draw(),50)};
-$('#camToggle').onclick=()=>setNoCam(!document.body.classList.contains('nocam'));setNoCam(store.get('nocam',false));
+$('#camToggle').onchange=e=>setNoCam(!e.target.checked);setNoCam(store.get('nocam',false));
 // correct any dart of the current (or just finished) turn: undo back to it, enter the right value, replay the rest
 let editIdx=-1,editMul=1;
 $('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link.disp)return;const i=+sl.dataset.slot,hd=!G.turn.length&&G.hold&&Date.now()-G.hold.t<HALT?G.hold:null,td=hd?hd.darts:G.turn,neu=!td[i];
@@ -77,6 +77,7 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='deluser'){const id=b.dataset.id;users=users.filter(u=>u.id!==id);store.set('users',users);piNet.op('deluser',{id,t:Date.now()});const S=store.get('stats',{});delete S[id];store.set('stats',S);cfg.players=cfg.players.filter(x=>x!==id);saveCfg();closeMod();renderStats()}
   if(a==='heat0'){piNet.op('heat0',{t:heatLeer()});closeMod();renderStats()}
   if(a==='wipe'){store.set('heat0',0);store.set('gdel',{});store.set('kasse',{b:[],p:[]});store.set('dbl',{});store.set('stats',{});store.set('hist',[]);store.set('games',[]);store.set('heat',{});piNet.op('wipe');closeMod();renderStats()}
+  if(a==='umOnline'){closeMod();piNet.umschalten('online',true)}
   if(a==='piForce'&&G){piNet.asked[G.gid]='ja';closeMod();piNet.send()}
   if(a==='piLocal'&&G){piNet.asked[G.gid]='nein';closeMod();piNet.ui()}};
 
