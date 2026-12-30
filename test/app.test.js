@@ -216,8 +216,18 @@ test('Fernseher wach halten: Hinweis, wenn der Fernseher das Video erst nach ein
   await neu(p);await t.neu();await t.waitForSelector('#wachH');await t.keyboard.press('Enter');await t.lauft();await t.waitForSelector('#wachH',{state:'detached'});await t.zu();await p.ende()});
 test('Wach halten: das Zählgerät selbst bekommt kein Video',async()=>{const p=await auf();await neu(p);await p.evaluate(()=>wach.takt());A.equal(await p.locator('#wachV').count(),0);await p.ende()});
 
+test('iPhone vom Home-Bildschirm: Ränder bleiben frei, mit Pi-Zeile scrollt nichts, auch die Startseite nicht',async()=>{const U=['Anna','Maximilian','Cem','Christopher','Eva','Sebastian','Gina','Alexander'].map((name,i)=>({id:'u'+i,name}));
+  await Promise.all([[402,874,{top:62,bottom:34}],[375,667,{top:20,bottom:0}],[375,547,{}],[320,454,{}],[874,402,{left:62,right:62,bottom:21}]].map(async([width,height,insets])=>{const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),F=[];
+    p.on('pageerror',e=>F.push(e.message));await(await c.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride',{insets});await c.addInitScript(u=>{localStorage.setItem('oche.users',JSON.stringify(u));localStorage.setItem('oche.cfg',JSON.stringify({start:501,out:'double',legs:3,sets:0,fx:false,caller:'off',busse:false}))},U);
+    await p.goto(s.url);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(100);if(width<height&&height>500)A.ok(await p.evaluate(()=>document.scrollingElement.scrollHeight<=innerHeight+1),'Startseite scrollt '+width+'x'+height);
+    F.push(...await p.evaluate(({top=0,bottom=0,left=0,right=0})=>{const f=[];for(const inp of[true,false]){setInp(inp);for(const mode in MODES)if(mode!=='karriere')for(const n of[2,4,8]){Object.assign(cfg,{mode,team:false,players:users.slice(0,n).map(u=>u.id)});newGame();show('game');
+      $('#piCam').textContent='📷 Bitte Darts ziehen';for(const k of['piCam','piPull'])$('#'+k).classList.remove('hide');fit(true);const w=[mode,n,inp?'mit':'ohne','Eingabe'].join(' '),d=document.scrollingElement,g=$('#gl');
+      if(d.scrollHeight>innerHeight+1||g.scrollHeight>g.clientHeight+1||g.scrollWidth>g.clientWidth+1)f.push(w+': zu gross');
+      for(const e of[$('#pcs'),$('#game>.top'),$('#piPull')]){const r=e.getBoundingClientRect();if(r.top<top||r.bottom>innerHeight-bottom+8||r.left<left||r.right>innerWidth-right)f.push(w+': '+(e.id||'Leiste')+' liegt im Rand')}}}return f},insets));
+    A.deepEqual(F,[],width+'x'+height);await c.close()}))});
+
 test('Handy: jede Spielart passt ohne Scrollen auf den Bildschirm, mit und ohne Eingabe',async()=>{const U8=['Anna','Maximilian','Cem','Christopher','Eva','Sebastian','Gina','Alexander'].map((name,i)=>({id:'u'+i,name}));
-  await Promise.all([[360,560],[390,664],[667,331],[844,390]].map(async([width,height])=>{const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),F=[];p.on('pageerror',e=>F.push(e.message));
+  await Promise.all([[360,560],[375,547],[390,664],[667,331],[844,390]].map(async([width,height])=>{const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),F=[];p.on('pageerror',e=>F.push(e.message));
     await c.addInitScript(u=>{localStorage.setItem('oche.users',JSON.stringify(u));localStorage.setItem('oche.cfg',JSON.stringify({start:501,out:'double',legs:3,sets:0,fx:false,caller:'off',busse:false}))},U8);await p.goto(s.url);
     F.push(...await p.evaluate(()=>{const f=[];for(const inp of[true,false]){setInp(inp);for(const mode in MODES)if(mode!=='karriere')for(const[n,team]of[[2],[3],[4],[5],[6],[8],[4,true],[8,true]]){Object.assign(cfg,{mode,team:!!team,rounds:{shanghai:7,high:10},legs:3,sets:mode==='x01'?3:0,players:users.slice(0,n).map(u=>u.id)});newGame();show('game');
       for(let i=0;i<n*3+2;i++)addDart({n:[20,19,5,18][i%4],m:i%3?1:3});const w=[mode,n,team?'im Doppel':'',inp?'mit':'ohne','Eingabe'].join(' '),d=document.scrollingElement,g=$('#gl');
@@ -240,3 +250,27 @@ test('Handy: jede Chaos-Karte ist ganz lesbar und die Karriere passt ohne Scroll
 test('Eingabe ausblenden: bleibt nach dem Neuladen, fehlender Dart lässt sich nachtragen, ein Tipp holt sie zurück',async()=>{const p=await auf();await neu(p);await wurf(p,'T20');await p.click('#inpOff');A.ok(await p.isHidden('#kp'));
   await p.click('#turn [data-slot="1"]');await p.click('#emul [data-em="3"]');await p.click('#ekp [data-en="19"]');A.equal((await G(p)).P[0].rem,501-60-57);
   await p.click('#padUndo');A.equal((await G(p)).turn.length,1);await p.waitForTimeout(50);await p.reload();A.ok(await p.isHidden('#kp'));await p.click('#inpOn');A.ok(await p.isVisible('#kp'));await p.ende()});
+
+/* Pi-Kameras ohne Pi: Befehle mitschreiben, Treffer von Hand einspeisen */
+const piSpiel=async()=>{const p=await auf();await neu(p);await p.evaluate(()=>{piNet.st={dev:'x',seq:0};piNet.mine=true;piNet.on=true;piNet.kam={ok:3};piNet.send=()=>{};window.CMD=[];piNet.post=async(a,b)=>{if(a==='cmd')CMD.push(b);return{}};
+    let cs=piNet.ack=1;window.kam=(t,x)=>piNet.wurf({t,cs:++cs,...x})});return p};
+const kam=(p,t,x)=>p.evaluate(([t,x])=>kam(t,x),[t,x]),cmds=p=>p.evaluate(()=>CMD.splice(0).map(c=>[c.cmd,c.k,c.n,c.id].join()));
+
+test('Pi-Kameras: nach Rückgängig 5 Sekunden Pause, gezogene Darts füllen nicht mit Fehlwürfen auf',async()=>{const p=await piSpiel();
+  await kam(p,'dart',{n:20,m:1,id:'a'});await kam(p,'dart',{n:3,m:1,id:'b'});await p.click('#kpUndo');A.deepEqual(await cmds(p),['undo,1,5,b']);
+  await kam(p,'dart',{n:7,m:1,id:'c'});A.equal((await G(p)).turn.length,1,'Treffer während der Pause zählt nicht');A.match((await cmds(p))[0],/^undo,1,[1-5],c$/);
+  await p.evaluate(()=>{piNet.sperr=0});await kam(p,'pulled',{n:1});let g=await G(p);A.equal(g.cur,0);A.equal(g.turn.length,1);
+  await wurf(p,'T3');A.deepEqual(await cmds(p),['korr,,3,b'],'Korrektur kommt beim Lernen an');
+  await kam(p,'dart',{n:5,m:1,id:'d'});g=await G(p);A.equal(g.cur,1);A.equal(g.P[0].rem,501-20-9-5);
+  // Aufnahme von Hand fertig: Kameras zählen sofort wieder
+  await p.click('#kpUndo');await wurf(p,'S1');await kam(p,'dart',{n:19,m:3,id:'e'});g=await G(p);A.equal(g.cur,1);A.equal(g.turn.length,1);
+  // ohne Korrektur füllt das Ziehen wie bisher auf
+  await kam(p,'pulled',{n:1});A.equal((await G(p)).cur,0);await p.ende()});
+
+test('Pi-Kameras: Pause, solange das Korrekturfenster offen ist',async()=>{const p=await piSpiel();await kam(p,'dart',{n:20,m:1,id:'a'});await kam(p,'dart',{n:3,m:1,id:'b'});
+  await p.click('#turn [data-slot="0"]');A.deepEqual(await cmds(p),['pause,,60,']);await kam(p,'dart',{n:7,m:1,id:'c'});await kam(p,'pulled',{n:2});A.equal((await G(p)).turn.length,2);await cmds(p);
+  await p.click('#ekp [data-en="5"]');A.deepEqual(await cmds(p),['pause,,1,','korr,,5,a']);A.deepEqual((await G(p)).turn.map(d=>d.n),[5,3]);
+  await p.click('#turn [data-slot="0"]');await p.click('#modBox [data-act=close]');A.deepEqual(await cmds(p),['pause,,60,','pause,,1,']);await p.ende()});
+
+test('Schnelles Tippen zoomt am iPhone nicht: alle Tasten mit touch-action manipulation',async()=>{const p=await auf();await neu(p);
+  A.deepEqual(await p.evaluate(()=>[...new Set([...document.querySelectorAll('body,#game *')].filter(e=>e.tagName!=='CANVAS').map(e=>getComputedStyle(e).touchAction))]),['manipulation']);await p.ende()});

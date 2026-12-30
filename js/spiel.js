@@ -52,7 +52,7 @@ function snap(){hist.push(JSON.stringify(G));if(hist.length>200)hist.shift()}
 function lastDart(g){if(g.turn.length)return g.turn[g.turn.length-1];let best=null;for(const p of g.P)if(p.last&&p.last.darts.length&&(!best||p.last.t>best.t))best={d:p.last.darts[p.last.darts.length-1],t:p.last.t||0};return best&&best.d}
 function undo(){if(!hist.length)return;const removed=lastDart(G);if(G.over)lauf.zurueck();G=JSON.parse(hist.pop());
   if(removed&&removed.src==='cam'&&removed.raw)learn.pending={raw:removed.raw,cur:G.cur,len:G.turn.length,t:Date.now()};else learn.pending=null;
-  G.hold=null;closeMod();render();cam.afterUndo();if(!train.mute&&!(removed&&removed.src==='bot')){piNet.cmd('undo',{k:removed&&removed.src==='cam'?1:0,id:removed&&removed.pid||''});if(removed&&removed.pid)piNet.offen.push({id:removed.pid,gid:G.gid,cur:G.cur,len:G.turn.length})}}
+  G.hold=null;closeMod();render();cam.afterUndo();if(!train.mute&&!(removed&&removed.src==='bot')){piNet.zurueck(removed);if(removed&&removed.pid)piNet.offen.push({id:removed.pid,gid:G.gid,cur:G.cur,len:G.turn.length})}}
 // learning from corrections: how far the real tip lies along the dart axis from the detected one
 const learn={pending:null,
   get(){return store.get('learn',{along:0,n:0})},

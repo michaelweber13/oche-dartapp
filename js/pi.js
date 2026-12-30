@@ -2,11 +2,11 @@
 /* ---------- Raspberry Pi: gemeinsame Statistik, laufendes Spiel auf allen Geräten, Treffer der Pi-Kameras ----------
    Ohne Pi läuft die App genau wie vorher. Alles wird zuerst auf dem Gerät gespeichert und abgeglichen, sobald der Pi erreichbar ist. */
 const pinFeld=(id,t)=>`<label>${t}<input id="${id}" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>`;
-const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:null,mine:false,ack:0,busy:false,asked:{},offen:[],tv:/\/tv\/?$/.test(location.pathname),watch:false,
+const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:null,mine:false,ack:0,busy:false,asked:{},offen:[],sperr:0,zur:{n:0,t:0},tv:/\/tv\/?$/.test(location.pathname),watch:false,
   can(){return /^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|github\.io/.test(location.hostname)&&!!window.PiSync},
   name(){const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android-Handy':'Android-Tablet'):/Windows/.test(u)?'Windows-Laptop':/Mac/.test(u)?'Mac':'Browser'},
   save(){store.set('pi',this.st)},q(){return store.get('piq',[])},
-  async post(p,b){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch('/api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}},
+  async post(p,b){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch('/api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:c.signal});if(r.status===401)this.sperre();else if(r.ok)this.zu=false;if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}},
   /* --- Statistik --- */
   op(y,d){if(!this.st||this.tv||this.applying)return;const q=this.q();this.st.seq=(this.st.seq||0)+1;this.save();const w=y==='wipe'||y==='deluser'||y==='delgame'?{tok:this.tok}:{};this.tok=undefined;q.push({q:this.st.seq,y,...JSON.parse(JSON.stringify(d||{})),...w});store.set('piq',q);clearTimeout(this.ot);this.ot=setTimeout(()=>this.sync(),600);this.ui()},
   base(){store.set('piq',[]);const d=statsData();if(d.users.length||d.games.length)this.op('base',{d})},
@@ -33,12 +33,24 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
     if(!this.can())return;if(!this.st&&!this.tv){try{const r=await fetch('/api/info',{cache:'no-store'});const j=await r.json();if(j.app!=='oche-pi')return}catch(e){return}await this.first()}
     this.connect();this.sync()},
   connect(){if(this.es||!this.can()||(!this.st&&!this.tv))return;clearTimeout(this.ct);let es;try{es=new EventSource('/api/events?dev='+(this.tv||this.watch?'tv':this.st.dev))}catch(e){return}this.es=es;const on=(t,f)=>es.addEventListener(t,e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}f(d)});
-    on('hallo',d=>{this.on=true;if(this.st){this.st.pin=!!d.pin;this.save()}this.wait=2000;this.kam=d.kamera;this.setLive(d.live);if(!this.tv&&!this.watch){if(G&&!this.mine&&d.live&&d.live.gid===G.gid){if(d.live.dev!==this.st.dev){this.weg();this.ui();return}this.mine=true;this.gid=G.gid;this.ack=d.ev&&d.ev.length?d.ev[0].cs-1:d.cs}if(!this.mine&&!G)this.ack=d.cs;if(G&&this.mine)this.send();for(const e of d.ev||[])this.wurf(e);if(d.srv!==this.st.srv||d.rev!==this.st.rev||this.q().length)this.sync()}this.ui()});
+    on('hallo',d=>{this.on=true;this.zu=false;if(this.st){this.st.pin=!!d.pin;this.save()}this.wait=2000;this.kam=d.kamera;this.setLive(d.live);if(!this.tv&&!this.watch){if(G&&!this.mine&&d.live&&d.live.gid===G.gid){if(d.live.dev!==this.st.dev){this.weg();this.ui();return}this.mine=true;this.gid=G.gid;this.ack=d.ev&&d.ev.length?d.ev[0].cs-1:d.cs}if(!this.mine&&!G)this.ack=d.cs;if(G&&this.mine)this.send();for(const e of d.ev||[])this.wurf(e);if(d.srv!==this.st.srv||d.rev!==this.st.rev||this.q().length)this.sync()}this.ui()});
     on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.tv&&tv.modus==='pause')tv.holen();if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.ui()});on('wurf',d=>this.wurf(d));
     on('taken',()=>{if(this.mine)this.weg();this.ui()});
-    es.onerror=()=>{es.close();if(this.es===es)this.es=null;this.on=false;this.ui();clearTimeout(this.ct);this.ct=setTimeout(()=>{if(document.visibilityState==='visible'||this.tv)this.connect()},this.wait);this.wait=Math.min(this.tv||this.mine?5000:60000,this.wait*1.6)}},
+    es.onerror=()=>{es.close();if(this.es===es)this.es=null;this.on=false;this.ui();this.zuPruefen();clearTimeout(this.ct);this.ct=setTimeout(()=>{if(document.visibilityState==='visible'||this.tv)this.connect()},this.wait);this.wait=Math.min(this.tv||this.mine?5000:60000,this.wait*1.6)}},
   weg(){this.mine=false;clearTimeout(botT);botT=null;G=null;hist=[];lauf.jetzt();lauf.fertig();closeMod();renderHome();show('home')}, // ein anderes Gerät zählt jetzt
   wakeUp(){this.wait=2000;if(!this.st&&!this.tv){this.start();return}if(!this.es)this.connect();if(this.q().length||this.late)this.sync()},
+  /* --- Passwort des Pi: angemeldet wird auf der Seite /anmelden, die der Pi ausliefert --- */
+  sperre(){if(this.tv){location.reload();return}this.zu=true;this.on=false;this.ui()},
+  async zuPruefen(){try{const j=await(await fetch('/api/info',{cache:'no-store'})).json();if(j.app==='oche-pi'&&j.frei===false)this.sperre()}catch(e){}},
+  pwFeld:(id,t,a)=>`<label>${t}<input id="${id}" type="password" maxlength="100" autocomplete="${a}"></label>`,
+  pwWeg(){if(this.on)return false;note(this.zu?'Dieses Gerät ist nicht mehr am Pi angemeldet. <a href="/anmelden">Jetzt anmelden</a>':'Das geht nur mit Verbindung zum Pi.','Pi nicht erreichbar');return true},
+  freiMenu(){if(this.pwWeg())return;
+    modal(`<h3>Gerät freigeben</h3><p>Am Fernseher oder am Handy eines Gastes die Adresse des Pi öffnen. Dort steht ein Code mit vier Ziffern.</p><form id="pinF"><label>Code<input id="pinA" inputmode="numeric" maxlength="4" autocomplete="off"></label><p id="pinM" role="alert" style="color:#ff8080;min-height:24px;margin:4px 0"></p><div class="row"><button class="pri" type="submit" data-act="freiOk">Freigeben</button><button type="button" data-act="close">Abbrechen</button></div></form>`);$('#pinA').focus()},
+  async freiOk(){const m=$('#pinM');try{const r=await this.post('freigeben',{code:$('#pinA').value.trim()});if(!r.ok){m.textContent=r.fehler;$('#pinA').select();return}note(`Angemeldet: ${esc(r.name||'Gerät')}. Die Anzeige dort wechselt gleich von selbst.`,'Freigegeben')}catch(e){m.textContent='Der Pi antwortet nicht.'}},
+  pwMenu(){if(this.pwWeg())return;
+    modal(`<h3>Pi-Passwort ändern</h3><p>Alle anderen Geräte müssen sich danach neu anmelden, auch der Fernseher und die Sicherung auf dem Laptop.</p><form id="pinF">${this.pwFeld('pinA','Bisheriges Passwort','current-password')}${this.pwFeld('pinN','Neues Passwort (mindestens 6 Zeichen)','new-password')}${this.pwFeld('pinW','Neues Passwort wiederholen','new-password')}<p id="pinM" role="alert" style="color:#ff8080;min-height:24px;margin:4px 0"></p><div class="row"><button class="pri" type="submit" data-act="pwOk">Speichern</button><button type="button" data-act="close">Abbrechen</button></div></form>`);$('#pinA').focus()},
+  async pwOk(){const m=$('#pinM'),n=$('#pinN').value;if(n.length<6){m.textContent='Das Passwort braucht mindestens 6 Zeichen.';return}if(n!==$('#pinW').value){m.textContent='Die beiden neuen Passwörter sind verschieden.';return}
+    try{const r=await this.post('passwort',{alt:$('#pinA').value,neu:n,name:this.name()});if(!r.ok){m.textContent=r.fehler;return}note('Das neue Passwort gilt ab sofort. Die anderen Geräte müssen sich neu anmelden.','Gespeichert')}catch(e){m.textContent='Der Pi antwortet nicht.'}},
   /* --- PIN fürs Löschen und Ersetzen --- */
   gesperrt(b){if(!this.st||!this.st.pin||this.tok)return false;this.pinFuer={...b.dataset};
     if(!this.on){note('Die Statistik ist mit einer PIN geschützt. Löschen und Ersetzen geht nur mit Verbindung zum Pi.','Pi nicht erreichbar');return true}
@@ -70,20 +82,30 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   /* --- Pi-Kameras --- */
   cam(){return this.on&&!!this.kam&&this.kam.ok>0&&!(G&&this.asked[G.gid]==='nein')&&!cam.live},
   wurf(e){if(this.tv||this.watch||!this.mine||!(e.cs>this.ack))return;this.ack=e.cs;if(!G||cam.live)return;
-    if(e.t==='dart'){if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id})}
-    else if(e.t==='pulled'&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){for(let k=3-G.turn.length;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}}
+    if(e.t==='dart'){if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;
+      const s=this.sperr-Date.now();if(s>0){this.cmd('undo',{k:1,id:e.id,n:Math.ceil(s/1000)});return} // kam noch während der Korrektur an
+      addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id})}
+    else if(e.t==='pulled'&&!this.korrigiert()&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){for(let k=3-G.turn.length;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}}
     this.send()},
-  cmd(c,x){if(!this.mine||!this.st||cam.live)return;this.post('cmd',{dev:this.st.dev,cmd:c,ack:this.ack,...x}).catch(()=>{})},
+  cmd(c,x){if(c==='ended')this.sperr=0;if(!this.mine||!this.st||cam.live)return;this.post('cmd',{dev:this.st.dev,cmd:c,ack:this.ack,...x}).catch(()=>{})},
+  /* Während einer Korrektur zählen die Kameras nicht mit: 5 s nach „Rückgängig“ und solange das Korrekturfenster offen ist.
+     Danach nehmen sie die Scheibe so, wie sie dann aussieht. Ist die Aufnahme vorher komplett, geht es sofort weiter. */
+  pause(s){this.sperr=Date.now()+s*1000;this.cmd('pause',{n:s})},
+  zurueck(d){const s=5;this.sperr=Date.now()+s*1000;this.zur={n:this.zur.n+1,t:Date.now()};this.cmd('undo',{k:d&&d.src==='cam'?1:0,id:d&&d.pid||'',n:s})},
+  // zurückgenommene Darts noch nicht neu eingegeben: gezogene Darts füllen die Aufnahme dann nicht mit Fehlwürfen auf
+  korrigiert(){const z=this.zur;if(Date.now()-z.t>20000)z.n=0;return z.n>0||Date.now()<this.sperr},
+  fenster(auf){if(auf){this.korrF=true;this.pause(60)}else if(this.korrF){this.korrF=false;this.pause(1)}},
   // Korrekturen melden, damit die Pi-Kameras daraus lernen
   korr(id,n,m){if(!n&&tgMode())n=-1;if(id||n>0)this.cmd('korr',{id:id||'',n,m:m||1})},
-  lern(d){if(train.mute||!this.mine)return;if(d.src==='cam'){this.offen=[];return}
+  lern(d){if(train.mute||!this.mine)return;if(this.zur.n)this.zur={n:this.zur.n-1,t:Date.now()};if(d.src==='cam'){this.offen=[];return}
     const i=this.offen.findIndex(o=>o.gid===G.gid&&o.cur===G.cur&&o.len===G.turn.length),o=i<0?null:this.offen.splice(i,1)[0];if(o){d.pid=o.id;this.korr(o.id,d.n,d.m)}else if(d.n&&!G.bo&&this.cam())this.korr('',d.n,d.m)},
   /* --- Anzeige --- */
   ui(){const n=this.st&&!this.tv?this.q().length:0,k=this.kam,ks=!k?'':k.ok?`${k.ok} Kamera${k.ok===1?'':'s'} bereit`:k.cams&&k.cams.length?(k.cams.some(c=>c.scheibe&&!c.bestaetigt)?'Kameras: in den Einstellungen einrichten und die 20 antippen':'Kameras noch nicht bereit'):'keine Kamera';
-    const e=$('#piSt');if(e){e.classList.toggle('hide',!this.st);e.innerHTML=this.on?`<b style="color:var(--green)">●</b> Pi verbunden · ${ks}${n?' · gleicht ab …':' · Statistik aktuell'}`:`<b class="mute">○</b> Pi nicht erreichbar. Alles läuft weiter${n?` und wird später abgeglichen (${n} offen)`:''}.`}
-    const s=$('#piCam');if(s){const v=!!(G&&this.mine&&this.cam());s.classList.toggle('hide',!v);$('#piPull').classList.toggle('hide',!v);if(v)s.textContent='📷 '+(k.msg||ks)}
+    const e=$('#piSt');if(e){e.classList.toggle('hide',!this.st);e.innerHTML=this.on?`<b style="color:var(--green)">●</b> Pi verbunden · ${ks}${n?' · gleicht ab …':' · Statistik aktuell'}`:this.zu?`<b class="red">●</b> Dieses Gerät ist nicht am Pi angemeldet. <a href="/anmelden">Anmelden</a>`:`<b class="mute">○</b> Pi nicht erreichbar. Alles läuft weiter${n?` und wird später abgeglichen (${n} offen)`:''}.`}
+    const s=$('#piCam');if(s){const v=!!(G&&this.mine&&this.cam());s.classList.toggle('hide',!v);const neu=$('#piPull').classList.contains('hide')===v;$('#piPull').classList.toggle('hide',!v);if(neu)fit(true);if(v)s.textContent='📷 '+(k.msg||ks)}
     const b=$('#piLive');if(b){const l=this.live,g=l&&l.m&&l.m.G,ok=g&&!g.over&&!G&&!this.tv&&!this.watch;b.classList.toggle('hide',!ok);if(ok)b.innerHTML=`<div style="flex:1 1 160px"><b class="red">● LIVE</b> ${g.P.map(p=>esc(p.name)).join(' – ')}<br><small class="mute">${this.st&&l.dev===this.st.dev?'Dein laufendes Spiel':'gestartet auf: '+esc(l.name||'')}</small></div>${this.st&&l.dev===this.st.dev?'':'<button id="piLook">Zuschauen</button>'}<button class="pri" id="piTake">Hier weiterspielen</button>`}
     const sp=$('#statsPin');if(sp){sp.classList.toggle('hide',!this.st||!this.on);sp.textContent=this.st&&this.st.pin?'🔒 PIN ändern':'🔓 PIN festlegen'}
     $$('.piOnly').forEach(x=>x.classList.toggle('hide',!this.st))}};
 
+$('#piFrei').onclick=()=>piNet.freiMenu();$('#piPw').onclick=()=>piNet.pwMenu();
 $('#piLive').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='piTake'?piNet.take():piNet.look()});$('#piExit').onclick=()=>{location.href='./'};$('#piPull').onclick=()=>piNet.cmd('pulled');

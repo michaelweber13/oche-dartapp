@@ -28,7 +28,7 @@ Die App braucht keinen Bauschritt. `index.html` lädt die Dateien aus `js/` der 
 | `fit()` in `js/anzeige.js` | Handy: wählt die Dichte (`data-d`), damit alles ohne Scrollen passt |
 | `js/lauf.js` | Laufendes Spiel sichern und fortsetzen |
 | `js/abzeichen.js`, `js/statistik.js` | Abzeichen und Statistik |
-| `js/pi.js` | Verbindung zum Raspberry Pi, ohne Pi ohne Wirkung |
+| `js/pi.js` | Verbindung zum Raspberry Pi samt Passwort und Gerätefreigabe, ohne Pi ohne Wirkung |
 | übrige | Anzeige, Eingabe, Turnier, Effekte, Geräteabgleich |
 
 Der App-Code ist für Web und Raspberry Pi derselbe: `bash pi-paket.sh <Ordner dart-pi>` kopiert ihn hinüber.

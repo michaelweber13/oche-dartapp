@@ -21,7 +21,7 @@ $('#turn').onclick=e=>{const sl=e.target.closest('[data-slot]');if(!sl||!G||link
   editIdx=neu?-1:i;editMul=1;
   modal(`<h3>${neu?`Dart ${G.turn.length+1} nachtragen`:`Dart ${i+1} korrigieren (jetzt: ${lbl(td[i])})`}</h3><div class="mul" id="emul"><button data-em="1" class="on">Single</button><button data-em="2" class="d">Double</button><button data-em="3" class="t">Triple</button></div>
     <div class="kp${G.cfg.mode==='cricket'?' crkp':''}" id="ekp">${G.cfg.mode==='cricket'?crKeys('data-en'):[...Array(20)].map((_,k)=>`<button data-en="${k+1}">${k+1}</button>`).join('')+'<button data-en="25">25</button><button data-en="50">Bull</button><button data-en="0" style="grid-column:span 3">Miss</button>'}</div>
-    <div class="row"><button data-act="close">Abbrechen</button></div>`)};
+    <div class="row"><button data-act="close">Abbrechen</button></div>`);piNet.fenster(true)};
 function replaceDart(i,nd){const hd=!G.turn.length&&G.hold?G.hold:null,cnt=(hd?hd.darts.length:G.turn.length)-i;if(cnt<=0)return;
   const cs0={st:cam.state,bl:cam.blobs.slice(),ref:cam.ref,em:cam.empty};let endd=false,korr=null;
   train.mute=true;try{const removed=[];for(let k=0;k<cnt;k++){removed.unshift(lastDart(G));undo()}
@@ -66,6 +66,7 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='close'&&G&&G.bo)G.bo=null;
   if(a==='bull'&&G){G.bo=null;const i=+b.dataset.i;G.starter=i;G.cur=i;G.msg=`${G.P[i].name} gewinnt das Bull-Off und beginnt`;closeMod();render()}
   if(['wipe','deluser','delgame','impRepl'].includes(a)&&piNet.gesperrt(b))return;
+  if(a==='freiOk'){e.preventDefault();piNet.freiOk();return}if(a==='pwOk'){e.preventDefault();piNet.pwOk();return}
   if(a==='pinOk'){e.preventDefault();piNet.pinOk();return}if(a==='pinNeu'){e.preventDefault();piNet.pinNeu();return}if(a==='pinAus'){piNet.pinNeu(true);return}
   if(a==='impMerge')applyImport(true);
   if(a==='impRepl')applyImport(false);
@@ -82,7 +83,7 @@ $('#camScan').onclick=()=>cam.listCams(true);
 if(navigator.mediaDevices){navigator.mediaDevices.addEventListener?.('devicechange',()=>cam.listCams());cam.listCams()}
 $('#camSel').onchange=async e=>{store.set('camId',e.target.value);if(cam.live){cam.stopLive();await cam.startLive()}};
 // phone = Handy hoch oder quer, quer = Handy im Querformat
-const lay=()=>{const c=document.body.classList,q=innerHeight<=500&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches;c.toggle('wide',innerWidth>=1000&&!q);c.toggle('phone',innerWidth<=640||q);c.toggle('quer',q);fit(true)};window.addEventListener('resize',lay);lay();
+const lay=()=>{document.documentElement.style.setProperty('--vh',innerHeight+'px');const c=document.body.classList,q=innerHeight<=500&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches;c.toggle('wide',innerWidth>=1000&&!q);c.toggle('phone',innerWidth<=640||q);c.toggle('quer',q);fit(true)};window.addEventListener('resize',lay);window.addEventListener('orientationchange',()=>setTimeout(lay,300));window.addEventListener('pageshow',lay);document.fonts&&document.fonts.ready.then(lay);lay();
 $('#camLive').onclick=()=>{cam.wasLive=false;cam.live?cam.stopLive():cam.startLive()};
 $('#photoBtn').onclick=()=>$('#photo').click();
 $('#photoBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#photo').click()}};
