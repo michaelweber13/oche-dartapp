@@ -32,13 +32,17 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   async start(){if(this.tv){document.body.classList.add('disp','pitv');link.role='display';link.disp=true;this.tvIdle()}
     if(!this.can())return;if(!this.st&&!this.tv){try{const r=await fetch('/api/info',{cache:'no-store'});const j=await r.json();if(j.app!=='oche-pi')return}catch(e){return}await this.first()}
     this.connect();this.sync()},
-  connect(){if(this.es||!this.can()||(!this.st&&!this.tv))return;clearTimeout(this.ct);let es;try{es=new EventSource('/api/events?dev='+(this.tv||this.watch?'tv':this.st.dev))}catch(e){return}this.es=es;const on=(t,f)=>es.addEventListener(t,e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}f(d)});
-    on('hallo',d=>{this.on=true;this.zu=false;if(this.st){this.st.pin=!!d.pin;this.save()}this.wait=2000;this.kam=d.kamera;this.setLive(d.live);if(!this.tv&&!this.watch){if(G&&!this.mine&&d.live&&d.live.gid===G.gid){if(d.live.dev!==this.st.dev){this.weg();this.ui();return}this.mine=true;this.gid=G.gid;this.ack=d.ev&&d.ev.length?d.ev[0].cs-1:d.cs}if(!this.mine&&!G)this.ack=d.cs;if(G&&this.mine)this.send();for(const e of d.ev||[])this.wurf(e);if(d.srv!==this.st.srv||d.rev!==this.st.rev||this.q().length)this.sync()}this.ui()});
-    on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.tv&&tv.modus==='pause')tv.holen();if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.ui()});on('wurf',d=>this.wurf(d));
+  connect(){if(this.es||!this.can()||(!this.st&&!this.tv))return;clearTimeout(this.ct);let es;try{es=new EventSource('/api/events?dev='+(this.tv||this.watch?'tv':this.st.dev))}catch(e){return}this.es=es;this.puls=Date.now();const on=(t,f)=>es.addEventListener(t,e=>{if(this.es!==es)return;this.puls=Date.now();let d;try{d=JSON.parse(e.data)}catch(x){return}f(d)});
+    on('hallo',d=>{this.on=true;this.zu=false;this.pulst=!!d.puls;if(this.st){this.st.pin=!!d.pin;this.save()}this.wait=2000;this.kam=d.kamera;this.setLive(d.live);if(!this.tv&&!this.watch){if(G&&d.live&&d.live.gid===G.gid){if(d.live.dev!==this.st.dev){this.weg();this.ui();return}if(!this.mine){this.mine=true;this.gid=G.gid;this.ack=d.ev&&d.ev.length?d.ev[0].cs-1:d.cs}}if(!this.mine&&!G)this.ack=d.cs;if(G&&(this.mine||!G.over))this.send();for(const e of d.ev||[])this.wurf(e);if(d.srv!==this.st.srv||d.rev!==this.st.rev||this.q().length)this.sync()}this.ui()});
+    on('puls',()=>{});on('pin',d=>{if(this.st){this.st.pin=!!d.pin;this.save();this.ui()}});on('rev',d=>{if(this.tv&&tv.modus==='pause')tv.holen();if(this.st&&!this.tv&&!this.watch&&d.rev!==this.st.rev)this.sync()});on('live',d=>this.setLive(d));on('kamera',d=>{this.kam=d;this.ui()});on('wurf',d=>this.wurf(d));
     on('taken',()=>{if(this.mine)this.weg();this.ui()});
-    es.onerror=()=>{es.close();if(this.es===es)this.es=null;this.on=false;this.ui();this.zuPruefen();clearTimeout(this.ct);this.ct=setTimeout(()=>{if(document.visibilityState==='visible'||this.tv)this.connect()},this.wait);this.wait=Math.min(this.tv||this.mine?5000:60000,this.wait*1.6)}},
+    es.onerror=()=>{es.close();if(this.es!==es)return;this.es=null;this.on=false;this.ui();this.zuPruefen();clearTimeout(this.ct);this.ct=setTimeout(()=>{if(document.visibilityState==='visible'||this.tv)this.connect()},this.wait);this.wait=Math.min(this.tv||this.mine?5000:60000,this.wait*1.6)}},
+  /* Das iPhone kappt die Leitung im Hintergrund, ohne einen Fehler zu melden: das Spiel geht dann zum Pi, aber kein Treffer kommt zurück.
+     Darum nach jedem Zurückkommen neu verbinden, und immer, wenn der regelmässige Puls des Pi ausbleibt. Verpasste Treffer schickt der Pi nach. */
+  neu(){if(this.es){this.es.close();this.es=null}this.connect()},
+  wache(){if(this.es&&this.pulst&&Date.now()-this.puls>11000&&(document.visibilityState==='visible'||this.tv)){this.on=false;this.ui();this.neu()}},
   weg(){this.mine=false;clearTimeout(botT);botT=null;G=null;hist=[];lauf.jetzt();lauf.fertig();closeMod();renderHome();show('home')}, // ein anderes Gerät zählt jetzt
-  wakeUp(){this.wait=2000;if(!this.st&&!this.tv){this.start();return}if(!this.es)this.connect();if(this.q().length||this.late)this.sync()},
+  wakeUp(){this.wait=2000;if(!this.st&&!this.tv){this.start();return}if(this.tv){if(!this.es)this.connect()}else this.neu();if(this.q().length||this.late)this.sync()},
   /* --- Passwort des Pi: angemeldet wird auf der Seite /anmelden, die der Pi ausliefert --- */
   sperre(){if(this.tv){location.reload();return}this.zu=true;this.on=false;this.ui()},
   async zuPruefen(){try{const j=await(await fetch('/api/info',{cache:'no-store'})).json();if(j.app==='oche-pi'&&j.frei===false)this.sperre()}catch(e){}},
@@ -70,9 +74,9 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
       if(!G&&!m.tour){this.mine=false;await this.post('live',{dev:this.st.dev,end:true})}
       else{const gid=G?G.gid:'tour',r=await this.post('live',{dev:this.st.dev,name:this.name(),gid,run,ack:this.ack,m,h:hist.slice(-3),force:!!(G&&this.asked[gid]==='ja')});
         if(r.host){if(this.gid!==gid){this.gid=gid;this.ack=Math.max(this.ack,r.ack||0)}this.mine=true}
-        else if(G&&G.gid===gid){if(this.mine&&this.gid===gid){this.mine=false;this.asked[gid]='nein'}else if(!this.asked[gid]){this.asked[gid]='offen';modal(`<h3>Auf dem Pi läuft schon ein Spiel</h3><p>Gerät: ${esc(r.who||'anderes Gerät')}. Sollen Kameras und Fernseher zu diesem neuen Spiel wechseln?</p><div class="row"><button class="pri" data-act="piForce">Ja, wechseln</button><button data-act="piLocal">Nein, nur hier spielen</button></div>`)}}}
+        else if(G&&G.gid===gid){if(this.mine&&this.gid===gid){this.mine=false;this.asked[gid]='nein'}else if($('#mod').classList.contains('hide')){modal(`<h3>Auf dem Pi läuft schon ein Spiel</h3><p>Gerät: ${esc(r.who||'anderes Gerät')}. Sollen Kameras und Fernseher zu diesem neuen Spiel wechseln?</p><div class="row"><button class="pri" data-act="piForce">Ja, wechseln</button><button data-act="piLocal">Nein, nur hier spielen</button></div>`)}}}
       this.on=true}
-    catch(e){}finally{this.sending=false}
+    catch(e){clearTimeout(this.nt);this.nt=setTimeout(()=>{if(G&&!G.over&&!this.zu)this.send()},2000)}finally{this.sending=false}
     if(this.dirty)setTimeout(()=>this.send(),40);this.ui()},
   setLive(d){this.live=d;if(d&&d.m)document.body.classList.remove('piidle');if(this.tv||this.watch){if(d&&d.m)link.msg(JSON.stringify(d.m));else{link.msg('{"t":"s","G":null}');this.tvIdle();if(this.watch)location.href='./'}}this.ui()},
   tvIdle(){show('game');document.body.classList.add('piidle');$('#gTitle').textContent='Bereit für ein Spiel';$('#gSub').textContent='Spiel am Handy oder Laptop starten, hier erscheint es von selbst.';if(this.tv){tv.leer();tv.holen()}},

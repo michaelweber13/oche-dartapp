@@ -119,5 +119,5 @@ document.addEventListener('keydown',e=>{if($('#game').classList.contains('hide')
 
 try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-lauf.start();piNet.start();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')piNet.wakeUp()});window.addEventListener('online',()=>piNet.wakeUp());setInterval(()=>{if(document.visibilityState==='visible'&&piNet.st&&(piNet.late&&!(G&&!G.over)||(piNet.on&&piNet.q().length)))piNet.sync()},15000);
+lauf.start();piNet.start();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')piNet.wakeUp()});window.addEventListener('online',()=>piNet.wakeUp());setInterval(()=>piNet.wache(),2000);setInterval(()=>{if(document.visibilityState==='visible'&&piNet.st&&(piNet.late&&!(G&&!G.over)||(piNet.on&&piNet.q().length)))piNet.sync()},15000);
 window.OCHE={get cfg(){return cfg},get G(){return G},newGame,addDart}; // für die automatischen Tests
