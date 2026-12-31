@@ -84,6 +84,8 @@ function syncMerge(d){let txt=JSON.stringify(d);const mine=new Map(users.filter(
   d=JSON.parse(txt);
   // auf einem der beiden Geräte gelöschte Spiele bleiben gelöscht
   const gd=store.get('gdel',{}),rd=Object.entries(d.gdel||{});for(const[k,t]of Object.entries(gd))delGame(d,k,t);if(!piNet.st){const S=delState();for(const[k,t]of rd)delGame(S,k,t);if(rd.length)delSave(S);if(d.heat0>store.get('heat0',0))heatLeer(d.heat0)}
+  // genauso gelöschte Bussen
+  const bd=Object.entries((d.kasse||{}).del||{});for(const[k,t]of Object.entries(kasseGet().del||{}))PiSync.delBusse(d,k,t);if(!piNet.st&&bd.length){const S={kasse:kasseGet()};for(const[k,t]of bd)PiSync.delBusse(S,k,t);store.set('kasse',S.kasse)}
   const nU=(d.users||[]).filter(u=>!users.some(x=>x.id===u.id)).length,nG=gamesLog().length,nK=kasseGet();const k0=nK.b.length+nK.p.length;
   for(const u of d.users||[]){const me=users.find(x=>x.id===u.id);if(me&&!me.fav&&u.fav)me.fav=u.fav}
   impData=d;applyImport(true,true);const K=kasseGet();recC=null;
@@ -95,7 +97,7 @@ function statsImport(file){const fr=new FileReader();fr.onload=()=>{try{const d=
     catch(e){note('Das ist keine Statistik-Datei vom WG 169 Dartzähler.')}};fr.readAsText(file)}
 function applyImport(merge,still){const d=impData;if(!d)return;impData=null;const d0=JSON.parse(JSON.stringify(d));
   if(!merge)store.set('gdel',{});else if(!still){const D=store.get('gdel',{});for(const g of d.games||[])delete D[gkey(g)];store.set('gdel',D)} // bewusster Import holt gelöschte Spiele zurück
-  if(!merge){users=d.users;store.set('users',users);store.set('stats',d.stats||{});store.set('games',d.games||[]);store.set('hist',d.hist||[]);store.set('heat',d.heat||{});store.set('heat0',d.heat0||0);store.set('kasse',d.kasse||{b:[],p:[]});store.set('dbl',d.dbl||{})}
+  if(!merge){users=d.users;store.set('users',users);store.set('stats',d.stats||{});store.set('games',d.games||[]);store.set('hist',d.hist||[]);store.set('heat',d.heat||{});store.set('heat0',d.heat0||0);store.set('kasse',{b:(d.kasse||{}).b||[],p:(d.kasse||{}).p||[]});store.set('dbl',d.dbl||{})}
   else{const ids=new Set(users.map(u=>u.id));for(const u of d.users)if(!ids.has(u.id)){users.push(u);ids.add(u.id)}store.set('users',users);
     const L=gamesLog(),key=g=>g.t+'|'+g.mode,have=new Set(L.map(key));const add=(d.games||[]).filter(g=>!have.has(key(g)));store.set('games',[...L,...add].sort((a,b)=>b.t-a.t).slice(0,1500));
     const S=store.get('stats',{});for(const[k,v]of Object.entries(d.stats||{}))if(!S[k])S[k]=v;store.set('stats',S);
@@ -103,10 +105,12 @@ function applyImport(merge,still){const d=impData;if(!d)return;impData=null;cons
     // hier zurückgesetzt, dort nicht: nur Würfe aus neueren Spielen übernehmen
     if(h0>(d.heat0||0))PiSync.heatDazu(H,PiSync.heatNach({games:add,heat:d.heat},h0));else for(const[k,v]of Object.entries(d.heat||{})){if(!H[k])H[k]=v;else if(add.length){const h=H[k];for(const[s2,c]of Object.entries(v.s||{}))h.s[s2]=Math.max(h.s[s2]||0,c);h.n=Math.max(h.n,v.n||0)}}store.set('heat',H)}
   if(merge&&d.dbl){const D=store.get('dbl',{});for(const[k,v]of Object.entries(d.dbl))if(!D[k])D[k]=v;store.set('dbl',D)}
-  if(merge&&d.kasse){const K=kasseGet(),kb=new Set(K.b.map(x=>x.t+x.id)),kp=new Set(K.p.map(x=>x.t+x.id));K.b.push(...d.kasse.b.filter(x=>!kb.has(x.t+x.id)));K.p.push(...d.kasse.p.filter(x=>!kp.has(x.t+x.id)));store.set('kasse',K)}
+  if(merge&&d.kasse){const K=kasseGet();if(!still&&K.del)for(const x of d.kasse.b||[])delete K.del[PiSync.kkey(x)];const kb=new Set(K.b.map(x=>x.t+x.id)),kp=new Set(K.p.map(x=>x.t+x.id));K.b.push(...(d.kasse.b||[]).filter(x=>!kb.has(x.t+x.id)));K.p.push(...(d.kasse.p||[]).filter(x=>!kp.has(x.t+x.id)));store.set('kasse',K)}
   if(!merge)piNet.op('wipe');piNet.op('base',{d:d0,imp:true,still:!!still});
   if(!still){closeMod();renderStats();renderHome()}}
-$('#kaBox').addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const id=b.dataset.pay;
+$('#kaBox').addEventListener('click',e=>{if(e.target.closest('#kaMore')){kaN+=60;renderKasse();return}
+  const w=e.target.closest('[data-bdel]');if(w){const k=w.dataset.bdel,x=kasseGet().b.find(x=>PiSync.kkey(x)===k);if(x)ask(`<h3>Diese Busse löschen?</h3><p><b>${esc(uname(x.id))}</b>: ${esc(FL[x.k]||x.k)}, ${money(x.a)}<br>${when(x.t)}</p><p>Schon Bezahltes bleibt in der Kasse und zählt für die nächste Busse.</p>${piNet.st?'<p>Das gilt auch für den Pi und alle anderen Geräte.</p>':''}`,'Busse löschen','delbusse',`data-k="${esc(k)}"`);return}
+  const b=e.target.closest('[data-pay]');if(!b)return;const id=b.dataset.pay;
   ask(`<h3>${esc(uname(id))} bezahlt</h3><label>Betrag (${esc(fcfg().cur)})<input type="number" id="payAmt" min="0" step="0.5" value="${b.dataset.open}"></label>`,'In die Kasse','payOk',`data-id="${id}"`)});
 $('#kaBox').addEventListener('change',e=>{const t=e.target;if(!t.dataset.fine)return;cfg.fine={...fcfg(),v2:1,[t.dataset.fine]:t.dataset.fine==='cur'?(t.value.trim()||'CHF'):Math.max(0,+t.value||0)};saveCfg();renderKasse();$('#kaBox details').open=true});
 $('#statsExp').onclick=statsExport;$('#statsImp').onchange=e=>{const f=e.target.files[0];if(f)statsImport(f);e.target.value=''};

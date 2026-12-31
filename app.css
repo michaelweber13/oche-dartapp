@@ -384,7 +384,7 @@ table.st.gst td:first-child{text-align:left;white-space:nowrap}
 .gi .res.l{background:rgba(230,57,70,.18);color:#ff6b6b}
 .gi small{color:var(--mute)}
 .gi.gx{grid-template-columns:auto 1fr auto auto}
-.gi.gx button{min-width:44px;min-height:44px;padding:0}
+.gi.gx button,.gi.gk button{min-width:44px;min-height:44px;padding:0}
 @media(max-width:600px){
  .cmpr{grid-template-columns:52px 1fr 84px 1fr 52px;gap:6px;padding:6px 8px}
  .cmpr b{font-size:18px}
