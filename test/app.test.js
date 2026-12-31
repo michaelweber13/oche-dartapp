@@ -86,12 +86,31 @@ test('Bossfight: ohne Herzen gewinnt der Boss, auch allein',async()=>{const p=aw
 test('Kein Matchdart-Moment mehr, auch nicht mit altem Spielstand',async()=>{const p=await auf();await neu(p,{start:170,legs:1,md:true});await p.evaluate(()=>{OCHE.G.md=true});await wurf(p,'T20','T20');
   A.equal(await p.evaluate(()=>document.body.classList.contains('md')),false);A.doesNotMatch(await p.innerText('#gTitle'),/matchdart/i);A.equal(await p.locator('[data-cfg=md]').count(),0);await wurf(p,'D25');A.ok((await G(p)).over);await p.ende()});
 
-test('Blaulicht bei verfehlt: ohne eigene Wahl aus, eingeschaltet bleibt es an',async()=>{const p=await auf(),auf2=()=>p.locator('#busse.bmiss').count();
-  const fehl=()=>p.evaluate(()=>OCHE.addDart({n:0,m:1,src:'cam',bp:[200,0]}));
+test('Blaulicht bei verfehlt: ohne eigene Wahl aus, eingeschaltet bleibt es an',async()=>{const p=await auf(),t=await fernseher(p),an=async()=>+await t.isVisible('#busse.bmiss');
+  const fehl=async()=>{await p.evaluate(()=>OCHE.addDart({n:0,m:1,src:'cam',bp:[200,0]}));await t.neu();await t.waitForTimeout(300)};
   A.deepEqual(await p.$$eval('[data-cfg=missAlarm]',L=>L.map(e=>e.checked)),[false,false]);A.deepEqual(await p.$$eval('[data-cfg=busse]',L=>L.map(e=>e.checked)),[true,true]);
-  await neu(p);await fehl();await p.waitForTimeout(200);A.equal(await auf2(),0);
+  await neu(p);await t.neu();await fehl();A.equal(await an(),0);
   await p.evaluate(()=>{const e=document.querySelector('.sheet [data-cfg=missAlarm]');e.checked=true;e.onchange()});await p.reload();
-  A.deepEqual(await p.$$eval('[data-cfg=missAlarm]',L=>L.map(e=>e.checked)),[true,true]);await fehl();await p.waitForTimeout(200);A.equal(await auf2(),1);await p.ende()});
+  A.deepEqual(await p.$$eval('[data-cfg=missAlarm]',L=>L.map(e=>e.checked)),[true,true]);await fehl();A.equal(await an(),1);await t.ende();await p.ende()});
+
+test('Blaulicht erscheint nur auf Fernseher und zuschauenden Geräten, Sirene und Lampen bleiben am Spielgerät',async()=>{const p=await auf(),t=await fernseher(p),h=await fernseher(p,{width:390,height:800}),an=async x=>+await x.isVisible('#busse');
+  for(const x of[p,t,h])await x.evaluate(()=>{window.ton=[];siren=s=>ton.push('sirene');hue.police=s=>ton.push('hue')});
+  const alle=async()=>{await t.neu();await h.neu();await t.waitForTimeout(300)},wand={n:0,m:1,wall:true};
+  await neu(p);await alle();await p.evaluate(d=>OCHE.addDart(d),wand);await alle();
+  A.equal(await an(p),0,'nicht am Spielgerät');A.equal(await an(t),1,'Fernseher');A.equal(await an(h),1,'zuschauendes Handy');
+  A.match(await t.text('#busse .bsub'),/Anna hat die Wand getroffen · \+CHF 5\.00 in die Kasse/);
+  A.deepEqual(await p.evaluate(()=>ton),['sirene','hue']);A.deepEqual(await t.evaluate(()=>ton),[]);
+  // dieselbe Nachricht noch einmal löst nichts aus, auch nicht auf einem Gerät, das erst jetzt dazukommt
+  await t.click('#busse');await t.neu();await t.waitForTimeout(300);A.equal(await an(t),0,'nur einmal');
+  const s=await fernseher(p);await s.neu();await s.waitForTimeout(300);A.equal(await an(s),0,'später dazugekommen');await s.ende();
+  await p.evaluate(()=>OCHE.addDart({n:0,m:1,floor:true}));await alle();A.equal(await an(t),1);A.match(await t.text('#busse .bsub'),/Pfeil am Boden/);A.equal(await an(p),0);
+  // ausgeschaltet am Spielgerät heisst überall aus
+  await t.click('#busse');await p.evaluate(()=>{cfg.busse=false});await p.evaluate(d=>OCHE.addDart(d),wand);await alle();A.equal(await an(t),0);
+  await h.ende();await t.ende();await p.ende()});
+
+test('Blaulicht geht mit dem Wurf selbst hinaus, ein verpasstes kommt später nicht nach',async()=>{const p=await auf(),t=await fernseher(p);await neu(p);await t.neu();
+  const N=await p.evaluate(()=>{const N=[],o=link.send;link.send=()=>{N.push(JSON.parse(link.mkMsg()))};OCHE.addDart({n:0,m:1,wall:true});link.send=o;return N});A.ok(N.length&&N[0].al,'schon die erste Nachricht nach dem Wurf trägt den Alarm');
+  await wurf(p,...NIX,...NIX);await t.neu();await t.waitForTimeout(300);A.ok(await t.isHidden('#busse'));await t.ende();await p.ende()});
 
 /* Chaos: Karte festlegen, die Reihenfolge des Stapels steht in G.ch.D */
 const karte=(p,k,z=13,rest=[])=>p.evaluate(([k,z,rest])=>{const C=OCHE.G.ch;Object.assign(C,{k,z,left:KARTEN[k].v?2:1,info:'',p:0});C.D=[...rest.map(x=>[x,7]),...C.D];render()},[k,z,rest]);

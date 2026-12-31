@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="app.css?v=76">
+<link rel="stylesheet" href="app.css?v=77">
 </head>
 <body>
 <main class="wrap">
@@ -79,7 +79,7 @@
       <label class="sw"><span>Caller-Stimme</span><select id="callerSel"><option value="en">Englisch (natürliche Stimme)</option><option value="de">Deutsch (Gerätestimme)</option><option value="off">Aus</option></select></label>
       <label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" id="fxOn" data-cfg="fx"></label></div>
     <div class="panel"><h3>Bussen</h3>
-      <label class="sw"><span>Alarm bei Dart in der Wand</span><input type="checkbox" id="busseOn" data-cfg="busse"></label>
+      <label class="sw"><span>Alarm bei Dart in der Wand<small>Blaulicht nur auf Fernseher und zuschauenden Geräten</small></span><input type="checkbox" id="busseOn" data-cfg="busse"></label>
       <label class="sw"><span>Sirene<small>Ton beim Alarm</small></span><input type="checkbox" data-cfg="siren"></label>
       <label class="sw"><span>Blaulicht bei „Dartscheibe verfehlt“<small>Nur mit Kamera</small></span><input type="checkbox" id="missOn" data-cfg="missAlarm"></label>
       <label class="sw"><span>Auffangring um die Scheibe<small>Radius ab Bull. Pfeile im Ring zählen als „verfehlt“, erst ausserhalb gilt Wand.</small></span><select id="ringSel"><option value="25">25 cm</option><option value="28">28 cm</option><option value="30">30 cm</option><option value="32">32 cm</option><option value="35">35 cm</option><option value="38">38 cm</option><option value="40">40 cm</option><option value="45">45 cm</option></select></label></div>
@@ -96,11 +96,10 @@
       <small class="mute piOnly hide">Fernseher am Pi: Browser-Adresse des Pi mit /tv öffnen, dann erscheint das laufende Spiel von selbst.</small>
     </div>
   </div>
-  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v76</p>
+  <p class="mute" id="appVer" style="font-size:13px;text-align:center">Version v77</p>
 </section>
 
 <div id="hitFx" class="hide" role="dialog" aria-label="Treffer"></div>
-<div id="busse" class="hide" role="alert"><div class="bbox"><div class="bsir">🚨</div><div class="btxt">BUSSE!</div><div class="bsub"></div></div></div>
 <div id="celeb" class="hide" aria-live="polite"><canvas id="confetti"></canvas><div class="cbox"><div class="cico"></div><div class="cbig"></div><div class="csub"></div><div class="cinf"></div></div></div>
 <button id="piWarm" class="hide" title="Ausblenden"><span role="alert"><b>Pi zu warm: <span id="piWarmC"></span>.</b> Lüfter prüfen</span><i aria-hidden="true">✕</i></button>
 <section id="game" class="hide">
@@ -191,7 +190,7 @@
   <div><label class="sw" id="camRow"><span>Kamerabild anzeigen<small>Die Kamera zählt auch ohne Bild weiter</small></span><input type="checkbox" id="camToggle"></label>
   <label class="sw"><span>Eingabe anzeigen<small>Aus: grössere Anzeige, wenn die Kameras zählen</small></span><input type="checkbox" data-cfg="inp"></label>
   <label class="sw"><span>Animationen<small>Treffer, 120+ und Sieg</small></span><input type="checkbox" data-cfg="fx"></label>
-  <label class="sw"><span>Alarm bei Dart in der Wand</span><input type="checkbox" data-cfg="busse"></label>
+  <label class="sw"><span>Alarm bei Dart in der Wand<small>Blaulicht nur auf Fernseher und zuschauenden Geräten</small></span><input type="checkbox" data-cfg="busse"></label>
   <label class="sw"><span>Sirene<small>Ton beim Alarm</small></span><input type="checkbox" data-cfg="siren"></label>
   <label class="sw"><span>Blaulicht bei „verfehlt“<small>Nur mit Kamera</small></span><input type="checkbox" data-cfg="missAlarm"></label>
   <label class="sw" id="playHue"><span>Hue-Lampen beim Alarm</span><input type="checkbox" data-cfg="hueOn"></label></div>
@@ -228,32 +227,34 @@
 </section>
 
 </main>
+<!-- ausserhalb von main, weil die Fernseher-Bühne main ausblendet -->
+<div id="busse" class="hide" role="alert"><div class="bbox"><div class="bsir">🚨</div><div class="btxt">BUSSE!</div><div class="bsub"></div></div></div>
 <div class="mod hide" id="mod"><div class="box" id="modBox"></div></div>
 <video id="vid" playsinline muted class="hide"></video><button id="piExit">✕ Zuschauen beenden</button>
 
-<script src="lib/qrcode.js?v=76"></script>
-<script src="lib/jsQR.js?v=76"></script>
-<script src="lib/pisync.js?v=76"></script>
-<script src="js/basis.js?v=76"></script>
-<script src="js/spiel.js?v=76"></script>
-<script src="js/boss.js?v=76"></script>
-<script src="js/chaos.js?v=76"></script>
-<script src="js/karriere.js?v=76"></script>
-<script src="js/fernseher.js?v=76"></script>
-<script src="js/anzeige.js?v=76"></script>
-<script src="js/statistik.js?v=76"></script>
-<script src="js/bilderkennung.js?v=76"></script>
-<script src="js/kamera.js?v=76"></script>
-<script src="js/verbindung.js?v=76"></script>
-<script src="js/lauf.js?v=76"></script>
-<script src="js/abzeichen.js?v=76"></script>
-<script src="js/start.js?v=76"></script>
-<script src="js/turnier.js?v=76"></script>
-<script src="js/pi.js?v=76"></script>
-<script src="js/daten.js?v=76"></script>
-<script src="js/eingabe.js?v=76"></script>
-<script src="js/wach.js?v=76"></script>
-<script src="js/effekte.js?v=76"></script>
-<script src="js/bedienung.js?v=76"></script>
+<script src="lib/qrcode.js?v=77"></script>
+<script src="lib/jsQR.js?v=77"></script>
+<script src="lib/pisync.js?v=77"></script>
+<script src="js/basis.js?v=77"></script>
+<script src="js/spiel.js?v=77"></script>
+<script src="js/boss.js?v=77"></script>
+<script src="js/chaos.js?v=77"></script>
+<script src="js/karriere.js?v=77"></script>
+<script src="js/fernseher.js?v=77"></script>
+<script src="js/anzeige.js?v=77"></script>
+<script src="js/statistik.js?v=77"></script>
+<script src="js/bilderkennung.js?v=77"></script>
+<script src="js/kamera.js?v=77"></script>
+<script src="js/verbindung.js?v=77"></script>
+<script src="js/lauf.js?v=77"></script>
+<script src="js/abzeichen.js?v=77"></script>
+<script src="js/start.js?v=77"></script>
+<script src="js/turnier.js?v=77"></script>
+<script src="js/pi.js?v=77"></script>
+<script src="js/daten.js?v=77"></script>
+<script src="js/eingabe.js?v=77"></script>
+<script src="js/wach.js?v=77"></script>
+<script src="js/effekte.js?v=77"></script>
+<script src="js/bedienung.js?v=77"></script>
 </body>
 </html>
