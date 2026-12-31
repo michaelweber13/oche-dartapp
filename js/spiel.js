@@ -196,18 +196,26 @@ function endLeg(w,recorded){
 function isDecider(){if(G.P.length!==2)return false;const L=+G.cfg.legs,S=+G.cfg.sets;
   if(S>0)return G.P.every(o=>(o.sets||0)===S-1&&(o.sl||0)===L-1);return L>1&&G.P.every(o=>o.legs===L-1)}
 setInterval(()=>{if(!G||!G.boWait)return;if(G.legOver!=null||G.P.some(o=>o.legD)){G.boWait=false;return}if(cam.live&&cam.Hi&&document.body.classList.contains('nocam')&&$('#mod').classList.contains('hide')){G.boWait=false;bullOff(false)}},500);
-function bullOff(dec){if(!G)return;const auto=(cam.live&&!!cam.Hi)||(piNet.mine&&piNet.cam());if(auto)piNet.cmd('max',{n:G.P.length});G.bo={dec,k:0,r:[],auto};boShow();if(auto)boBots();lauf.merken()}
+function bullOff(dec){if(!G)return;const auto=(cam.live&&!!cam.Hi)||(piNet.mine&&piNet.cam());if(auto)piNet.cmd('max',{n:G.P.length});G.bo={dec,k:0,r:[],ord:[],auto};boShow();if(auto)boBots();lauf.merken()}
+/* Ergebnis des Bull-Offs: ord = Plätze vom nächsten zum weitesten. Die ganze Wurfreihenfolge richtet sich danach, auch in den nächsten Legs.
+   Im Entscheidungs-Leg (immer zu zweit) wechselt nur der Anwurf, damit die beiden auf der Anzeige nicht mitten im Match die Seite tauschen. */
+function boOrdnen(ord,mm){const dec=G.bo&&G.bo.dec;G.bo=null;if(!dec){G.P=ord.map(i=>G.P[i]);ord=ord.map((_,i)=>i)}G.starter=G.cur=ord[0];
+  G.msg=`${G.P[ord[0]].name} gewinnt das Bull-Off${mm!=null?` (${mm.toFixed(1)} mm)`:''} und beginnt`+(G.P.length>2?`. Reihenfolge: ${ord.map(i=>G.P[i].name).join(', ')}`:'');render();return ord[0]}
+// von Hand: der Reihe nach antippen, nochmal antippen nimmt zurück. Der Letzte ergibt sich von selbst
+function boTipp(i){const b=G&&G.bo;if(!b)return;const o=b.ord=b.ord||[];if(o.includes(i))o.splice(o.indexOf(i),1);else o.push(i);
+  if(o.length<G.P.length-1)return boShow();const rest=G.P.map((_,k)=>k).filter(k=>!o.includes(k));boOrdnen([...o,...rest]);closeMod()}
 function boShow(res){const b=G&&G.bo;if(!b&&!res)return;const dec=b?b.dec:res.dec,P=G.P,r=res?res.r:b.r,k=res?P.length:b.k,mm=x=>x>=900?'daneben':x.toFixed(1)+' mm';
   const rows=P.map((o,i)=>{const x=r.find(q=>q.i===i);return `<div class="bor ${res&&res.w===i?'win':''} ${!res&&i===k?'now':''}"><span>${i+1}. ${esc(o.name)}</span><b>${x?mm(x.dist):i===k&&!res?'wirft …':'–'}</b></div>`}).join('');
-  modal(`<h2>${dec?'🔥 Entscheidungs-Leg!':'🎯 Bull-Off'}</h2><p>${dec?'Sudden Death: Das nächste Leg entscheidet das Match. ':''}${res?`<b>${esc(P[res.w].name)}</b> ist am nächsten am Bull und beginnt.`:b.auto?`Werft nacheinander je einen Dart aufs Bull, <b>${esc(P[k].name)}</b> zuerst. Die Kamera misst den Abstand zur Mitte. Pfeile erst ziehen, wenn alle geworfen haben.`:'Jeder wirft einen Dart aufs Bull. Wer näher dran ist, beginnt. Die Kamera ist aus, darum hier von Hand wählen.'}</p>
+  modal(`<h2>${dec?'🔥 Entscheidungs-Leg!':'🎯 Bull-Off'}</h2><p>${dec?'Sudden Death: Das nächste Leg entscheidet das Match. ':''}${res?`<b>${esc(P[res.w].name)}</b> ist am nächsten am Bull und beginnt.${P.length>2?' Danach geht es in dieser Reihenfolge weiter.':''}`:b.auto?`Werft nacheinander je einen Dart aufs Bull, <b>${esc(P[k].name)}</b> zuerst. Die Kamera misst den Abstand zur Mitte. Pfeile erst ziehen, wenn alle geworfen haben.`:P.length>2?'Jeder wirft einen Dart aufs Bull. Die Kamera ist aus, darum hier der Reihe nach antippen: zuerst wer am nächsten dran ist, dann der Zweitnächste und so weiter. Nochmal antippen nimmt zurück.':'Jeder wirft einen Dart aufs Bull. Wer näher dran ist, beginnt. Die Kamera ist aus, darum hier von Hand wählen.'}</p>
   ${b&&b.auto||res?`<div class="bol">${rows}</div>`:''}
-  ${res?'':`<div class="row">${G.P.map((o,i)=>`<button class="${b.auto?'':'pri'}" data-act="bull" data-i="${i}">${esc(o.name)} war näher</button>`).join('')}<button data-act="close">Überspringen</button></div>`}`)}
+  ${res?'':`<div class="row">${G.P.map((o,i)=>`<button class="${b.auto?'':'pri'}" data-act="bull" data-i="${i}">${P.length>2?((b.ord||[]).includes(i)?`${b.ord.indexOf(i)+1}. `:'')+esc(o.name):esc(o.name)+' war näher'}</button>`).join('')}<button data-act="close">Überspringen</button></div>`}`)}
 function boBots(){const b=G&&G.bo;while(b&&G.bo===b&&b.k<G.P.length&&isBot(thrId(G.P[b.k]))){const sd=botLvl(thrId(G.P[b.k])).sd*.55;boDart({bp:[gauss()*sd,gauss()*sd],src:'bot'})}}
 function boDart(d){const b=G.bo;if(!b||b.k>=G.P.length)return{ended:false};const dist=d.bp&&!d.wall&&!d.floor?Math.hypot(d.bp[0],d.bp[1]):999;b.r.push({i:b.k,dist});b.k++;
   if(b.k<G.P.length){boShow();if(d.src!=='bot')boBots();return{ended:false}}
   const best=Math.min(...b.r.map(x=>x.dist)),win=b.r.filter(x=>Math.abs(x.dist-best)<.5);
   if(win.length>1||best>=900){b.k=0;b.r=[];piBull();boShow();$('#modBox p').insertAdjacentHTML('afterbegin','<b style="color:var(--gold)">Gleichstand, nochmal werfen! Erst Pfeile ziehen. </b>');boBots();return{ended:true}}
-  const w=win[0].i,res={dec:b.dec,r:b.r,w};G.bo=null;piBull();G.starter=w;G.cur=w;G.msg=`${G.P[w].name} gewinnt das Bull-Off (${best.toFixed(1)} mm) und beginnt`;render();boShow(res);
+  // bei gleichem Abstand weiter hinten bleibt die bisherige Reihenfolge
+  const L=[...b.r].sort((x,y)=>x.dist-y.dist||x.i-y.i);piBull();const w=boOrdnen(L.map(x=>x.i),best);boShow({dec:b.dec,r:b.dec?b.r:L.map((x,i)=>({i,dist:x.dist})),w});
   setTimeout(()=>{if(G&&!G.bo&&$('#modBox .bol .win'))closeMod()},3500);return{ended:true}}
 function nextLeg(){G.starter=(G.starter+1)%G.P.length;G.leg++;resetLeg();closeMod();render();
   if(isDecider()){G.msg=G.cfg.bulloff?'Entscheidungs-Leg: Sudden Death!':'Entscheidungs-Leg!';render();if(G.cfg.bulloff)bullOff(true)}}

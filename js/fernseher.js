@@ -39,7 +39,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
 
   /* neuer Spielstand vom Zählgerät */
   stand(m){if(m.vs)this.vs=m.vs;this.fav=m.fav;this.zeilenAus(m);
-    const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0),ids=G.cfg.mode+G.P.map(p=>p.id).join(),a=this.alt,ende=G.legOver!=null,jetzt={n,ids,cur:G.cur,leg:G.leg,ch:G.ch&&G.ch.nr,ende,over:G.over,h:G.hold&&G.hold.t};
+    const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0),ids=G.cfg.mode+G.P.map(p=>p.id).sort().join() /* sortiert: das Bull-Off ordnet um, ist aber kein neues Spiel */,a=this.alt,ende=G.legOver!=null,jetzt={n,ids,cur:G.cur,leg:G.leg,ch:G.ch&&G.ch.nr,ende,over:G.over,h:G.hold&&G.hold.t};
     const neu=n===0&&G.leg===1&&!ende&&(!a||a.over||a.ids!==ids||a.n>3),wurf=!!a&&!neu&&a.ids===ids&&n>a.n;
     // Nur der Ablauf der Anzeige am Zählgerät hat sich geändert: laufende Szenen nicht stören
     const gleich=a&&a.ids===ids&&a.n===n&&a.ende===ende&&a.cur===G.cur&&a.leg===G.leg;
@@ -136,7 +136,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
       else L=[tour.table(t).slice(0,4).map((r,i)=>`${i+1}. ${N(r.id)} ${r.w*2} P.`).join('   ')]}catch(e){}
     this.zeilen=L},
   naechsteZeile(){this.zeile++;if(this.modus==='spiel')this.zeileAus()},
-  zeileAus(){const e=this.el.querySelector('.tz');if(!e||!G)return;const p=G.P[G.cur],msg=G.legOver==null?G.bo?'Bull-Off: Wer näher am Bull ist, beginnt':(isChaos()&&G.msg.startsWith(chK().i)?'':G.msg)||(G.cfg.mode==='x01'&&!p.inn?'Double zum Einstieg':''):G.over?'':G.msg,t=msg||this.zeilen[this.zeile%(this.zeilen.length||1)]||'';
+  zeileAus(){const e=this.el.querySelector('.tz');if(!e||!G)return;const p=G.P[G.cur],msg=G.legOver==null?G.bo?'Bull-Off: '+(G.P.length>2?'Der Abstand zum Bull bestimmt die Reihenfolge':'Wer näher am Bull ist, beginnt'):(isChaos()&&G.msg.startsWith(chK().i)?'':G.msg)||(G.cfg.mode==='x01'&&!p.inn?'Double zum Einstieg':''):G.over?'':G.msg,t=msg||this.zeilen[this.zeile%(this.zeilen.length||1)]||'';
     if(e.textContent!==t){e.textContent=t;e.className='tz'+(msg?' m':'');void e.offsetWidth;e.classList.add('neu')}},
   takt(){if(!this.modus)return;const u=this.el.querySelector('[data-uhr]');if(u&&G)u.textContent=this.uhr();const z=this.el.querySelector('[data-zeit]');if(z)z.textContent=this.zeit()},
 
