@@ -95,7 +95,8 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   /* --- Pi-Kameras --- */
   cam(){return this.on&&!!this.kam&&!this.kam.aus&&this.kam.ok>0&&!(G&&this.asked[G.gid]==='nein')&&!cam.live},
   wurf(e){if(this.tv||this.watch||!this.mine||!(e.cs>this.ack))return;this.ack=e.cs;if(!G||cam.live||this.kam&&this.kam.aus)return;
-    if(e.t==='dart'){if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;
+    if(e.t==='pulled'&&G.legOver!=null)G.zug=true;
+    if(e.t==='dart'){legWeiter();if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;
       const s=this.sperr-Date.now();if(s>0){this.cmd('undo',{k:1,id:e.id,n:Math.ceil(s/1000)});return} // kam noch während der Korrektur an
       addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id})}
     else if(e.t==='pulled'&&!this.korrigiert()&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){for(let k=3-G.turn.length;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}}

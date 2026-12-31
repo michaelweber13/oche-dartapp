@@ -68,6 +68,7 @@ const camOn=()=>cam.live||piNet.cam();
 // Cricket und Ziel-Modi: 0 heißt „zählt nicht“ (anderes Feld oder daneben), also kein echter Fehlwurf
 const crZero=d=>tgMode()&&d.n===0&&(d.src||'key')==='key';
 function addDart(d){
+  if(d.src==='cam')legWeiter();
   if(G&&G.bo&&!G.over&&G.legOver==null)return boDart(d);
   if(!G||G.over||G.legOver!=null)return{ended:false};
   const pi=G.cur,fid=thrId(G.P[pi]);if(!train.mute&&!G.turn.length)train.finalize();
@@ -188,10 +189,10 @@ function endLeg(w,recorded){
   G.cur=w;if(!recorded)recordTurn();
   const p=G.P[w];p.legs++;p.sl=(p.sl||0)+1;p.st.legDarts.push(p.legD);
   G.P.forEach(o=>o.best=Math.max(o.best||0,o.sc||0));
-  G.legOver=w;G.turn=[];G.setWon=false;
+  G.legOver=w;G.legT=Date.now();G.zug=false;G.turn=[];G.setWon=false;
   if(+G.cfg.sets>0){if(p.sl>=+G.cfg.legs){p.sets=(p.sets||0)+1;G.setWon=true;G.P.forEach(o=>o.sl=0);G.set=(G.set||1)+1;if(p.sets>=+G.cfg.sets){G.over=true;saveResult()}}}
   else if(p.legs>=+G.cfg.legs){G.over=true;saveResult()}
-  render();showLegEnd();return{ended:true};
+  G.nx=G.over||!camOn()?'':legHinweis();render();showLegEnd();return{ended:true};
 }
 function isDecider(){if(G.P.length!==2)return false;const L=+G.cfg.legs,S=+G.cfg.sets;
   if(S>0)return G.P.every(o=>(o.sets||0)===S-1&&(o.sl||0)===L-1);return L>1&&G.P.every(o=>o.legs===L-1)}
@@ -219,6 +220,14 @@ function boDart(d){const b=G.bo;if(!b||b.k>=G.P.length)return{ended:false};const
   setTimeout(()=>{if(G&&!G.bo&&$('#modBox .bol .win'))closeMod()},3500);return{ended:true}}
 function nextLeg(){G.starter=(G.starter+1)%G.P.length;G.leg++;resetLeg();closeMod();render();
   if(isDecider()){G.msg=G.cfg.bulloff?'Entscheidungs-Leg: Sudden Death!':'Entscheidungs-Leg!';render();if(G.cfg.bulloff)bullOff(true)}}
+
+/* Weiterwerfen statt „Nächstes Leg“ antippen: der erste Dart, den die Kamera nach dem gewonnenen Leg sieht, startet das nächste und zählt dort.
+   Ein Dart gleich mit oder nach dem Siegdart gehört noch zum alten Leg: er zählt erst, wenn die Darts gezogen sind (zug) oder 3 s vorbei sind. */
+function legWeiter(){if(!G||G.over||G.legOver==null||train.mute||link.disp||!G.zug&&Date.now()-G.legT<3000)return;nextLeg()}
+// Hier wartet das nächste Leg nicht auf einen Dart: ein Bot beginnt, das Bull-Off steht an, oder es gelten neue Zahlen und Karten, die man vor dem Wurf sehen muss
+const LEG_AUTO=8000,legBull=()=>!!G.cfg.bulloff&&isDecider(),legStart=()=>G.P[(G.starter+1)%G.P.length],legAuto=()=>legBull()||isChaos()||G.cfg.mode==='killer'||isBot(thrId(legStart()));
+const legHinweis=()=>legBull()?'Gleich geht es mit dem Bull-Off weiter':legAuto()?`Gleich geht es weiter, ${legStart().name} beginnt`:`Einfach weiterwerfen, ${legStart().name} beginnt`;
+setInterval(()=>{if(G&&G.legOver!=null&&!G.over&&G.legT&&Date.now()-G.legT>=LEG_AUTO&&!link.disp&&camOn()&&!$('#game').classList.contains('hide')&&legAuto())nextLeg()},500);
 
 const avg=st=>st.darts?(st.pts/st.darts*3):0;
 const a9=st=>st.first9.length?st.first9.reduce((a,b)=>a+b,0)/st.first9.length:0;
