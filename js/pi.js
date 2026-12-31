@@ -12,7 +12,7 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   /* --- Statistik --- */
   op(y,d){if(!this.st||this.tv||this.applying)return;const q=this.q();
     // die Uhrzeit als Nummer holt auch Geräte zurück, deren Nummer schon zu tief war; gezählt wird weiter ab der höchsten im Speicher
-    const a=store.get('pi',null);this.st.seq=Math.max(Date.now(),(this.st.seq||0)+1,a&&a.dev===this.st.dev&&a.seq+1||0);this.save();const w=y==='wipe'||y==='heat0'||y==='deluser'||y==='delgame'?{tok:this.tok}:{};this.tok=undefined;q.push({q:this.st.seq,y,...JSON.parse(JSON.stringify(d||{})),...w});store.set('piq',q);clearTimeout(this.ot);this.ot=setTimeout(()=>this.sync(),600);this.ui()},
+    const a=store.get('pi',null);this.st.seq=Math.max(Date.now(),(this.st.seq||0)+1,a&&a.dev===this.st.dev&&a.seq+1||0);this.save();const w=y==='wipe'||y==='heat0'||y==='deluser'||y==='delgame'||y==='delbusse'?{tok:this.tok}:{};this.tok=undefined;q.push({q:this.st.seq,y,...JSON.parse(JSON.stringify(d||{})),...w});store.set('piq',q);clearTimeout(this.ot);this.ot=setTimeout(()=>this.sync(),600);this.ui()},
   base(){store.set('piq',[]);const d=statsData();if(d.users.length||d.games.length)this.op('base',{d})},
   async first(){this.st={dev:uid()+uid(),srv:null,rev:0,seq:0};this.save();
     try{localStorage.setItem('oche.vorPi',JSON.stringify(statsData()))}catch(e){} // Sicherheitskopie von vor dem ersten Abgleich

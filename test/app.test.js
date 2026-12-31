@@ -321,3 +321,23 @@ test('Heatmap zurücksetzen: Abgleich über den Pi',()=>{const PS=require('../li
   op({y:'delgame',k:PS.gkey(spiel(1)),t:1});A.equal(S.heat.a.n,9);op({y:'delgame',k:PS.gkey(spiel(200)),t:1});A.equal(S.heat.a.n,5);
   const N=PS.empty();PS.applyOp(N,{y:'base',d:S});A.equal(N.heat0,S.heat0,'neuer Pi übernimmt den Zeitpunkt');A.equal(N.heat.a.n,5);
   const V=JSON.parse(JSON.stringify(alt));PS.applyOp(V,{y:'base',d:S});A.ok(V.heat.a.n>0&&!V.heat0,'ein fremder Stand leert keine vorhandene Heatmap')});
+
+test('Busse löschen: bleibt beim Abgleich mit dem Pi weg, bewusster Import holt sie zurück',()=>{const PS=require('../lib/pisync.js'),x={t:1000,id:'aaaaaaaa',k:'wall',a:5},y={t:2000,id:'aaaaaaaa',k:'floor',a:2},z={t:3000,id:'aaaaaaaa',a:5},K={b:[x,y],p:[z]},cp=o=>JSON.parse(JSON.stringify(o));
+  const S=PS.empty(),op=o=>PS.applyOp(S,cp(o));op({y:'kasse',k:K});const alt=cp(S);op({y:'delbusse',k:PS.kkey(x),t:9});
+  A.deepEqual(S.kasse.b,[y]);A.deepEqual(S.kasse.p,[z],'Bezahltes bleibt');
+  op({y:'kasse',k:K});A.deepEqual(S.kasse.b,[y],'verspätete Buchung');op({y:'base',d:alt});A.deepEqual(S.kasse.b,[y],'alter Stand eines Geräts');
+  op({y:'base',d:alt,imp:true,still:true});A.deepEqual(S.kasse.b,[y],'Abgleich zwischen zwei Geräten');
+  const V=cp(alt);PS.applyOp(V,{y:'base',d:cp(S)});A.deepEqual(V.kasse.b,[x,y],'ein fremder Stand löscht nichts Vorhandenes (dafür braucht es die PIN)');
+  const N=PS.empty();PS.applyOp(N,{y:'base',d:cp(S)});PS.applyOp(N,{y:'base',d:cp(alt)});A.deepEqual(N.kasse.b,[y],'neu aufgesetzter Pi merkt sich die Löschung');
+  op({y:'base',d:alt,imp:true});A.deepEqual(S.kasse.b.map(b=>b.t).sort(),[1000,2000],'Import');op({y:'base',d:alt});A.equal(S.kasse.b.length,2);
+  op({y:'delbusse',k:PS.kkey(x),t:9});op({y:'wipe'});op({y:'kasse',k:K});A.equal(S.kasse.b.length,2,'nach „Alles löschen“ ist nichts mehr vorgemerkt')});
+
+test('Busse löschen: in der Kasse, ohne Pi, und beim Abgleich zweier Geräte',async()=>{const t=Date.now()-1e6,b=(i,k='wall',a=5)=>({t:t+i,id:'aaaaaaaa',k,a}),kasse={b:[b(1),b(2,'floor',2),...Array.from({length:30},(_,i)=>b(10+i,'floor',2))],p:[{t:t+5,id:'aaaaaaaa',a:5}]};
+  const p=await auf({daten:{kasse}});await p.click('#openStats');await p.click('#stats [data-st=ka]');const alt=await p.evaluate(()=>statsData()),K=()=>p.evaluate(()=>kasseGet());
+  A.equal(await p.locator('[data-bdel]').count(),25);await p.click('#kaMore');A.equal(await p.locator('[data-bdel]').count(),32,'auch ältere Bussen, Zahlungen ohne Knopf');
+  await p.locator('[data-bdel]').last().click();A.match(await p.innerText('#modBox'),/Anna[\s\S]*Dart in der Wand[\s\S]*CHF 5\.00/);await p.click('[data-act=close]');A.deepEqual(await K(),kasse,'Abbrechen ändert nichts');
+  await p.locator('[data-bdel]').last().click();await p.click('[data-act=delbusse]');let n=await K();A.equal(n.b.length,31);A.ok(!n.b.some(x=>x.k==='wall'));A.deepEqual(n.p,kasse.p);A.match(await p.innerText('#kaBox'),/31 Bussen · 0× Wand/);
+  await p.evaluate(d=>syncMerge(d),alt);A.equal((await K()).b.length,31,'das andere Gerät hat sie noch');
+  await p.evaluate(d=>{impData=d;applyImport(true)},alt);A.equal((await K()).b.length,32,'bewusster Import');
+  await p.evaluate(({d,k})=>{d.kasse={b:[],p:[],del:{[k]:1}};syncMerge(d)},{d:alt,k:`${t+1}|aaaaaaaa|wall|5`});A.equal((await K()).b.length,31,'auf dem anderen Gerät gelöscht');
+  await p.evaluate(()=>{const e=statsData();e.kasse={b:[],p:[]};impData=e;applyImport(false)});A.deepEqual(await K(),{b:[],p:[]});await p.ende()});
