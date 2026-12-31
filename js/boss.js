@@ -1,6 +1,8 @@
 /* Bossfight: alle spielen gemeinsam gegen einen Boss. Der ganze Zustand steht in G.boss, damit Rückgängig, Fortsetzen und Fernseher ohne Zutun stimmen. */
 // hp = Lebenspunkte pro Spieler, h = gemeinsame Herzen. Simuliert: Stufe Mittel gewinnt eine Runde mit Ø um 35 etwa jedes zweite Mal.
-const BOSSE={easy:{l:'Leicht',n:'Kellergoblin',hp:200,h:5,c:['#4f9d3a','#2c6420']},mid:{l:'Mittel',n:'Bulldämon',hp:300,h:5,c:['#c8323c','#6f1420']},hard:{l:'Schwer',n:'Lord Triple',hp:400,h:4,c:['#7a48c8','#38206e']}};
+// Mit Ø um 40: Schwer etwa 7 von 10, Albtraum etwa 3 von 10 Runden gewonnen.
+const BOSSE={easy:{l:'Leicht',n:'Kellergoblin',hp:200,h:5,c:['#4f9d3a','#2c6420']},mid:{l:'Mittel',n:'Bulldämon',hp:300,h:5,c:['#c8323c','#6f1420']},hard:{l:'Schwer',n:'Lord Triple',hp:400,h:4,c:['#7a48c8','#38206e']},
+  night:{l:'Albtraum',n:'Fürst Madhouse',hp:600,h:3,c:['#e07a1c','#6b2406']}};
 const isBoss=()=>!!G&&G.cfg.mode==='boss';
 const bossWeak=old=>{let n;do n=1+Math.floor(Math.random()*20);while(n===old);return n};
 // r = Zähler der Schläge, ev = was am Ende der letzten Runde passiert ist: hit, block

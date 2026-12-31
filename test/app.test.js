@@ -79,6 +79,12 @@ test('Bossfight: Sieg zählt für alle, nicht für ELO und Duelle, Löschen nimm
   await p.evaluate(()=>document.querySelector('[data-act=home]').click());await p.click('#openStats');A.match(await p.evaluate(()=>document.querySelector('#vsBox').textContent),/noch nicht gegeneinander/);A.match(await p.evaluate(()=>document.querySelector('#hist').textContent),/Alle zusammen/);
   await p.evaluate(()=>document.querySelector('#stats [data-st=hi]').click());await p.click('[data-gdel]');await p.click('[data-act=delgame]');A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.stats']).aaaaaaaa.wins),0);await p.ende()});
 
+test('Bossfight: Albtraum wählbar, 600 Leben pro Spieler, 3 Herzen, steht im Verlauf',async()=>{const p=await auf();await neu(p,{mode:'boss'});
+  A.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#bossLv option')].map(o=>o.value)),await p.evaluate(()=>Object.keys(BOSSE)),'jede Stufe ist wählbar');
+  await neu(p,{mode:'boss',boss:'night'});let g=await G(p);A.equal(g.boss.hp,1200);A.equal(g.boss.h,3);A.match(await p.innerText('#gSub'),/Stufe Albtraum/);if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/albtraum.png'});
+  for(let i=0;i<6;i++)await wurf(p,...NIX);g=await G(p);A.ok(g.over);A.equal(g.boss.win,false);A.match(await p.innerText('#modBox'),/Fürst Madhouse gewinnt/);
+  A.equal(await p.evaluate(()=>gamesLog()[0].boss.lv),'night');await p.ende()});
+
 test('Bossfight: ohne Herzen gewinnt der Boss, auch allein',async()=>{const p=await auf();await neu(p,{mode:'boss',boss:'hard',players:['aaaaaaaa']});for(let i=0;i<4;i++)await wurf(p,...NIX);
   const g=await G(p);A.ok(g.over);A.equal(g.boss.win,false);A.equal(g.round,4);A.match(await p.innerText('#modBox'),/Lord Triple gewinnt/);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.stats']).aaaaaaaa.wins),0);
   await p.evaluate(()=>document.querySelector('[data-act=undo]').click());A.equal((await G(p)).boss.h,1);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.games']||'[]').length),0);await p.ende()});
