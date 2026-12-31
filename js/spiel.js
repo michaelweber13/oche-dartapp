@@ -72,12 +72,12 @@ function addDart(d){
   if(!G||G.over||G.legOver!=null)return{ended:false};
   const pi=G.cur,fid=thrId(G.P[pi]);if(!train.mute&&!G.turn.length)train.finalize();
   const cb=d.src==='cam'&&d.bp?Math.hypot(...d.bp):0,wall=d.wall||cb>ringR(),miss=!wall&&!d.floor&&d.n===0&&(cb>170||(!d.src&&d.miss&&camOn()));
+  // vor addDart0, damit der Alarm schon mit diesem Wurf an die Anzeigen geht
+  if(!train.mute&&!link.disp&&cfg.busse!==false){const k=d.floor?'floor':wall?'wall':miss&&cfg.missAlarm===true?'miss':'';if(k)alarmLos(G.P[pi].name,k)}
   const r=addDart0(d);
   if(r.ended&&cam.live&&d.src!=='cam'){cam.state='wait';cam.status('Bitte Darts ziehen')}
   if(train.mute)return r;
-  const alarm=k=>{if(!link.disp&&cfg.busse!==false)setTimeout(()=>busse(G&&G.P[pi]?G.P[pi].name:'',k),50)};
-  if(wall){alarm('wall');fineAdd(fid,'wall')}else if(miss&&cfg.missAlarm===true)alarm('miss');
-  if(d.floor){alarm('floor');fineAdd(fid,'floor')}
+  if(wall)fineAdd(fid,'wall');if(d.floor)fineAdd(fid,'floor');
   if(r.ended){train.capture(pi);if(!link.disp){if(cfg.fx!==false)celebCheck(pi);caller.turn(pi)}if(d.src!=='bot')piNet.cmd('ended')}
   if(!link.disp&&cfg.fx!==false)setTimeout(fxShow,0);return r}
 function addDart0(d){

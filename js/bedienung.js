@@ -60,7 +60,7 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='hueFind'){hue.find().then(ip=>{if(ip){hue.c.ip=ip;hue.save();hue.ui()}else hue.ui('Keine Bridge gefunden. IP aus der Hue-App eintragen (Einstellungen → Bridges → i).')})}
   if(a==='huePair'){const v=$('#hueIp').value.trim();hue.c.ip=v;hue.save();if(!v){hue.ui('Bitte zuerst die IP eintragen oder „Suchen“.');return}
     hue.pair().then(r=>hue.ui(r==='ok'?'':r==='link'?'Der Knopf auf der Bridge wurde nicht gedrückt. Drücken und nochmal „Koppeln“.':'Fehler: '+r)).catch(()=>hue.ui('Bridge nicht erreichbar. IP prüfen und den Zugriff auf das lokale Netzwerk erlauben.'))}
-  if(a==='hueTest'){closeMod();busse('Test')}
+  if(a==='hueTest'){closeMod();alarmTon('wall')}
   if(a==='hueReset'){hue.c={ip:hue.c.ip,user:'',lights:[]};hue.save();hue.ui()}
   if(a==='payOk'){const v=+$('#payAmt').value||0;if(v>0){const K=kasseGet();const pay={t:Date.now(),id:b.dataset.id,a:v};K.p.push(pay);store.set('kasse',K);piNet.op('kasse',{k:{b:[],p:[pay]}})}closeMod();renderKasse()}
   if(a==='close'&&G&&G.bo)G.bo=null;
