@@ -127,7 +127,7 @@ if(!users){ // migrate from name-based version
   store.set('users',users);store.set('stats',S2);saveCfg();
 }
 cfg.players=(cfg.players||[]).filter(id=>noTrack(id)||users.some(u=>u.id===id));
-cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,fields:5,dtarget:16,dmin:5,atcm:0,...cfg};
+cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,fields:5,dtarget:16,dmin:5,atcm:0,atcb:1,...cfg};
 const uname0=id=>isKar(id)?karBot(id).n:isBot(id)?'Bot '+botLvl(id).n:isGuest(id)?((cfg.gnames||{})[id]||'Gast '+id.slice(6)):users.find(u=>u.id===id)?.name||(window.link&&link.names&&link.names[id])||'Gast';
 const isTeam=id=>typeof id==='string'&&id.startsWith('team:'),teamIds=id=>id.slice(5).split('+');
 const uname=id=>isTeam(id)?teamIds(id).map(uname0).join(' & '):uname0(id);

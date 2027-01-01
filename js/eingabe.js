@@ -7,7 +7,7 @@ const KP_BU=`<button data-n="0" data-wall="1" class="wallk" title="Dart in der W
 let kpMode='',mulLock=0;
 function kpKeys(){const mode=G.cfg.mode,p=G.P[G.cur],h=(n,m,sub)=>({n,m,sub}),smt=n=>n===25?[h(25,1,'Single'),h(25,2,'Double')]:[h(n,1,'Single'),h(n,2,'Double'),h(n,3,'Triple')];
   if(mode==='cricket')return{t:'cr'};
-  if(mode==='atc'){const n=ATC[Math.min(p.ti,20)];return{t:'tg',h:+G.cfg.atcm&&n<20?smt(n).map(x=>{const k=atcHop(p,x.m);return{...x,sub:`${x.sub}, zählt ${k}`}}):[{...h(n,1,'Treffer'),txt:bu(n)}]}}
+  if(mode==='atc'){const n=ATC[Math.min(p.ti,atcN()-1)];return{t:'tg',h:+G.cfg.atcm&&n<20?smt(n).map(x=>{const k=atcHop(p,x.m);return{...x,sub:`${x.sub}, zählt ${k}`}}):[{...h(n,1,'Treffer'),txt:bu(n)}]}}
   if(mode==='bobs')return{t:'tg',h:[h(ATC[Math.min(p.ti,20)],2,'Treffer')]};
   if(mode==='drill')return{t:'tg',h:[h(+G.cfg.dtarget,2,'Treffer')]};
   if(mode==='shanghai')return{t:'tg',h:smt(Math.min(G.round,20))};
