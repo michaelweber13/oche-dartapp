@@ -90,6 +90,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
   // Ziele der nächsten Darts: {n,m}, m=0 heisst ganzes Feld, n='*' heisst alle Zahlen
   ziele(p){const m=G.cfg.mode,l=3-G.turn.length,w=(n,k)=>Array(l).fill({n,m:k});
     if(m==='x01'){if(!p.inn)return w('*',2);return p.rem<=170&&checkout(p.rem,l,G.cfg.out,this.fav||favOf(thrId(p)))||[]}
+    if(m==='chaos')return chaosWeg(p.rem)||[];
     if(m==='atc')return p.ti<atcN()?w(ATC[p.ti],0):[];if(m==='bobs')return p.ti<ATC.length?w(ATC[p.ti],2):[];if(m==='drill')return w(+G.cfg.dtarget,2);if(m==='shanghai')return w(G.round,0);
     if(m==='split'){const t=SPLIT[G.round-1];return t==='D'?w('*',2):t==='T'?w('*',3):w(t,0)}
     if(m==='killer'&&!p.killer)return w(p.kn,2);return[]},

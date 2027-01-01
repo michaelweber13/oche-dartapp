@@ -51,6 +51,14 @@ function chaosRunde(){if(--G.ch.left<=0)chaosKarte()}
 // bestes Ziel unter der aktuellen Karte, zum Fertigmachen das leichteste Feld
 function chaosZiel(){const k=G.turn.length+1,r=G.P[G.cur].rem,L=DARTS.map(d=>({n:d.n,m:d.m,c:d.c,v:chVal(d,k)})),F=L.filter(d=>d.v>=r).sort((a,b)=>a.c-b.c)[0];
   return F||L.sort((a,b)=>b.v-a.v||a.c-b.c)[0]}
+// Checkout-Weg mit den Werten der Karte: möglichst wenige Darts, dann leichte Felder, dann möglichst viele Punkte (mehr als der Rest gewinnt auch)
+function chaosWeg(rem){const t=G.turn.length,K=[];
+  // je Dart reicht pro Schwierigkeit das Feld mit den meisten Punkten
+  for(let k=t+1;k<=3;k++){const B={};for(const d of DARTS){const v=chVal(d,k);if(v>0&&!(B[d.c]&&B[d.c].v>=v))B[d.c]={n:d.n,m:d.m,c:d.c,v}}K.push(Object.values(B))}
+  for(let n=1;n<=K.length;n++){let best=null,bc=0,bv=0;
+    const geh=(i,W,c,v)=>{if(i===n){if(v>=rem&&(!best||c<bc||c===bc&&v>bv)){best=W;bc=c;bv=v}return}for(const d of K[i])geh(i+1,[...W,d],c+d.c,v+d.v)};
+    geh(0,[],0,0);if(best)return best}
+  return null}
 const chRest=()=>chK().v?`noch ${G.ch.left} Runde${G.ch.left===1?'':'n'}`:'einmalig';
 let chAlt=0;
 function chaosRender(){const c=chK(),neu=G.ch.nr!==chAlt&&(link.disp?link.fxOn:cfg.fx)!==false;chAlt=G.ch.nr;

@@ -84,6 +84,7 @@ function render(){
     if(!p.inn)h=`${nm}: Double zum Einstieg`;
     else{const co=p.rem<=170?checkout(p.rem,3-t.length,G.cfg.out,favOf(thrId(p))):null;
       h=`${nm} ist dran`+(co?` · Checkout: <b>${co.map(lbl).join(' ')}</b>`:'')}}
+  else if(mode==='chaos'){const w=chaosWeg(p.rem);h=`${nm} ist dran`+(w?` · Checkout: <b>${w.map(lbl).join(' ')}</b>`:'')}
   else if(mode==='atc')h=`${nm} wirft auf ${bu(ATC[p.ti])}`;
   else if(mode==='drill')h=`${nm} wirft auf <b>${G.cfg.dtarget==25?'Bull':'D'+G.cfg.dtarget}</b> · ⏱ <b id="dclock">${dClock()}</b>`;
   else if(mode==='bobs')h=`${nm} wirft auf <b>D${bu(ATC[p.ti])}</b> · Treffer +${ATC[p.ti]===25?50:ATC[p.ti]*2}, keiner −${ATC[p.ti]===25?50:ATC[p.ti]*2}`;

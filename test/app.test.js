@@ -158,6 +158,17 @@ test('Chaos: falsche Felder geben Punkte dazu, Anzeige mit Plus, Rückgängig ni
   await p.click('#kpUndo');A.equal((await G(p)).P[0].rem,501);await wurf(p,'S1','T20','T4');g=await G(p);A.equal(g.P[0].rem,501-1+60-12);A.equal(g.P[0].last.score,-47);
   A.deepEqual(await p.evaluate(()=>Object.keys(KARTEN).filter(k=>KARTEN[k].b).map(k=>[...KARTEN[k].b(13)].filter(n=>KARTEN[k].f&&KARTEN[k].f(13).includes(n)).length)),[0,0,0,0],'kein Feld ist gut und falsch zugleich');await t.ende();await p.ende()});
 
+test('Chaos: Checkout nach den Regeln der Karte, am Gerät und am Fernseher, mit jedem Dart neu',async()=>{const p=await auf(),t=await fernseher(p);await neu(p,{mode:'chaos',start:501});const h=()=>p.innerText('#hint');
+  const rest=(k,r,z)=>karte(p,k,z).then(()=>p.evaluate(r=>{const q=G.P[G.cur];q.rem=q.tsr=r;G.turn=[];render()},r));
+  await karte(p,'gerade');A.doesNotMatch(await h(),/Checkout/,'501 ist zu viel für eine Aufnahme');
+  for(const[k,r,w,z]of[['gerade',20,'20'],['krumm',20,'25'],['krumm',19,'19'],['triple',300,'T20 T20 T20'],['double',80,'D20'],['bull',90,'Bull'],['klein',50,'5'],['kopf',60,'T1'],['heiss',39,'13',13],['luft',100,'T20 T20'],['weiss',57,'T19'],['letzter',220,'20 20 T20']]){await rest(k,r,z);A.match(await h(),new RegExp('Checkout: '+w+'$'),k+' '+r)}
+  await rest('triple',301);A.doesNotMatch(await h(),/Checkout/);
+  await rest('gerade',80);A.match(await h(),/Checkout: T20 20$/);if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/chaos-checkout.png'});await t.neu();A.match(await t.text('#tv .tf'),/T20 nächster Dart 20 danach/);if(process.env.BILDER)await t.screenshot({path:process.env.BILDER+'/chaos-tv.png'});
+  await wurf(p,'S20');A.match(await h(),/Checkout: T20$/);await wurf(p,'S19');A.match(await h(),/Checkout: T20$/);await wurf(p,'0');
+  // Gegenprobe: genau dann ein Weg, wenn es einen gibt, und der Weg gewinnt wirklich
+  A.deepEqual(await p.evaluate(()=>{const f=[];for(const k in KARTEN)for(const t of[0,1,2]){Object.assign(G.ch,{k,z:13});G.turn=Array(t).fill({n:0,m:1});let max=0;for(let i=t+1;i<=3;i++)max+=Math.max(...DARTS.map(d=>chVal(d,i)));
+    for(let r=1;r<=max+1;r+=r<max-9?7:1){const w=chaosWeg(r),s=w&&w.reduce((a,d,i)=>a+chVal(d,t+i+1),0);if(r>max?w:!w||w.length>3-t||s<r||w.length>1&&s-chVal(w[w.length-1],t+w.length)>=r)f.push([k,t,r])}}G.turn=[];return f}),[]);await t.ende();await p.ende()});
+
 test('Chaos: Sofort-Karten, Dauer, Rückgängig und Korrektur ziehen dieselbe Karte',async()=>{const p=await auf();await neu(p,{mode:'chaos',start:501,chd:2});
   await karte(p,'gerade',1,['tausch','triple']);await wurf(p,'T20','T20','S20',...NIX);let g=await G(p);A.equal(g.ch.k,'gerade');A.equal(g.ch.left,1);
   await wurf(p,...NIX,'S20','0','0');g=await G(p);A.equal(g.ch.k,'tausch');A.deepEqual(g.P.map(x=>x.rem),[481,361]);A.match(g.msg,/Ben und Anna|Anna und Ben/);
