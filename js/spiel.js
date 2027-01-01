@@ -9,7 +9,7 @@ const RULES={
   bobs:'Doppel-Training: Start mit 27 Punkten. Pro Aufnahme der Reihe nach D1 bis D20, zum Schluss Bull. Jeder Treffer addiert den Doppelwert. Triffst du mit allen 3 Darts nicht, wird der Doppelwert abgezogen. Unter 0 = Game Over.',
   x01:'Von der Startzahl auf genau 0 herunterspielen.',
   cricket:'15–20 und Bull je dreimal treffen, um sie zu schließen. Treffer auf eigene geschlossene Zahlen geben Punkte, solange ein Gegner sie noch offen hat.',
-  atc:'Der Reihe nach 1 bis 20 treffen, zum Schluss Bull.',
+  atc:'Der Reihe nach 1 bis 20 treffen, zum Schluss Bull. Auf Wunsch zählt ein Double 2 Felder und ein Triple 3: Triple 5 bringt dich direkt auf die 8. Bull muss am Ende immer getroffen werden.',
   shanghai:'Runde 1 zählt nur die 1, Runde 2 nur die 2 usw. Single, Double und Triple der Zielzahl in einer Aufnahme ist „Shanghai“ und gewinnt sofort. Sonst gewinnt die höchste Punktzahl.',
   elim:'Von 0 hochzählen bis genau zum Ziel (drüber = Bust). Wer am Ende seiner Aufnahme genau den Punktestand eines Gegners trifft, schickt diesen zurück auf 0.',
   high:'So viele Punkte wie möglich in einer festen Zahl von Runden.',
@@ -18,6 +18,8 @@ const RULES={
   split:'Start mit 40 Punkten. Ziele der Reihe nach: 15, 16, beliebiges Double, 17, 18, beliebiges Triple, 19, 20, Bull. Treffer zählen ihren Wert, wer in einer Runde nichts trifft, wird halbiert.'};
 const CR=[20,19,18,17,16,15,25];
 const ATC=[...Array(20)].map((_,i)=>i+1).concat(25);
+// Around the Clock: um wie viele Felder ein Treffer weiterbringt. Bull wird nie übersprungen
+const atcHop=(p,m)=>+G.cfg.atcm?Math.max(1,Math.min(m,ATC.length-1-p.ti)):1;
 const SPLIT=[15,16,'D',17,18,'T',19,20,25];
 const splitLbl=t=>t==='D'?'beliebiges Double':t==='T'?'beliebiges Triple':bu(t);
 const splitHit=(t,d)=>t==='D'?d.m===2:t==='T'?d.m===3:d.n===t;
@@ -114,7 +116,8 @@ function addDart0(d){
   }else if(mode==='drill'){
     const tg=+G.cfg.dtarget,h=d.n===tg&&d.m===2;dblRec(p,tg,h);if(h)p.sc++;if(!G.dend)G.dend=Date.now()+(+G.cfg.dmin||5)*60000;
   }else if(mode==='atc'){
-    if(d.n===ATC[p.ti]){p.ti++;if(p.ti>=ATC.length)return endLeg(G.cur)}
+    if(d.n===ATC[p.ti]){const k=atcHop(p,d.m);p.ti+=k;if(k>1){d.hop=k;G.msg=`${p.name}: ${d.m===3?'Triple':'Double'} zählt ${k}`}
+      if(p.ti>=ATC.length)return endLeg(G.cur)}
   }else if(mode==='shanghai'){
     if(d.n===G.round){p.sc+=val(d);
       const ms=new Set(G.turn.filter(x=>x.n===G.round).map(x=>x.m));

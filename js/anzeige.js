@@ -3,7 +3,7 @@
 function sumHome(){const m=cfg.mode,tx=id=>{const e=$('#'+id);return e.selectedIndex<0?'':e.options[e.selectedIndex].text},legs=+cfg.legs,a=[];
   if(m==='karriere'){$('#sumT').textContent='Karriere';$('#sumS').textContent=karriere.kurz();return}
   if(m==='x01'){a.push(tx('out'));if(+cfg.din)a.push('Double In')}
-  else if(m==='shanghai'||m==='high')a.push((+cfg.rounds[m])+' Runden');else if(m==='elim')a.push('Ziel '+cfg.etarget);else if(m==='killer')a.push(cfg.lives+' Leben');
+  else if(m==='shanghai'||m==='high')a.push((+cfg.rounds[m])+' Runden');else if(m==='elim')a.push('Ziel '+cfg.etarget);else if(m==='killer')a.push(cfg.lives+' Leben');else if(m==='atc'&&+cfg.atcm)a.push('Double zählt 2, Triple 3');
   else if(m==='revier')a.push(cfg.fields+' Felder zum Sieg');else if(m==='boss')a.push('Stufe '+tx('bossLv'));else if(m==='drill')a.push('Ziel '+tx('dtarget'),tx('dmin'));
   if(m==='boss')a.push(cfg.players.length+' gegen einen');else if(+cfg.sets>0)a.push(cfg.sets+' Sets',legs+(legs===1?' Leg pro Set':' Legs pro Set'));else a.push(legs+(legs===1?' Leg':' Legs')+' zum Sieg');
   if(m==='chaos')a.unshift('Start '+cfg.start,tx('chd').replace(/^J/,'neue Karte j').replace(/^A/,'neue Karte a'));
@@ -13,7 +13,7 @@ function sumHome(){const m=cfg.mode,tx=id=>{const e=$('#'+id);return e.selectedI
 function nachSpielen(){const S=store.get('stats',{}),n=u=>(S[u.id]||{}).games||0;return[...users].sort((a,b)=>n(b)-n(a))}
 function renderHome(){const kar=cfg.mode==='karriere';queueMicrotask(fitHome);
   $('#modeSel').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${cfg.mode===k?'selected':''}>${v}</option>`).join('');
-  $('#x01opt').classList.toggle('hide',cfg.mode!=='x01'&&cfg.mode!=='chaos');for(const k of['out','din'])$('#'+k).parentElement.classList.toggle('hide',cfg.mode==='chaos');$('#chOpt').classList.toggle('hide',cfg.mode!=='chaos');$('#chd').value=cfg.chd||2;
+  $('#x01opt').classList.toggle('hide',cfg.mode!=='x01'&&cfg.mode!=='chaos');for(const k of['out','din'])$('#'+k).parentElement.classList.toggle('hide',cfg.mode==='chaos');$('#chOpt').classList.toggle('hide',cfg.mode!=='chaos');$('#chd').value=cfg.chd||2;$('#atcOpt').classList.toggle('hide',cfg.mode!=='atc');$('#atcm').value=+cfg.atcm||0;
   const ro=cfg.mode==='shanghai'?[7,10,20]:cfg.mode==='high'?[5,7,10,15,20]:null;
   $('#rndOpt').classList.toggle('hide',!ro);
   if(ro){$('#rounds').innerHTML=ro.map(r=>`<option ${+cfg.rounds[cfg.mode]===r?'selected':''}>${r}</option>`).join('')}

@@ -25,6 +25,21 @@ test('X01: Bust, Double Out und Undo',async()=>{const p=await auf();await neu(p,
 test('Cricket: Punkte nur, solange der Gegner offen ist',async()=>{const p=await auf();await neu(p,{mode:'cricket'});
   await wurf(p,'T20','T20','0','T20','T20','0','T20','0','0');const g=await G(p);A.equal(g.P[0].cp,60);A.equal(g.P[1].cp,0);await p.ende()});
 
+test('Around the Clock: ohne Option zählt jeder Treffer ein Feld',async()=>{const p=await auf();await neu(p,{mode:'atc'});
+  await wurf(p,'T1','D2','S3');const g=await G(p);A.equal(g.P[0].ti,3);A.equal(await p.locator('#kp [data-hm]').count(),1);A.doesNotMatch(await p.innerText('#hint'),/zählt/);await p.ende()});
+
+test('Around the Clock: Double zählt 2 und Triple 3 Felder, Bull wird nie übersprungen',async()=>{const p=await auf(),t=await fernseher(p);await p.click('[data-sh=shGame]');A.ok(await p.isHidden('#atcm'));await p.selectOption('#modeSel','atc');await p.selectOption('#atcm','1');
+  if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/atc-option.png'});await p.click('#shGame [data-shx]');A.match(await p.innerText('#sumS'),/Double zählt 2, Triple 3/);await p.click('#go');
+  await p.click('#kp [data-hm="3"]');let g=await G(p);A.equal(g.P[0].ti,3,'T1 führt auf die 4');A.match(await p.innerText('#hint'),/Anna: Triple zählt 3.*wirft auf 4/);if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/atc-spiel.png'});
+  await t.neu();A.match(await t.text('#tv .tf'),/T1 zählt 3 4 nächster Dart/);if(process.env.BILDER)await t.screenshot({path:process.env.BILDER+'/atc-tv.png'});
+  await p.click('#kpUndo');A.equal((await G(p)).P[0].ti,0);await wurf(p,'D1','D1','S3');g=await G(p);A.equal(g.P[0].ti,3,'D1 führt auf die 3, ein zweites D1 zählt nicht');
+  await wurf(p,...NIX,'T4','T7','T10',...NIX,'T13','T16','T19');g=await G(p);A.equal(g.P[0].ti,20,'T19 führt auf Bull, nicht ins Ziel');A.equal(g.legOver,null);
+  await wurf(p,...NIX);A.equal(await p.locator('#kp [data-hm]').count(),1);await wurf(p,'S25');g=await G(p);A.ok(g.over);A.equal(g.legOver,0);
+  await p.evaluate(()=>document.querySelector('[data-act=rematch]').click());await p.evaluate(()=>{OCHE.G.P[OCHE.G.cur].ti=19});await wurf(p,'T20');g=await G(p);A.equal(g.P[g.cur].ti,20,'T20 führt nur bis Bull');await t.ende();await p.ende()});
+
+test('Around the Clock: Bots spielen mit der Option bis zum Schluss',async()=>{const p=await auf();await neu(p,{mode:'atc',atcm:1,players:['bot:pro']});
+  const r=await p.evaluate(()=>{clearTimeout(botT);botT=1;let n=0;while(!G.over&&n++<2000){const z=botTarget();addDart({...botThrow(z,botLvl(thrId(G.P[G.cur])).sd),src:'bot'})}return{over:G.over,n}});A.ok(r.over,'nach '+r.n+' Darts');await p.ende()});
+
 test('Elimination: gleicher Stand schickt den Gegner auf 0',async()=>{const p=await auf();await neu(p,{mode:'elim',etarget:301});
   await wurf(p,'T20','0','0','S20','D20','0');const g=await G(p);A.equal(g.P[0].sc,0);A.equal(g.P[1].sc,60);await p.ende()});
 

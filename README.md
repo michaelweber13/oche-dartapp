@@ -1,6 +1,6 @@
 # WG 169 – Dartzähler
 
-Offline-fähige Web-App (PWA) zum Darts-Zählen: X01 (301/501/701), Cricket, Around the Clock, Shanghai, Elimination, Highscore, Killer, Split Score, Bossfight (alle gemeinsam gegen einen Boss) und Chaos (Ereigniskarten ändern die Regeln). Die Spielart Karriere führt einen Spieler gegen 18 Bots durch sechs Ligen. Benutzerprofile mit Statistik, Checkout-Vorschläge, Punkteerkennung per Handykamera (Bilddifferenz, mit Kalibrierung und manueller Korrektur) und Anzeige auf einem zweiten Gerät im WLAN (WebRTC, Kopplung per QR-Code, ohne Server).
+Offline-fähige Web-App (PWA) zum Darts-Zählen: X01 (301/501/701), Cricket, Around the Clock (auf Wunsch zählt Double 2 und Triple 3 Felder), Shanghai, Elimination, Highscore, Killer, Split Score, Bossfight (alle gemeinsam gegen einen Boss) und Chaos (Ereigniskarten ändern die Regeln). Die Spielart Karriere führt einen Spieler gegen 18 Bots durch sechs Ligen. Benutzerprofile mit Statistik, Checkout-Vorschläge, Punkteerkennung per Handykamera (Bilddifferenz, mit Kalibrierung und manueller Korrektur) und Anzeige auf einem zweiten Gerät im WLAN (WebRTC, Kopplung per QR-Code, ohne Server).
 
 ## Installieren
 1. Die GitHub-Pages-Adresse am Handy in Chrome (Android) bzw. Safari (iPhone) öffnen.

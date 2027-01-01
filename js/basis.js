@@ -82,7 +82,7 @@ function botTarget(){
     const score=CR.filter(n=>p.marks[n]>=3&&op.some(o=>o.marks[n]<3));
     const behind=op.some(o=>o.cp>p.cp);
     const n=(behind&&score.length)?score[0]:open.length?open[0]:score.length?score[0]:20;return n===25?T(25,2):T(n,3)}
-  if(mode==='atc'){const n=ATC[p.ti];return n===25?T(25,1):T(n,1)}
+  if(mode==='atc'){const n=ATC[p.ti];return n===25?T(25,1):T(n,atcHop(p,3))}
   if(mode==='bobs'){const n=ATC[p.ti];return T(n,2)}
   if(mode==='drill')return T(+G.cfg.dtarget,2);
   if(mode==='boss'){const B=G.boss;return T(B.k<B.need||B.w>10?B.w:20,3)}
@@ -127,7 +127,7 @@ if(!users){ // migrate from name-based version
   store.set('users',users);store.set('stats',S2);saveCfg();
 }
 cfg.players=(cfg.players||[]).filter(id=>noTrack(id)||users.some(u=>u.id===id));
-cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,fields:5,dtarget:16,dmin:5,...cfg};
+cfg={rounds:{shanghai:7,high:10},etarget:301,lives:3,fields:5,dtarget:16,dmin:5,atcm:0,...cfg};
 const uname0=id=>isKar(id)?karBot(id).n:isBot(id)?'Bot '+botLvl(id).n:isGuest(id)?((cfg.gnames||{})[id]||'Gast '+id.slice(6)):users.find(u=>u.id===id)?.name||(window.link&&link.names&&link.names[id])||'Gast';
 const isTeam=id=>typeof id==='string'&&id.startsWith('team:'),teamIds=id=>id.slice(5).split('+');
 const uname=id=>isTeam(id)?teamIds(id).map(uname0).join(' & '):uname0(id);
