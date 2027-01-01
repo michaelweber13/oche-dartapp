@@ -141,11 +141,11 @@ test('Blaulicht geht mit dem Wurf selbst hinaus, ein verpasstes kommt später ni
 
 /* Chaos: Karte festlegen, die Reihenfolge des Stapels steht in G.ch.D */
 const karte=(p,k,z=13,rest=[])=>p.evaluate(([k,z,rest])=>{const C=OCHE.G.ch;Object.assign(C,{k,z,left:KARTEN[k].v?2:1,info:'',p:0});C.D=[...rest.map(x=>[x,7]),...C.D];render()},[k,z,rest]);
-test('Chaos: jede Regel rechnet richtig, kein Bust, Sieg bei 0 oder darunter',async()=>{const p=await auf();
+test('Chaos: jede Regel rechnet richtig, Sieg bei genau 0',async()=>{const p=await auf();
   const soll={gerade:['T20 S19 D25',110],krumm:['T20 S19 D25',69],triple:['T20 S5 D5',115],double:['D20 S5 D25',185],bull:['D25 S25 T1',153],letzter:['S20 S20 T20',220],klein:['S1 D5 T20',170],kopf:['T1 S20 D25',111],gold:['S13 D13 S1',140],heiss:['S13 T13 S1',157],nachbarn:['T13 S4 S1',87],gegen:['S13 S8 S20',83],rechts:['S6 S11 S20',43],links:['S11 S6 S3',31],schwarz:['S20 S1 D25',91],weiss:['T1 D20 S25',-12],dunkel:['T20 S1 D25',109],seite:['T6 S11 S20',27],minen:['T13 S20 D4',-27],luft:['0 S20 0',-30]};
   for(const[k,[d,v]]of Object.entries(soll)){await neu(p,{mode:'chaos',start:501});await karte(p,k);A.deepEqual(await p.$$eval('#kp .boese',L=>L.map(b=>+b.dataset.n).sort((a,b)=>a-b)),await p.evaluate(()=>[...chBoese()].sort((a,b)=>a-b)),k+' rot');A.deepEqual(await p.$$eval('#kp .heiss',L=>L.map(b=>+b.dataset.n).sort((a,b)=>a-b)),await p.evaluate(()=>[...chFeld()].sort((a,b)=>a-b)),k);await wurf(p,...d.split(' '));const g=await G(p);A.equal(g.P[0].rem,501-v,k);A.equal(g.P[0].last.score,v,k);await p.evaluate(()=>{leaveGame();renderHome();show('home')})}
   A.deepEqual(await p.evaluate(()=>Object.keys(KARTEN).filter(k=>KARTEN[k].v).sort()),Object.keys(soll).sort(),'alle Regeln geprüft');
-  await neu(p,{start:170});await karte(p,'triple');await wurf(p,'T20','S20','T19');const g=await G(p);A.ok(g.over);A.equal(g.P[0].rem,0);
+  await neu(p,{start:170});await karte(p,'triple');await wurf(p,'T20','S20','D25');const g=await G(p);A.ok(g.over);A.equal(g.P[0].rem,0);
   const d=await p.evaluate(()=>({g:gamesLog()[0],e:eloCalc().map(x=>x.e)}));A.equal(d.g.mode,'chaos');A.equal(d.g.win,'aaaaaaaa');A.deepEqual(d.e,[1000,1000],'zählt nicht für ELO');await p.ende()});
 
 test('Chaos: Feld-Karten kommen oft, Karten mit Punkteverschieben selten, danach keine goldenen Tasten mehr',async()=>{const p=await auf();await neu(p,{mode:'chaos',start:501});
@@ -158,16 +158,25 @@ test('Chaos: falsche Felder geben Punkte dazu, Anzeige mit Plus, Rückgängig ni
   await p.click('#kpUndo');A.equal((await G(p)).P[0].rem,501);await wurf(p,'S1','T20','T4');g=await G(p);A.equal(g.P[0].rem,501-1+60-12);A.equal(g.P[0].last.score,-47);
   A.deepEqual(await p.evaluate(()=>Object.keys(KARTEN).filter(k=>KARTEN[k].b).map(k=>[...KARTEN[k].b(13)].filter(n=>KARTEN[k].f&&KARTEN[k].f(13).includes(n)).length)),[0,0,0,0],'kein Feld ist gut und falsch zugleich');await t.ende();await p.ende()});
 
+const rest=(p,k,r,o={})=>karte(p,k,o.z).then(()=>p.evaluate(([r,o])=>{const q=G.P[G.cur];G.cfg.out=o.out||'double';q.rem=q.tsr=r;G.turn=[];G.msg='';render()},[r,o]));
+test('Chaos: genau auf 0, sonst Bust, und Double Out ist einstellbar',async()=>{const p=await auf();await p.click('[data-sh=shGame]');await p.selectOption('#modeSel','chaos');A.ok(await p.isVisible('#out'));A.ok(await p.isHidden('#din'));await p.selectOption('#out','double');if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/chaos-option.png'});await p.click('#shGame [data-shx]');A.match(await p.innerText('#sumS'),/Double Out/);await p.click('#go');A.match(await p.innerText('#gTitle'),/Double Out/);
+  const bust=async(k,r,out,...D)=>{await rest(p,k,r,{out});await p.evaluate(()=>{G.cur=0;G.P[0].rem=G.P[0].tsr=G.P[0].rem});await wurf(p,...D);const g=await G(p);A.equal(g.cur,1,D+' beendet die Aufnahme');A.equal(g.legOver,null);A.equal(g.P[0].rem,r);A.equal(g.P[0].last.score,0);A.match(await p.evaluate(()=>document.querySelector('#pcs').textContent),/Bust/);await p.click('#kpUndo');A.equal((await G(p)).cur,0)};
+  await bust('gerade',30,'single','S20','S12');await bust('gerade',20,'double','S20');await bust('krumm',20,'double','S19');await bust('triple',100,'double','T20');
+  await rest(p,'double',80);await wurf(p,'D20');A.ok((await G(p)).over,'Double zählt vierfach und ist Double Out');
+  for(const[out,d]of[['single','S4'],['master','T4']]){await p.evaluate(()=>{leaveGame();renderHome();show('home')});await neu(p,{out});await rest(p,'klein',out==='single'?40:120,{out});await wurf(p,d);A.ok((await G(p)).over,out)}
+  await p.ende()});
+
 test('Chaos: Checkout nach den Regeln der Karte, am Gerät und am Fernseher, mit jedem Dart neu',async()=>{const p=await auf(),t=await fernseher(p);await neu(p,{mode:'chaos',start:501});const h=()=>p.innerText('#hint');
-  const rest=(k,r,z)=>karte(p,k,z).then(()=>p.evaluate(r=>{const q=G.P[G.cur];q.rem=q.tsr=r;G.turn=[];render()},r));
-  await karte(p,'gerade');A.doesNotMatch(await h(),/Checkout/,'501 ist zu viel für eine Aufnahme');
-  for(const[k,r,w,z]of[['gerade',20,'20'],['krumm',20,'25'],['krumm',19,'19'],['triple',300,'T20 T20 T20'],['double',80,'D20'],['bull',90,'Bull'],['klein',50,'5'],['kopf',60,'T1'],['heiss',39,'13',13],['luft',100,'T20 T20'],['weiss',57,'T19'],['letzter',220,'20 20 T20']]){await rest(k,r,z);A.match(await h(),new RegExp('Checkout: '+w+'$'),k+' '+r)}
-  await rest('triple',301);A.doesNotMatch(await h(),/Checkout/);
-  await rest('gerade',80);A.match(await h(),/Checkout: T20 20$/);if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/chaos-checkout.png'});await t.neu();A.match(await t.text('#tv .tf'),/T20 nächster Dart 20 danach/);if(process.env.BILDER)await t.screenshot({path:process.env.BILDER+'/chaos-tv.png'});
-  await wurf(p,'S20');A.match(await h(),/Checkout: T20$/);await wurf(p,'S19');A.match(await h(),/Checkout: T20$/);await wurf(p,'0');
-  // Gegenprobe: genau dann ein Weg, wenn es einen gibt, und der Weg gewinnt wirklich
-  A.deepEqual(await p.evaluate(()=>{const f=[];for(const k in KARTEN)for(const t of[0,1,2]){Object.assign(G.ch,{k,z:13});G.turn=Array(t).fill({n:0,m:1});let max=0;for(let i=t+1;i<=3;i++)max+=Math.max(...DARTS.map(d=>chVal(d,i)));
-    for(let r=1;r<=max+1;r+=r<max-9?7:1){const w=chaosWeg(r),s=w&&w.reduce((a,d,i)=>a+chVal(d,t+i+1),0);if(r>max?w:!w||w.length>3-t||s<r||w.length>1&&s-chVal(w[w.length-1],t+w.length)>=r)f.push([k,t,r])}}G.turn=[];return f}),[]);await t.ende();await p.ende()});
+  await rest(p,'gerade',501);A.doesNotMatch(await h(),/Checkout/,'501 ist zu viel für eine Aufnahme');
+  for(const[k,r,w,o]of[['gerade',40,'D20'],['double',80,'D20'],['bull',100,'Bull'],['klein',100,'D5'],['kopf',40,'D1'],['heiss',78,'D13'],['gerade',20,'20',{out:'single'}],['heiss',39,'13',{out:'single'}]]){await rest(p,k,r,o);A.match(await h(),new RegExp('Checkout: '+w+'$'),k+' '+r)}
+  await rest(p,'gerade',15);A.doesNotMatch(await h(),/Checkout/,'mit geraden Zahlen geht 15 nicht auf');
+  await rest(p,'gerade',80);A.match(await h(),/Checkout: D20 D20$/);if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/chaos-checkout.png'});await t.neu();A.match(await t.text('#tv .tf'),/D20 nächster Dart D20 danach/);if(process.env.BILDER)await t.screenshot({path:process.env.BILDER+'/chaos-tv.png'});
+  await wurf(p,'S20');A.match(await h(),/Checkout: 20 D20$/);await wurf(p,'S19');A.doesNotMatch(await h(),/Checkout/);await wurf(p,'0');
+  // Gegenprobe: ein Weg genau dann, wenn es einen gibt, mit so wenig Darts wie möglich und gültigem letzten Dart. Ohne Regel derselbe wie in X01
+  A.deepEqual(await p.evaluate(()=>{const f=[],ok={single:()=>1,master:d=>d.m>1,double:d=>d.m===2};for(const out in ok)for(const k in KARTEN)for(const t of[0,1,2]){G.cfg.out=out;Object.assign(G.ch,{k,z:13});G.turn=Array(t).fill({n:0,m:1});
+    let S=new Set([0]);const kurz={};for(let i=t+1;i<=3;i++){const N=new Set;for(const a of S)for(const d of DARTS){const v=chVal(d,i);if(v<=0)continue;N.add(a+v);if(ok[out](d)&&!(a+v in kurz))kurz[a+v]=i-t}S=N}
+    for(let r=2;r<=460;r++){const w=chaosWeg(r),n=w?w.length:undefined,sum=w?w.reduce((a,d,i)=>a+chVal(d,t+i+1),0):r;if(n!==kurz[r]||sum!==r||w&&!ok[out](w[n-1]))f.push([out,k,t,r]);
+      if(!KARTEN[k].v&&r<=170&&(w||[]).map(lbl).join()!==(checkout(r,3-t,out)||[]).map(lbl).join())f.push(['x01',out,t,r])}}G.turn=[];return f.slice(0,20)}),[]);await t.ende();await p.ende()});
 
 test('Chaos: Sofort-Karten, Dauer, Rückgängig und Korrektur ziehen dieselbe Karte',async()=>{const p=await auf();await neu(p,{mode:'chaos',start:501,chd:2});
   await karte(p,'gerade',1,['tausch','triple']);await wurf(p,'T20','T20','S20',...NIX);let g=await G(p);A.equal(g.ch.k,'gerade');A.equal(g.ch.left,1);
@@ -179,7 +188,7 @@ test('Chaos: Sofort-Karten, Dauer, Rückgängig und Korrektur ziehen dieselbe Ka
   await p.waitForTimeout(50);const v=await G(p);await p.reload();A.deepEqual((await G(p)).ch,v.ch);await p.ende()});
 
 test('Chaos: Bots spielen bis zum Ende, auch allein, mit 8 Spielern und im Doppel',async()=>{const p=await auf();
-  const r=await p.evaluate(()=>{const o=[];for(const[pl,team]of[[['bot:easy'],false],[['bot:easy','bot:mid'],false],[['bot:easy','bot:mid','bot:hard','bot:pro'],true],[['bot:easy','bot:mid','bot:hard','bot:pro','aaaaaaaa','bbbbbbbb','guest:1','guest:2'],false]])for(let i=0;i<15;i++){Object.assign(cfg,{mode:'chaos',start:501,players:pl,team});newGame();clearTimeout(botT);botT=1;let n=0;while(!G.over&&n++<3000)addDart({...botThrow(botTarget(),40),src:'bot'});o.push([G.over,G.round]);leaveGame()}botT=null;return o});
+  const r=await p.evaluate(()=>{const o=[];for(const[pl,team]of[[['bot:easy'],false],[['bot:easy','bot:mid'],false],[['bot:easy','bot:mid','bot:hard','bot:pro'],true],[['bot:easy','bot:mid','bot:hard','bot:pro','aaaaaaaa','bbbbbbbb','guest:1','guest:2'],false]])for(let i=0;i<15;i++){Object.assign(cfg,{mode:'chaos',start:501,out:['double','master','single'][i%3],players:pl,team});newGame();clearTimeout(botT);botT=1;let n=0;while(!G.over&&n++<3000)addDart({...botThrow(botTarget(),40),src:'bot'});o.push([G.over,G.round]);leaveGame()}botT=null;return o});
   A.ok(r.every(x=>x[0]));console.log('  Chaos 501, Runden bis zum Ende:',[0,15,30,45].map(i=>r.slice(i,i+15).map(x=>x[1]).sort((a,b)=>a-b)[7]).join(', '));await p.ende()});
 
 const karWahl=p=>p.evaluate(()=>{cfg.mode='karriere';saveCfg();renderHome()});

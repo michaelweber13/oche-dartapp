@@ -6,14 +6,14 @@ function sumHome(){const m=cfg.mode,tx=id=>{const e=$('#'+id);return e.selectedI
   else if(m==='shanghai'||m==='high')a.push((+cfg.rounds[m])+' Runden');else if(m==='elim')a.push('Ziel '+cfg.etarget);else if(m==='killer')a.push(cfg.lives+' Leben');else if(m==='atc'){if(+cfg.atcm)a.push('Double zählt 2, Triple 3');if(cfg.atcb===0)a.push('ohne Bull')}
   else if(m==='revier')a.push(cfg.fields+' Felder zum Sieg');else if(m==='boss')a.push('Stufe '+tx('bossLv'));else if(m==='drill')a.push('Ziel '+tx('dtarget'),tx('dmin'));
   if(m==='boss')a.push(cfg.players.length+' gegen einen');else if(+cfg.sets>0)a.push(cfg.sets+' Sets',legs+(legs===1?' Leg pro Set':' Legs pro Set'));else a.push(legs+(legs===1?' Leg':' Legs')+' zum Sieg');
-  if(m==='chaos')a.unshift('Start '+cfg.start,tx('chd').replace(/^J/,'neue Karte j').replace(/^A/,'neue Karte a'));
+  if(m==='chaos')a.unshift('Start '+cfg.start,tx('out'),tx('chd').replace(/^J/,'neue Karte j').replace(/^A/,'neue Karte a'));
   $('#sumT').textContent=m==='x01'?cfg.start:MODES[m];$('#sumS').textContent=a.filter(Boolean).join(', ');
   $('#sumO').textContent=[cfg.rnd?'Zufällig':'Wie angetippt',m==='boss'?'alle gemeinsam':cfg.team?'Doppel 2 gegen 2':'jeder für sich',cfg.bulloff&&m!=='boss'?'mit Bull-Off':''].filter(Boolean).join(', ')}
 // Wer am meisten gespielt hat, steht auf der Startseite zuerst. Bei Gleichstand bleibt die Reihenfolge, in der sie angelegt wurden
 function nachSpielen(){const S=store.get('stats',{}),n=u=>(S[u.id]||{}).games||0;return[...users].sort((a,b)=>n(b)-n(a))}
 function renderHome(){const kar=cfg.mode==='karriere';queueMicrotask(fitHome);
   $('#modeSel').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${cfg.mode===k?'selected':''}>${v}</option>`).join('');
-  $('#x01opt').classList.toggle('hide',cfg.mode!=='x01'&&cfg.mode!=='chaos');for(const k of['out','din'])$('#'+k).parentElement.classList.toggle('hide',cfg.mode==='chaos');$('#chOpt').classList.toggle('hide',cfg.mode!=='chaos');$('#chd').value=cfg.chd||2;$('#atcOpt').classList.toggle('hide',cfg.mode!=='atc');$('#atcm').value=+cfg.atcm||0;$('#atcb').value=cfg.atcb===0?0:1;
+  $('#x01opt').classList.toggle('hide',cfg.mode!=='x01'&&cfg.mode!=='chaos');$('#din').parentElement.classList.toggle('hide',cfg.mode==='chaos');$('#chOpt').classList.toggle('hide',cfg.mode!=='chaos');$('#chd').value=cfg.chd||2;$('#atcOpt').classList.toggle('hide',cfg.mode!=='atc');$('#atcm').value=+cfg.atcm||0;$('#atcb').value=cfg.atcb===0?0:1;
   const ro=cfg.mode==='shanghai'?[7,10,20]:cfg.mode==='high'?[5,7,10,15,20]:null;
   $('#rndOpt').classList.toggle('hide',!ro);
   if(ro){$('#rounds').innerHTML=ro.map(r=>`<option ${+cfg.rounds[cfg.mode]===r?'selected':''}>${r}</option>`).join('')}
@@ -45,7 +45,7 @@ const nmOf=id=>G&&G.nm&&G.nm[id]||uname0(id),eloOf=id=>G&&G.elo&&G.elo[id]!=null
 function render(){
   if(!G)return;setTimeout(miniBoard,0);
   const mode=G.cfg.mode,mr=maxRounds();if(G.legOver==null)kpBuild(kpKeys());
-  $('#gTitle').textContent=G.cfg.kar?karTitel():mode==='x01'?G.cfg.start+' · '+({double:'Double Out',master:'Master Out',single:'Single Out'}[G.cfg.out]):MODES[mode];
+  $('#gTitle').textContent=G.cfg.kar?karTitel():mode==='x01'||mode==='chaos'?(mode==='chaos'?'Chaos':G.cfg.start)+' · '+({double:'Double Out',master:'Master Out',single:'Single Out'}[G.cfg.out]):MODES[mode];
   $('#gSub').textContent=mode==='boss'?`Runde ${G.round} · Stufe ${BOSSE[G.boss.lv].l}`:(+G.cfg.sets>0?`Set ${G.set||1} · Leg ${G.leg} · First to ${G.cfg.sets} Sets (${G.cfg.legs} Legs pro Set)`:`Leg ${G.leg} · First to ${G.cfg.legs}`)+(mr?` · Runde ${Math.min(G.round,mr)}/${mr}`:'')+(mode==='chaos'?` · Runde ${G.round}`:'')+(G.cfg.kar?` · ★ ${karBonus(G.cfg.kar.lv,G.cfg.kar.i).t}`:'');
   $('#gl').dataset.m=mode;$('#pcs').dataset.n=G.P.length;
   $('#pcs').innerHTML=G.P.map((p,i)=>{
@@ -84,7 +84,7 @@ function render(){
     if(!p.inn)h=`${nm}: Double zum Einstieg`;
     else{const co=p.rem<=170?checkout(p.rem,3-t.length,G.cfg.out,favOf(thrId(p))):null;
       h=`${nm} ist dran`+(co?` · Checkout: <b>${co.map(lbl).join(' ')}</b>`:'')}}
-  else if(mode==='chaos'){const w=chaosWeg(p.rem);h=`${nm} ist dran`+(w?` · Checkout: <b>${w.map(lbl).join(' ')}</b>`:'')}
+  else if(mode==='chaos'){const w=chaosWeg(p.rem,favOf(thrId(p)));h=`${nm} ist dran`+(w?` · Checkout: <b>${w.map(lbl).join(' ')}</b>`:'')}
   else if(mode==='atc')h=`${nm} wirft auf ${bu(ATC[p.ti])}`;
   else if(mode==='drill')h=`${nm} wirft auf <b>${G.cfg.dtarget==25?'Bull':'D'+G.cfg.dtarget}</b> · ⏱ <b id="dclock">${dClock()}</b>`;
   else if(mode==='bobs')h=`${nm} wirft auf <b>D${bu(ATC[p.ti])}</b> · Treffer +${ATC[p.ti]===25?50:ATC[p.ti]*2}, keiner −${ATC[p.ti]===25?50:ATC[p.ti]*2}`;

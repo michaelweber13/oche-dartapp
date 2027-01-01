@@ -2,7 +2,7 @@
 /* ---------- Game engine ---------- */
 const MODES={x01:'X01',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',elim:'Elimination',high:'Highscore',killer:'Killer',split:'Split Score',revier:'Revier',bobs:"Bob's 27",drill:'Doppel-Challenge',boss:'Bossfight',chaos:'Chaos',karriere:'Karriere'};
 const RULES={
-  chaos:'Herunterspielen auf 0, aber eine Karte ändert ständig die Regeln: Mal zählt ein bestimmtes Feld dreifach, mal die rechte Hälfte der Scheibe doppelt, mal ziehen nur weisse Felder ab und schwarze geben Punkte dazu. Gute Felder leuchten golden, falsche rot. Selten verschiebt eine Karte Punkte zwischen den Spielern. Bust gibt es nicht, wer 0 erreicht oder unterschreitet, gewinnt. Reicht eine Aufnahme dafür, steht der Checkout-Weg nach den Regeln der Karte da. Weil viel Glück dabei ist, zählt Chaos nicht für die ELO.',
+  chaos:'Herunterspielen auf 0, aber eine Karte ändert ständig die Regeln: Mal zählt ein bestimmtes Feld dreifach, mal die rechte Hälfte der Scheibe doppelt, mal ziehen nur weisse Felder ab und schwarze geben Punkte dazu. Gute Felder leuchten golden, falsche rot. Selten verschiebt eine Karte Punkte zwischen den Spielern. Am Schluss musst du wie in X01 genau auf 0 kommen, sonst ist es ein Bust. Ob der letzte Dart ein Double sein muss, stellst du beim Check-out ein. Reicht eine Aufnahme, steht der Weg nach den Regeln der Karte da. Weil viel Glück dabei ist, zählt Chaos nicht für die ELO.',
   karriere:'Allein gegen 18 Bots, von der Quartierbeiz bis zur Weltmeisterschaft. „Spiel starten“ bringt dich zum nächsten Gegner. Wer gewinnt, kommt weiter, und für das Bonusziel gibt es einen zweiten Stern. Unter „Alle Gegner“ siehst du deinen Stand und kannst Spiele wiederholen. Die Karriere zählt nicht für die ELO.',
   boss:'Alle spielen zusammen gegen den Boss. Jeder geworfene Punkt ist Schaden, Treffer auf die Schwachstelle zählen doppelt. Nach jeder Runde schlägt der Boss zurück und kostet euch ein gemeinsames Herz. Ihr wehrt den Schlag ab, wenn ihr die Schwachstelle zusammen so oft trefft, wie ihr Spieler seid (Double zählt 2, Triple 3). Im letzten Drittel wird er wütend, dann kostet jeder Schlag 2 Herzen.',
   drill:'Training: Ein Ziel-Doppel, eine feste Zeit (Standard 5 Minuten). Die Uhr startet mit dem ersten Dart. Jeder Treffer im Ziel-Doppel zählt einen Punkt. Läuft die Zeit ab, wird die Runde noch fertig geworfen. Mehr Treffer gewinnt.',
@@ -99,12 +99,11 @@ function addDart0(d){
     if(out!=='single'&&((before<=40&&before%2===0)||before===50))st.coA++;
     if(out!=='single'&&p.inn&&((before<=40&&before%2===0&&before>1)||(before===50&&d.n===25)))dblRec(p,before===50?25:before/2,d.m===2&&val(d)===before);
     const nr=before-v;
-    const bust=nr<0||(out!=='single'&&nr===1)||(nr===0&&out==='double'&&d.m!==2)||(nr===0&&out==='master'&&d.m===1);
-    if(bust){d.bust=true;p.rem=p.tsr;return endTurn()}
+    if(istBust(nr,d)){d.bust=true;p.rem=p.tsr;return endTurn()}
     p.rem=nr;
     if(nr===0){st.coH++;st.hiCo=Math.max(st.hiCo,p.tsr);return endLeg(G.cur)}
   }else if(mode==='chaos'){
-    d.v=chVal(d,G.turn.length);p.rem=Math.max(0,p.rem-d.v);if(!p.rem)return endLeg(G.cur);
+    d.v=chVal(d,G.turn.length);const nr=p.rem-d.v;if(istBust(nr,d)){d.bust=true;p.rem=p.tsr;return endTurn()}p.rem=nr;if(!nr)return endLeg(G.cur);
   }else if(mode==='cricket'){
     if(CR.includes(d.n)){
       const had=p.marks[d.n],tot=had+d.m;p.marks[d.n]=Math.min(3,tot);st.marks+=d.m;
@@ -154,9 +153,11 @@ function addDart0(d){
   if(G.turn.length>=3)return endTurn();
   render();return{ended:false};
 }
+// X01 und Chaos: Rest nr nach Dart d überworfen oder nicht nach dem gewählten Check-out beendet
+const istBust=(nr,d,out=G.cfg.out)=>nr<0||(out!=='single'&&nr===1)||(nr===0&&out==='double'&&d.m!==2)||(nr===0&&out==='master'&&d.m===1);
 function turnScore(){const p=G.P[G.cur],m=G.cfg.mode;
   if(m==='revier')return G.turn.reduce((k,d)=>k+(d.n>0?d.m:0),0)+' Tr.';
-  if(m==='x01')return G.turn.some(d=>d.bust)?0:p.tsr-p.rem;if(m==='chaos')return p.tsr-p.rem;
+  if(m==='x01'||m==='chaos')return G.turn.some(d=>d.bust)?0:p.tsr-p.rem;
   if(SCORE_MODES.includes(m))return G.turn.some(d=>d.bust)?0:p.sc-p.tsc;
   if(m==='killer')return G.turn.filter(d=>d.m===2).length+'× D';
   return G.turn.reduce((a,d)=>a+val(d),0)}
