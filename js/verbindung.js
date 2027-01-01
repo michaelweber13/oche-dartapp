@@ -113,7 +113,7 @@ const link={pc:null,dc:null,role:null,scanStream:null,scanTimer:null,disp:false,
   blaulicht(al){const id=al?al.id:'',neu=this.alId!==undefined&&id&&id!==this.alId;this.alId=id;if(!neu||!G)return;const d=wurfZahl()-al.n;if(d>=0&&d<3)setTimeout(()=>busse(al),120)},
   msg(data){if(!this.disp)return;try{const m=JSON.parse(data);if(m.t==='s'){G=m.G;this.blaulicht(m.al);wach.stand(G,m.tour);this.fxOn=m.fx??cfg.fx;if(m.names)this.names={...this.names,...m.names};if(!G&&m.tour){closeMod();tvTick(null,m.recs);tv.aus();tour.view(m.tour);return}tvTick(G&&G.tourM&&m.tour?m.tour:null,m.recs);if(!G){show('game');$('#gTitle').textContent='Warte auf Spiel …';$('#pcs').innerHTML='';$('#turn').innerHTML='';$('#hint').innerHTML='';$('#crk').innerHTML='';tv.leer(m.pause);return}
     show('game');render();tv.stand(m);{const n=G.P.reduce((a,p)=>a+(p.st&&p.st.darts||0),0);if(this.fxN!=null&&n>this.fxN&&G.legOver==null&&(m.fx??cfg.fx)!==false&&tv.hoch())setTimeout(fxShow,60);else if(this.fxN!=null&&n<this.fxN)fxHide();this.fxN=n}
-    if(G.legOver!=null&&tv.hoch())modal(`<h2>${isBoss()?bossTitle():`${G.over?'Spiel':'Leg'} gewonnen: ${esc(G.P[G.legOver].name)}`}</h2>${isBoss()?bossSum():''}${statRows()}`);else closeMod()}}catch(e){}},
+    if(G.legOver!=null&&tv.hoch())modal(`<h2>${isBoss()?bossTitle():`${G.over?'Spiel':'Leg'} gewonnen: ${esc(G.P[G.legOver].name)}`}</h2>${isBoss()?bossSum():''}${!G.over&&G.nx?`<p style="font-weight:700">${esc(G.nx)}</p>`:''}${statRows()}`);else closeMod()}}catch(e){}},
 };
 let recC=null;
 function recLines(){if(recC&&Date.now()-recC.t<30000)return recC.l;const L=gamesLog(),l=[];let hc=null,ba=null,n180={};

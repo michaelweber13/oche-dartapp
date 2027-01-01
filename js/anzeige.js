@@ -133,6 +133,6 @@ function gameStats(){const mode=G.cfg.mode,P=G.P,gd=G.gd||{},pc=(a,b)=>b?Math.ro
 function showLegEnd(){
   const K=G.over&&G.cfg.kar?karriere.ende():null;
   const w=G.P[G.legOver];
-  modal(`<h2>${isBoss()?bossTitle():`${G.over?'Spiel':G.setWon?'Set':'Leg'} gewonnen: ${esc(w.name)}`}</h2>${+G.cfg.sets>0?`<p style="font-weight:700">Sets: ${G.P.map(o=>esc(o.name)+' '+(o.sets||0)).join(' · ')}</p>`:''}${isBoss()?bossSum():`<p class="mute">${G.msg?esc(G.msg)+' · ':''}${w.legD} Darts im Leg</p>`}${K?K.h:''}${G.over?abzNeuHTML(G.abz):''}${statRows()}
+  modal(`<h2>${isBoss()?bossTitle():`${G.over?'Spiel':G.setWon?'Set':'Leg'} gewonnen: ${esc(w.name)}`}</h2>${+G.cfg.sets>0?`<p style="font-weight:700">Sets: ${G.P.map(o=>esc(o.name)+' '+(o.sets||0)).join(' · ')}</p>`:''}${isBoss()?bossSum():`<p class="mute">${G.msg?esc(G.msg)+' · ':''}${w.legD} Darts im Leg</p>`}${!G.over&&G.nx?`<p id="legNx" style="font-weight:700">${esc(G.nx)}</p>`:''}${K?K.h:''}${G.over?abzNeuHTML(G.abz):''}${statRows()}
   <div class="row">${K?K.b:G.over?(G.tourM?`<button class="pri" data-act="tour">Weiter zum Turnier</button><button data-act="gstats">📊 Spielstatistik</button>`:`<button class="pri" data-act="rematch">Revanche</button><button data-act="gstats">📊 Spielstatistik</button><button data-act="home">Neues Spiel</button>`):`<button class="pri" data-act="next">Nächstes Leg</button>`}<button data-act="undo">↶ Letzten Dart zurück</button></div>`);
 }

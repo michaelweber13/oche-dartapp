@@ -366,3 +366,28 @@ test('Bull-Off von Hand: der Reihe nach antippen, Antippen nimmt auch zurück',a
 test('Bull-Off im Entscheidungs-Leg: Gewinner beginnt, die Plätze auf der Anzeige bleiben',async()=>{const p=await auf();await neu(p,{bulloff:true,start:170,legs:2});
   await p.evaluate(()=>{OCHE.G.boWait=false});await wurf(p,'T20','T20','D25');await p.click('[data-act=next]');await wurf(p,'T20','T20','D25');await p.click('[data-act=next]');
   await p.click('#mod [data-act=bull]:has-text("Ben")');const g=await G(p);A.equal(namen(g),'Anna Ben');A.equal(g.cur,1);A.equal(g.starter,1);await p.ende()});
+
+const W=ms=>new Promise(r=>setTimeout(r,ms)),alt4=p=>p.evaluate(()=>{OCHE.G.legT-=4000}),alt9=p=>p.evaluate(()=>{OCHE.G.legT-=9000});
+test('Nächstes Leg: der erste Dart nach dem Ziehen startet es und zählt schon',async()=>{const p=await piSpiel();await neu(p,{start:40,legs:2});
+  await kam(p,'dart',{n:20,m:2,id:'a'});let g=await G(p);A.equal(g.legOver,0);A.match(await p.innerText('#modBox'),/Einfach weiterwerfen, Ben beginnt/);
+  await kam(p,'dart',{n:1,m:1,id:'b'});g=await G(p);A.equal(g.legOver,0,'gleich mit dem Siegdart: gehört noch zum alten Leg');A.equal(g.leg,1);
+  await kam(p,'pulled',{n:1});A.equal((await G(p)).legOver,0,'Ziehen allein startet nichts');
+  await kam(p,'dart',{n:5,m:1,id:'c'});g=await G(p);A.equal(g.leg,2);A.equal(g.cur,1);A.equal(g.P[1].rem,35);A.equal(g.P[0].rem,40);A.equal(g.P[0].legs,1);A.ok(await p.isHidden('#mod'));
+  // Rückgängig: erst der Dart, dann das ganze Leg
+  await p.click('#kpUndo');g=await G(p);A.equal(g.leg,2);A.equal(g.P[1].rem,40);await p.click('#kpUndo');g=await G(p);A.equal(g.leg,1);A.equal(g.P[0].legs,0);
+  // drittes Leg genauso, nach dem Spielende startet nichts mehr
+  await p.evaluate(()=>{piNet.sperr=0;piNet.zur.n=0});await kam(p,'dart',{n:20,m:2,id:'d'});await alt4(p);await kam(p,'dart',{n:20,m:2,id:'e'});await alt4(p);g=await G(p);A.deepEqual(g.P.map(o=>o.legs),[1,1]);
+  await kam(p,'dart',{n:20,m:2,id:'f'});g=await G(p);A.ok(g.over);A.equal(g.leg,3);await alt4(p);await kam(p,'pulled',{n:1});await kam(p,'dart',{n:20,m:1,id:'g'});g=await G(p);A.ok(g.over);A.equal(g.leg,3);await p.ende()});
+
+test('Nächstes Leg: beginnt der Bot, geht es von selbst los; ohne Kamera wartet es auf den Knopf',async()=>{const p=await piSpiel(),P={start:40,legs:3,players:['aaaaaaaa','bot:easy']};await neu(p,P);
+  await kam(p,'dart',{n:20,m:2,id:'a'});await alt4(p);await W(700);A.equal((await G(p)).leg,1);await alt9(p);await p.waitForFunction(()=>OCHE.G.leg===2);A.equal((await G(p)).cur,1);await p.waitForFunction(()=>OCHE.G.P[1].st.darts>0);
+  await p.evaluate(()=>{piNet.kam={ok:0}});await neu(p,P);await wurf(p,'D20');A.ok(await p.isHidden('#legNx'));await alt9(p);await W(700);A.equal((await G(p)).leg,1);await p.click('[data-act=next]');A.equal((await G(p)).leg,2);await p.ende()});
+
+test('Nächstes Leg: vor dem Entscheidungs-Leg kommt das Bull-Off von selbst, ein früher Dart zählt dort',async()=>{const p=await piSpiel();await neu(p,{start:40,legs:2,bulloff:true});await W(400);await p.evaluate(()=>{OCHE.G.bo=null;closeMod()});
+  await kam(p,'dart',{n:20,m:2,id:'a'});await alt4(p);await kam(p,'dart',{n:20,m:2,id:'b'});let g=await G(p);A.deepEqual(g.P.map(o=>o.legs),[1,1]);A.match(await p.innerText('#legNx'),/Bull-Off/);
+  await alt4(p);await kam(p,'dart',{n:25,m:1,bp:[9,0],id:'c'});g=await G(p);A.equal(g.leg,3);A.equal(g.bo.k,1);A.equal(g.P[0].st.darts,1,'Dart aufs Bull zählt keine Punkte');await p.ende()});
+
+test('Nächstes Leg: Killer startet von selbst, damit man die neuen Zahlen vor dem Wurf sieht, der Fernseher zeigt den Hinweis',async()=>{const p=await piSpiel(),t=await fernseher(p);await neu(p,{mode:'killer',legs:2,lives:1});
+  await p.evaluate(()=>{const[a,b]=OCHE.G.P;for(const n of[a.kn,b.kn])kam('dart',{n,m:2,id:'k'+n})});A.equal((await G(p)).legOver,0);
+  await t.evaluate(m=>link.msg(m),await p.evaluate(()=>link.mkMsg()));await t.waitForFunction(()=>/Gleich geht es weiter, Ben beginnt/.test(document.querySelector('.tz')?.textContent||''));
+  await alt9(p);await p.waitForFunction(()=>OCHE.G.leg===2&&OCHE.G.legOver==null);A.deepEqual(t.fehler,[]);await p.ende()});
