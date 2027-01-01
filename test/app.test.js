@@ -226,6 +226,13 @@ test('Caller mit Gerätestimme: angefangener Satz wird fertig, veralteter Rest e
     caller.say('60','Du brauchst 40.');caller.say('26');const vorher=L.slice();u.onend();u.onend();return[vorher,L]});
   A.deepEqual(r,[['60'],['60','26']]);await p.ende()});
 
+test('Deutscher Caller: eigene Aufnahme, gleiche Ansagen wie Englisch, Wechsel lädt die andere Datei',async()=>{const p=await auf(),D=[];p.on('request',q=>{const m=q.url().match(/caller-(..)\.mp3/);if(m)D.push(m[1])});await p.click('body');
+  const r=await p.evaluate(async()=>{const L=[];speechSynthesis.speak=x=>L.push(x.text);const S=AudioBufferSourceNode.prototype,st=S.start,T=[];S.start=function(t,o,d){T.push([o,d,this.buffer.duration]);return st.call(this,t,o,d)};
+    const gleich=Object.keys(caller.tab.en).sort().join()===Object.keys(caller.tab.de).sort().join(),ende={};
+    for(const l of['de','en']){cfg.caller=l;await caller.load();await caller.ac.resume();ende[l]=Math.max(...Object.values(caller.tab[l]).map(([o,d])=>o+d))<=caller.buf.duration;caller.play(['s180','r40']);ende[l+'start']=T.splice(0).map(x=>x[0]).join()===[caller.tab[l].s180[0],caller.tab[l].r40[0]].join();caller.stop()}
+    caller.tab.de={};cfg.caller='de';await caller.load();caller.play(['s60'])||caller.fallback(['s60','r40']);return{gleich,ende,L}});
+  A.deepEqual(r,{gleich:true,ende:{de:true,destart:true,en:true,enstart:true},L:['60']});A.deepEqual([...new Set(D)],['de','en']);await p.ende()});
+
 test('Einblendung ab 120: Lob und was noch fehlt',async()=>{const p=await auf();const T=()=>p.waitForFunction(()=>{const o=document.querySelector('#celeb');return !o.classList.contains('hide')&&['.cbig','.csub','.cinf'].map(k=>o.querySelector(k).textContent)}).then(h=>h.jsonValue());
   const faelle=[[{},['T20','T20','S20'],['140','Sehr stark, Anna!','Noch 361 Punkte']],[{start:301},M180,['180','Maximum, Anna!','Noch 121: Finish möglich!']],[{mode:'high'},['T20','S20','D20'],['120','Stark, Anna!','Jetzt 120 Punkte']],[{mode:'elim',etarget:301},M180,['180','Maximum, Anna!','Noch 121 bis 301']]];
   for(const[c,d,soll]of faelle){await p.reload();await neu(p,{start:501,...c,fx:true});await wurf(p,...d);A.deepEqual(await T(),soll);await p.evaluate(()=>{document.querySelector('#celeb').click();OCHE.G.over=true;localStorage.removeItem('oche.lauf')});}await p.ende()});

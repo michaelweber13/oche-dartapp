@@ -10,7 +10,7 @@ Offline-fähige Web-App (PWA) zum Darts-Zählen: X01 (301/501/701), Cricket, Aro
 ## Bibliotheken
 - [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)
 - [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0)
-- Caller-Stimme: computererzeugt mit [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-2.0), keine Nachahmung einer echten Person
+- Caller-Stimme (Englisch und Deutsch): computererzeugt mit [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-2.0), keine Nachahmung einer echten Person
 - Schriften Barlow / Barlow Condensed (SIL Open Font License)
 
 ## Aufbau
