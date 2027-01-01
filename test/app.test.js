@@ -341,3 +341,28 @@ test('Busse löschen: in der Kasse, ohne Pi, und beim Abgleich zweier Geräte',a
   await p.evaluate(d=>{impData=d;applyImport(true)},alt);A.equal((await K()).b.length,32,'bewusster Import');
   await p.evaluate(({d,k})=>{d.kasse={b:[],p:[],del:{[k]:1}};syncMerge(d)},{d:alt,k:`${t+1}|aaaaaaaa|wall|5`});A.equal((await K()).b.length,31,'auf dem anderen Gerät gelöscht');
   await p.evaluate(()=>{const e=statsData();e.kasse={b:[],p:[]};impData=e;applyImport(false)});A.deepEqual(await K(),{b:[],p:[]});await p.ende()});
+
+const C3=[...U,{id:'cccccccc',name:'Cleo'}],drei=o=>auf({daten:{users:C3},...o}),IDS=C3.map(u=>u.id);
+const bo=(p,...mm)=>p.evaluate(mm=>{for(const x of mm)OCHE.addDart(x==null?{n:0,m:1,wall:true}:{n:25,m:1,bp:[x,0],src:'cam'})},mm);
+const namen=g=>g.P.map(o=>o.name).join(' ');
+
+test('Bull-Off: der Abstand bestimmt die ganze Wurfreihenfolge, auch in den nächsten Legs',async()=>{const p=await drei();await neu(p,{players:IDS,bulloff:true,start:170,legs:2});
+  await p.waitForFunction(()=>OCHE.G.boWait||OCHE.G.bo);await p.evaluate(()=>{OCHE.G.boWait=false;OCHE.G.bo={dec:false,k:0,r:[],auto:true}});
+  await bo(p,60,30,5);let g=await G(p);A.equal(namen(g),'Cleo Ben Anna');A.equal(g.cur,0);A.equal(g.starter,0);A.equal(g.round,1);
+  A.match(await p.innerText('.bol'),/1\. Cleo\s+5\.0 mm\s+2\. Ben\s+30\.0 mm\s+3\. Anna\s+60\.0 mm/);
+  await wurf(p,...NIX);g=await G(p);A.equal(g.P[g.cur].name,'Ben');await wurf(p,...NIX);g=await G(p);A.equal(g.P[g.cur].name,'Anna');await wurf(p,...NIX);g=await G(p);A.equal(g.P[g.cur].name,'Cleo');A.equal(g.round,2);
+  await wurf(p,'T20','T20','D25');await p.click('[data-act=next]');g=await G(p);A.equal(g.P[g.cur].name,'Ben');await p.ende()});
+
+test('Bull-Off: Gleichstand vorne wird wiederholt, dahinter bleibt die bisherige Reihenfolge',async()=>{const p=await drei();await neu(p,{players:IDS,bulloff:true});
+  await p.evaluate(()=>{OCHE.G.boWait=false;OCHE.G.bo={dec:false,k:0,r:[],auto:true}});
+  await bo(p,5,5.2,40);let g=await G(p);A.equal(g.bo.k,0);A.equal(namen(g),'Anna Ben Cleo');
+  await bo(p,null,null,8);g=await G(p);A.equal(namen(g),'Cleo Anna Ben');await p.ende()});
+
+test('Bull-Off von Hand: der Reihe nach antippen, Antippen nimmt auch zurück',async()=>{const p=await drei();await neu(p,{players:IDS,bulloff:true});
+  await p.evaluate(()=>{OCHE.G.boWait=false;bullOff(false)});const tipp=n=>p.click(`#mod [data-act=bull]:has-text("${n}")`);
+  await tipp('Ben');A.equal(namen(await G(p)),'Anna Ben Cleo');await tipp('Ben');await tipp('Cleo');await tipp('Anna');
+  const g=await G(p);A.equal(namen(g),'Cleo Anna Ben');A.equal(g.bo,null);A.equal(g.cur,0);A.ok(await p.isHidden('#mod'));await p.ende()});
+
+test('Bull-Off im Entscheidungs-Leg: Gewinner beginnt, die Plätze auf der Anzeige bleiben',async()=>{const p=await auf();await neu(p,{bulloff:true,start:170,legs:2});
+  await p.evaluate(()=>{OCHE.G.boWait=false});await wurf(p,'T20','T20','D25');await p.click('[data-act=next]');await wurf(p,'T20','T20','D25');await p.click('[data-act=next]');
+  await p.click('#mod [data-act=bull]:has-text("Ben")');const g=await G(p);A.equal(namen(g),'Anna Ben');A.equal(g.cur,1);A.equal(g.starter,1);await p.ende()});

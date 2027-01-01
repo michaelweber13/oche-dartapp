@@ -64,7 +64,7 @@ $('#mod').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==
   if(a==='hueReset'){hue.c={ip:hue.c.ip,user:'',lights:[]};hue.save();hue.ui()}
   if(a==='payOk'){const v=+$('#payAmt').value||0;if(v>0){const K=kasseGet();const pay={t:Date.now(),id:b.dataset.id,a:v};K.p.push(pay);store.set('kasse',K);piNet.op('kasse',{k:{b:[],p:[pay]}})}closeMod();renderKasse()}
   if(a==='close'&&G&&G.bo)G.bo=null;
-  if(a==='bull'&&G){G.bo=null;const i=+b.dataset.i;G.starter=i;G.cur=i;G.msg=`${G.P[i].name} gewinnt das Bull-Off und beginnt`;closeMod();render()}
+  if(a==='bull')boTipp(+b.dataset.i);
   if(['wipe','heat0','deluser','delgame','delbusse','impRepl'].includes(a)&&piNet.gesperrt(b))return;
   if(a==='freiOk'){e.preventDefault();piNet.freiOk();return}if(a==='pwOk'){e.preventDefault();piNet.pwOk();return}
   if(a==='pinOk'){e.preventDefault();piNet.pinOk();return}if(a==='pinNeu'){e.preventDefault();piNet.pinNeu();return}if(a==='pinAus'){piNet.pinNeu(true);return}
