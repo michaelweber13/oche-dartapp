@@ -1154,12 +1154,14 @@ body.phone.eng #kp .hits b,body.phone.eng #kp.two .hits b{font-size:20px}
 body.phone.eng #kp.tgt button{min-height:0;padding-top:0;padding-bottom:0}
 body.phone.eng #crk .chips .slot{font-size:14px!important;min-height:28px!important}
 /* Temperatur des Pi: Warnung oben, liegt unter Dialogen und Treffern */
-#piSt .t1{color:var(--gold);font-weight:600}
+#piSt .t1,#piSt .dk{color:var(--gold);font-weight:600}
 #piSt .t2{color:var(--red);font-weight:700}
-#piWarm:not(.hide),#piSchlaf:not(.hide){position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 16px);min-height:44px;padding:6px 14px;border:0;border-radius:12px;background:#b3202c;color:#fff;font-size:15px;line-height:1.25;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#piWarm:not(.hide),#piDunkel:not(.hide),#piSchlaf:not(.hide){position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 16px);min-height:44px;padding:6px 14px;border:0;border-radius:12px;background:#b3202c;color:#fff;font-size:15px;line-height:1.25;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 /* Am Handy stehen im Spiel oben die Punkte: Warnung unten über der Leiste */
-body.phone[data-scr=game] #piWarm,body.phone[data-scr=game] #piSchlaf{top:auto;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
-#piWarm i{font-style:normal;opacity:.8}
+body.phone[data-scr=game] #piWarm,body.phone[data-scr=game] #piDunkel,body.phone[data-scr=game] #piSchlaf{top:auto;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+#piWarm i,#piDunkel i{font-style:normal;opacity:.8}
+/* Kamera zu dunkel: gleicher Platz wie die Temperatur, gelb */
+#piDunkel:not(.hide){background:#f5c542;color:#1b1500}
 /* Kameras schlafen: gleicher Platz, ruhige Farbe */
 #piSchlaf:not(.hide){background:#24405c;gap:6px;flex-wrap:wrap;justify-content:center;text-align:center}
 body.disp #piSchlaf{font-size:clamp(16px,2vw,34px)}
