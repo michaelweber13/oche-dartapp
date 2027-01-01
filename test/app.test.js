@@ -79,6 +79,12 @@ test('Bossfight: Sieg zählt für alle, nicht für ELO und Duelle, Löschen nimm
   await p.evaluate(()=>document.querySelector('[data-act=home]').click());await p.click('#openStats');A.match(await p.evaluate(()=>document.querySelector('#vsBox').textContent),/noch nicht gegeneinander/);A.match(await p.evaluate(()=>document.querySelector('#hist').textContent),/Alle zusammen/);
   await p.evaluate(()=>document.querySelector('#stats [data-st=hi]').click());await p.click('[data-gdel]');await p.click('[data-act=delgame]');A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.stats']).aaaaaaaa.wins),0);await p.ende()});
 
+test('Bossfight: Albtraum wählbar, 600 Leben pro Spieler, 3 Herzen, steht im Verlauf',async()=>{const p=await auf();await neu(p,{mode:'boss'});
+  A.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#bossLv option')].map(o=>o.value)),await p.evaluate(()=>Object.keys(BOSSE)),'jede Stufe ist wählbar');
+  await neu(p,{mode:'boss',boss:'night'});let g=await G(p);A.equal(g.boss.hp,1200);A.equal(g.boss.h,3);A.match(await p.innerText('#gSub'),/Stufe Albtraum/);if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/albtraum.png'});
+  for(let i=0;i<6;i++)await wurf(p,...NIX);g=await G(p);A.ok(g.over);A.equal(g.boss.win,false);A.match(await p.innerText('#modBox'),/Fürst Madhouse gewinnt/);
+  A.equal(await p.evaluate(()=>gamesLog()[0].boss.lv),'night');await p.ende()});
+
 test('Bossfight: ohne Herzen gewinnt der Boss, auch allein',async()=>{const p=await auf();await neu(p,{mode:'boss',boss:'hard',players:['aaaaaaaa']});for(let i=0;i<4;i++)await wurf(p,...NIX);
   const g=await G(p);A.ok(g.over);A.equal(g.boss.win,false);A.equal(g.round,4);A.match(await p.innerText('#modBox'),/Lord Triple gewinnt/);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.stats']).aaaaaaaa.wins),0);
   await p.evaluate(()=>document.querySelector('[data-act=undo]').click());A.equal((await G(p)).boss.h,1);A.equal(await p.evaluate(()=>JSON.parse(localStorage['oche.games']||'[]').length),0);await p.ende()});
@@ -391,3 +397,10 @@ test('Nächstes Leg: Killer startet von selbst, damit man die neuen Zahlen vor d
   await p.evaluate(()=>{const[a,b]=OCHE.G.P;for(const n of[a.kn,b.kn])kam('dart',{n,m:2,id:'k'+n})});A.equal((await G(p)).legOver,0);
   await t.evaluate(m=>link.msg(m),await p.evaluate(()=>link.mkMsg()));await t.waitForFunction(()=>/Gleich geht es weiter, Ben beginnt/.test(document.querySelector('.tz')?.textContent||''));
   await alt9(p);await p.waitForFunction(()=>OCHE.G.leg===2&&OCHE.G.legOver==null);A.deepEqual(t.fehler,[]);await p.ende()});
+
+test('Startseite: wer am meisten gespielt hat, steht zuerst, bei Gleichstand und ohne Spiele wie angelegt',async()=>{const st=n=>({games:n,wins:0,darts:0,pts:0,x01d:0,s180:0,hiCo:0,coA:0,coH:0,bestAvg:0,bestLeg:0,modes:{}}),namen=p=>p.locator('#ulist button').allInnerTexts();
+  const p=await auf({daten:{users:[{id:'dddddddd',name:'Dora'},...U,{id:'cccccccc',name:'Cem'},{id:'eeeeeeee',name:'Eva'}],stats:{aaaaaaaa:st(2),bbbbbbbb:st(2),cccccccc:st(10)},cfg:{mode:'x01',start:501,out:'double',din:0,legs:1,sets:0,players:['aaaaaaaa'],caller:'off',fx:false}}});
+  A.deepEqual(await namen(p),['Cem','1. Anna','Ben','Dora','Eva']);
+  // Antippen ändert nur die Wurfreihenfolge, nicht die Plätze
+  await p.click('#ulist [data-u=bbbbbbbb]');A.deepEqual(await namen(p),['Cem','1. Anna','2. Ben','Dora','Eva']);await p.click('#ulist [data-u=aaaaaaaa]');
+  await neu(p,{start:40});await wurf(p,'D20');A.ok((await G(p)).over);await p.reload();A.deepEqual(await namen(p),['Cem','1. Ben','Anna','Dora','Eva'],'nach dem Spiel liegt Ben vor Anna');await p.ende()});
