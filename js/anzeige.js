@@ -96,9 +96,9 @@ function render(){
   else if(mode==='boss')h=`${nm} ist dran`+(G.msg?'':` · die <b>${G.boss.w}</b> zählt doppelt`);
   else h=`${nm} ist dran`;
   if(G.msg&&!(mode==='chaos'&&G.msg.startsWith(chK().i)))h=`<b>${esc(G.msg)}</b> · `+h;
-  if(hd&&G.legOver==null)h=`<b>${esc(G.P[hd.p].name)}: ${esc(String(chPlus(hd.score)))}${hd.darts.some(d=>d.bust)?' (Bust)':''}</b> · `+h;
+  if(hd&&G.legOver==null&&!G.msg.startsWith('⚠'))h=`<b>${esc(G.P[hd.p].name)}: ${esc(String(chPlus(hd.score)))}${hd.darts.some(d=>d.bust)?' (Bust)':''}</b> · `+h;
   if(G.cfg.kar&&G.legOver==null)h+=`<span class="kout"> · ${karOut(G.cfg)}</span>`; // nur sichtbar, wo unten der Titel fehlt
-  $('#hint').innerHTML=h;$('#hint').classList.toggle('lang',$('#hint').textContent.length>88);
+  $('#hint').innerHTML=h;$('#hint').classList.toggle('warnt',G.legOver==null&&G.msg.startsWith('⚠'));$('#hint').classList.toggle('lang',$('#hint').textContent.length>88);
   $('#undo').disabled=!hist.length;for(const id of['kpUndo','padUndo'])if($('#'+id))$('#'+id).disabled=!hist.length;
   bossKeys();cam.draw();fit();
   link.send();botTick();lauf.merken();

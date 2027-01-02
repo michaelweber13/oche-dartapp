@@ -62,7 +62,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
   stopp(){clearTimeout(this.t);this.warte=[];this.laeuft=false;this.szeneWeg()},
   szene(h,art,zaehl){const e=this.el.querySelector('.tvs');e.innerHTML=h;e.className='tvs an '+art;this.fit(e);if(zaehl)this.zaehle(e)},
   szeneWeg(){const e=this.el&&this.el.querySelector('.tvs');if(e&&e.classList.contains('an')){e.className='tvs';e.innerHTML=''}},
-  setze(h){const e=this.el.querySelector('.tvm');if(h===this.html)return;this.html=h;e.innerHTML=h;this.fit(e);this.zaehle(e);this.zeileAus()},
+  setze(h){const e=this.el.querySelector('.tvm');if(h===this.html){if(this.modus==='spiel')this.zeileAus();return}this.html=h;e.innerHTML=h;this.fit(e);this.zaehle(e);this.zeileAus()},
   // zu breite Namen und Zahlen verkleinern
   fit(e){for(const x of e.querySelectorAll('.fit')){x.style.fontSize='';let s=parseFloat(getComputedStyle(x).fontSize);for(let i=0;i<30&&x.scrollWidth>x.clientWidth+1&&s>20;i++){s*=.93;x.style.fontSize=s+'px'}}},
   /* Zahlen sichtbar zum neuen Wert laufen lassen */
@@ -138,7 +138,7 @@ const tv={el:null,alt:null,html:'',zeigt:{},warte:[],t:0,seite:0,zeile:0,zeilen:
     this.zeilen=L},
   naechsteZeile(){this.zeile++;if(this.modus==='spiel')this.zeileAus()},
   zeileAus(){const e=this.el.querySelector('.tz');if(!e||!G)return;const p=G.P[G.cur],msg=G.legOver==null?G.bo?'Bull-Off: '+(G.P.length>2?'Der Abstand zum Bull bestimmt die Reihenfolge':'Wer näher am Bull ist, beginnt'):(isChaos()&&G.msg.startsWith(chK().i)?'':G.msg)||(G.cfg.mode==='x01'&&!p.inn?'Double zum Einstieg':''):G.over?'':[G.msg,G.nx].filter(Boolean).join(' · '),t=msg||this.zeilen[this.zeile%(this.zeilen.length||1)]||'';
-    if(e.textContent!==t){e.textContent=t;e.className='tz'+(msg?' m':'');void e.offsetWidth;e.classList.add('neu')}},
+    if(e.textContent!==t){e.textContent=t;e.className='tz'+(msg?' m':'')+(t.startsWith('⚠')?' w':'');void e.offsetWidth;e.classList.add('neu')}},
   takt(){if(!this.modus)return;const u=this.el.querySelector('[data-uhr]');if(u&&G)u.textContent=this.uhr();const z=this.el.querySelector('[data-zeit]');if(z)z.textContent=this.zeit()},
 
   /* ---------- Pausenbild ---------- */
