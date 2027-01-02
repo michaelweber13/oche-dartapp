@@ -13,7 +13,7 @@ const KARTEN={
   double:{i:'✌️',n:'Doppelt gemoppelt',t:()=>'Double zählt vierfach, auch das Bull',v:d=>d.m===2?d.n*4:val(d)},
   bull:{i:'🎯',n:'Bull-Fieber',t:()=>'Bull zählt 100, der grüne Ring 50',v:d=>d.n===25?val(d)*2:val(d)},
   letzter:{i:'🥉',n:'Letzte Chance',t:()=>'Der dritte Dart zählt dreifach',v:(d,k)=>k===3?val(d)*3:val(d)},
-  klein:{i:'🐜',n:'Ganz gross',t:()=>'1 bis 5 zählen zehnfach',v:d=>d.n>=1&&d.n<=5?val(d)*10:val(d)},
+  klein:{i:'🐜',n:'Ganz gross',t:()=>'1 bis 5 zählen fünffach',v:d=>d.n>=1&&d.n<=5?val(d)*5:val(d)},
   kopf:{i:'🙃',n:'Kopfstand',t:()=>'Die 1 zählt 20, die 2 zählt 19 und so weiter bis 20 zählt 1',v:d=>d.n>=1&&d.n<=20?(21-d.n)*d.m:val(d)},
   // Karten für bestimmte Felder, f = die Zahlen, die mehr zählen, x = wie viel mal
   heiss:{i:'🔥',n:'Heisses Feld',t:z=>`Die ${z} zählt dreifach`,f:z=>[z],x:3},
@@ -22,7 +22,7 @@ const KARTEN={
   rechts:{i:'👉',n:'Rechtsdrall',t:()=>'Die rechte Hälfte der Scheibe zählt doppelt',f:()=>ORDER.slice(1,10),x:2},
   links:{i:'👈',n:'Linkskurve',t:()=>'Die linke Hälfte der Scheibe zählt doppelt',f:()=>ORDER.slice(11),x:2},
   schwarz:{i:'⚫',n:'Schwarzmalerei',t:()=>'Zahlen mit schwarzem Feld zählen doppelt',f:()=>chFarbe(0),x:2},
-  gold:{i:'💰',n:'Goldfeld',t:z=>`Jeder Treffer auf die ${z} zählt 50 extra`,f:z=>[z],v:(d,k,z)=>val(d)+(d.n===z?50:0)},
+  gold:{i:'💰',n:'Goldfeld',t:z=>`Jeder Treffer auf die ${z} zählt 25 extra`,f:z=>[z],v:(d,k,z)=>val(d)+(d.n===z?25:0)},
   // Karten mit falschen Feldern, b = die Zahlen, die Punkte dazugeben statt abziehen
   weiss:{i:'⚪',n:'Weisse Weste',t:()=>'Weisse Felder ziehen ab, schwarze geben Punkte dazu',f:()=>chFarbe(1),b:()=>chFarbe(0),x:1},
   dunkel:{i:'🌑',n:'Dunkle Seite',t:()=>'Schwarze Felder ziehen ab, weisse geben Punkte dazu',f:()=>chFarbe(0),b:()=>chFarbe(1),x:1},
@@ -39,8 +39,9 @@ const chFeld=()=>isChaos()&&chK().f?chK().f(G.ch.z):[],chBoese=()=>isChaos()&&ch
 // Punkte, die zum Rest dazukommen, stehen mit Plus da
 const chPlus=v=>isChaos()&&v<0?'+'+-v:v;
 const chK=()=>KARTEN[G.ch.k],chText=()=>chK().t(G.ch.z),chVal=(d,k)=>{const c=chK();return c.v?c.v(d,k,G.ch.z):val(d)};
-// Ein Stapel: Feld-Karten doppelt, andere Regeln einfach und nur zwei Karten, die Punkte verschieben
-function chaosStapel(){const K=Object.keys(KARTEN),F=K.filter(k=>KARTEN[k].f||KARTEN[k].b);return shuffle([...F,...F,...K.filter(k=>KARTEN[k].v&&!F.includes(k)),...shuffle(K.filter(k=>KARTEN[k].tu)).slice(0,2)]).map(k=>[k,1+Math.floor(Math.random()*20)])}
+// Ein Stapel: Karten, die es schwerer machen, dreifach, andere Regeln einfach und nur zwei Karten, die Punkte verschieben
+const SCHWER=['weiss','dunkel','seite','minen','gerade','krumm','luft'];
+function chaosStapel(){const K=Object.keys(KARTEN);return shuffle([...SCHWER,...SCHWER,...K.filter(k=>KARTEN[k].v),...shuffle(K.filter(k=>KARTEN[k].tu)).slice(0,2)]).map(k=>[k,1+Math.floor(Math.random()*20)])}
 function chaosInit(){const D=[...chaosStapel(),...chaosStapel(),...chaosStapel()];
   const e=D.findIndex(([k])=>KARTEN[k].v);D.unshift(...D.splice(e,1)); // die erste Karte ist immer eine Regel
   G.ch={D,p:0,nr:0};chaosKarte()}
