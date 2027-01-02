@@ -98,9 +98,15 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
     if(e.t==='pulled'&&G.legOver!=null)G.zug=true;
     if(e.t==='dart'){legWeiter();if(G.over||G.legOver!=null)return;const p=G.P[G.cur];if(!G.bo&&p&&isBot(thrId(p)))return;
       const s=this.sperr-Date.now();if(s>0){this.cmd('undo',{k:1,id:e.id,n:Math.ceil(s/1000)});return} // kam noch während der Korrektur an
-      addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id})}
-    else if(e.t==='pulled'&&!this.korrigiert()&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){for(let k=3-G.turn.length;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}}
+      const r=G.bo,i=G.cur;addDart({n:e.n,m:e.m,bp:e.bp,src:'cam',pid:e.id});if(e.robin&&!r&&G)this.hinweis(`Robin Hood! ${G.P[i].name}: Dart steckt im anderen, zählt als Miss`)}
+    else if(e.t==='pulled'&&!this.korrigiert()&&!G.bo&&e.n>0&&G.legOver==null&&!G.over&&G.turn.length&&G.turn.length<3&&G.turn.some(d=>d.src==='cam')){const k0=G.turn.length,nm=G.P[G.cur].name;for(let k=3-k0;k>0;k--){const r=addDart({n:0,m:1,src:'auto'});if(r&&r.ended)break}
+      // länger stehen lassen als sonst, damit man ihn noch antippen kann
+      if(G&&G.hold){G.hold.t=Date.now()+7000;setTimeout(()=>{if(G&&G.hold&&Date.now()-G.hold.t>=HALT-100){G.hold=null;render()}},7050+HALT)}
+      this.hinweis(`⚠ ${nm}: nur ${k0} von 3 Darts erkannt. Fehlt einer? Feld antippen`)}
+    else if(e.t==='uebersehen'&&!this.korrigiert()&&!G.bo&&G.legOver==null&&!G.over&&!G.turn.length)this.hinweis(`⚠ Darts gesehen, aber keinen gezählt. Bitte für ${G.P[G.cur].name} von Hand eingeben`)
     this.send()},
+  // Meldung über dem Spiel, auf allen Anzeigen, bis der nächste Dart kommt
+  hinweis(t){if(!G||G.legOver!=null)return;G.msg=t;render()},
   /* Pi-Kameras von Hand aus- und einschalten. Gilt für alle Geräte, alles andere läuft weiter über den Pi. */
   kamAus(){return this.on&&!!this.kam&&!!this.kam.aus&&!cam.live},
   async kamSchalten(){if(this.online()){this.umschalten('wg');return}const an=!!(this.kam&&this.kam.aus),b=$('#kamBtn');b.disabled=true;try{const r=await this.post('kameras',{an});if(this.kam){this.kam.aus=r.aus;this.kamUI()}}catch(e){note('Der Pi antwortet nicht. Die Kameras sind unverändert.','Nicht geklappt')}finally{b.disabled=false;this.ui()}},
@@ -130,7 +136,9 @@ const piNet={st:store.get('pi',null),on:false,es:null,wait:2000,kam:null,live:nu
   fenster(auf){if(auf){this.korrF=true;this.pause(60)}else if(this.korrF){this.korrF=false;this.pause(1)}},
   // Korrekturen melden, damit die Pi-Kameras daraus lernen
   korr(id,n,m){if(!n&&tgMode())n=-1;if(id||n>0)this.cmd('korr',{id:id||'',n,m:m||1})},
-  lern(d){if(train.mute||!this.mine)return;if(this.zur.n)this.zur={n:this.zur.n-1,t:Date.now()};if(d.src==='cam'){this.offen=[];return}
+  lern(d){if(train.mute||!this.mine)return;if(this.zur.n){this.zur={n:this.zur.n-1,t:Date.now()};
+      // Alles Zurückgenommene ist neu eingegeben: nicht die vollen 5 s abwarten, sonst geht der nächste Dart verloren
+      if(!this.zur.n&&!this.korrF&&d.src!=='cam'&&this.sperr>Date.now()+1000)this.pause(1)}if(d.src==='cam'){this.offen=[];return}
     const i=this.offen.findIndex(o=>o.gid===G.gid&&o.cur===G.cur&&o.len===G.turn.length),o=i<0?null:this.offen.splice(i,1)[0];if(o){d.pid=o.id;this.korr(o.id,d.n,d.m)}else if(d.n&&!G.bo&&this.cam())this.korr('',d.n,d.m)},
   /* --- Anzeige --- */
   // Temperatur des Pi: s 0 = gut, 1 = wird warm (ab 75 °C), 2 = zu warm (ab 80 °C, der Pi bremst sich). Die Warnung bleibt bis zum Antippen oder bis er abgekühlt ist

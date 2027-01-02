@@ -1190,3 +1190,5 @@ body.phone #gl[data-m=cricket] #pcs#pcs#pcs .lt{display:none}
 /* langer Name bricht nicht um, sonst steht die Zahl dieses Spielers tiefer als die der anderen */
 body:not(.disp,.phone,.nocam) #gl[data-m=cricket] .pc .nm:not(:has(.mem))>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body:not(.disp,.phone,.nocam) #gl[data-m=cricket] #pcs:not([data-n="1"],[data-n="2"]) .elo{display:none}
+/* Hinweis, dass die Kameras vielleicht einen Dart übersehen haben */
+#hint.warnt{background:rgba(245,197,66,.13);border-radius:8px}#hint.warnt b,#tv .tz.w{color:var(--gold)}
