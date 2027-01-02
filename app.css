@@ -1018,7 +1018,7 @@ body.noinp:not(.disp) #gl[data-t=gross] #pcs:not([data-n="1"],[data-n="2"]) .lt{
 body.noinp:not(.disp)[data-scr=game] #gl[data-t=gross] #pcs:not([data-n="1"],[data-n="2"]) .lgs{position:absolute;top:auto;right:6px;bottom:4px}
 body.noinp:not(.disp)[data-scr=game] #crk>.scroll{flex:1;min-height:0;margin:0;overflow:visible;display:flex}
 body.noinp:not(.disp)[data-scr=game] #crk .cricket{height:100%}
-body.noinp:not(.disp)[data-scr=game] #crk .cricket :is(td,th){height:12.5%;padding:0 2px;font-size:min(9cqh,8cqw);line-height:1}
+body.noinp:not(.disp)[data-scr=game] #crk .cricket :is(td,th){height:11.1%;padding:0 2px;font-size:min(9cqh,8cqw);line-height:1}
 body.noinp:not(.disp)[data-scr=game] #crk .cricket th{font-size:min(6cqh,4.2cqw)}
 body.noinp:not(.disp) #crk .rv{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:5px;margin:0!important}
 body.noinp:not(.disp) #crk .rvf{display:flex;flex-direction:column;justify-content:center;padding:0}
@@ -1169,3 +1169,24 @@ body.phone[data-scr=game] #piWarm,body.phone[data-scr=game] #piDunkel,body.phone
 #piSchlaf:not(.hide){background:#24405c;gap:6px;flex-wrap:wrap;justify-content:center;text-align:center}
 body.disp #piSchlaf{font-size:clamp(16px,2vw,34px)}
 body.tvan #piSchlaf{z-index:8;top:auto;bottom:2.5vh}
+
+/* ===== Cricket: Marks pro Runde stehen immer als letzte Zeile in der Tafel ===== */
+#crk .mpr td{color:var(--gold)}
+#crk .cricket .mpr td{position:sticky;bottom:0;background-color:var(--bg)}
+#crk .cricket .mpr .cur{background-image:linear-gradient(rgba(200,16,46,.10),rgba(200,16,46,.10))}
+#crk .mpr span{position:relative;top:-2px;font-size:max(12px,.85em);white-space:nowrap}
+body.noinp #crk .mpr span{font-size:max(12px,.7em)}
+#tv .tcr .mpr td{font-size:34px;color:var(--gold)}
+body.phone #gl[data-m=cricket] #pcs#pcs#pcs .lt{display:none}
+/* Laptop ohne Kamerabild und ohne Tasten: Spieler untereinander, Name links, Punkte rechts. So rutscht die Zahl ab 100 nicht nach unten */
+@media(min-width:760px) and (min-aspect-ratio:5/4){
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl#gl[data-m=cricket] #pcs#pcs{max-height:none;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr)!important}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl#gl[data-m=cricket] #pcs#pcs:is([data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl#gl[data-m=cricket] #pcs#pcs .pc{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:16px;padding:4px 20px!important}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl#gl[data-m=cricket] #pcs#pcs .nm{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;font-size:clamp(16px,min(20cqh,6cqw),40px)}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl#gl[data-m=cricket] #pcs#pcs .lgs{position:static}
+ body.noinp.nocam:not(.disp,.phone)[data-scr=game] #gl#gl[data-m=cricket] #pcs#pcs .big{grid-column:2;grid-row:1/3;min-width:0;text-align:right;font-size:min(80cqh,calc(90cqw / var(--z)))!important}
+}
+/* langer Name bricht nicht um, sonst steht die Zahl dieses Spielers tiefer als die der anderen */
+body:not(.disp,.phone,.nocam) #gl[data-m=cricket] .pc .nm:not(:has(.mem))>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.disp,.phone,.nocam) #gl[data-m=cricket] #pcs:not([data-n="1"],[data-n="2"]) .elo{display:none}

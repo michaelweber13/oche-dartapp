@@ -25,6 +25,10 @@ test('X01: Bust, Double Out und Undo',async()=>{const p=await auf();await neu(p,
 test('Cricket: Punkte nur, solange der Gegner offen ist',async()=>{const p=await auf();await neu(p,{mode:'cricket'});
   await wurf(p,'T20','T20','0','T20','T20','0','T20','0','0');const g=await G(p);A.equal(g.P[0].cp,60);A.equal(g.P[1].cp,0);await p.ende()});
 
+test('Cricket: Marks pro Runde stehen in der Tafel, Punkte sind ab 100 für alle gleich gross',async()=>{const p=await auf();await neu(p,{mode:'cricket'});const z=()=>p.evaluate(()=>[...document.querySelectorAll('#pcs .big')].map(e=>e.style.getPropertyValue('--z')));const vor=await z();
+  await wurf(p,'T20','T20','S19',...NIX,'T20');A.equal((await G(p)).P[0].cp,120);A.deepEqual(await z(),vor);A.equal(new Set(vor).size,1);
+  A.deepEqual(await p.locator('#crk .mpr td').allInnerTexts(),['MPR','7.50','0.00']);await p.ende()});
+
 test('Around the Clock: ohne Option zählt jeder Treffer ein Feld',async()=>{const p=await auf();await neu(p,{mode:'atc'});
   await wurf(p,'T1','D2','S3');const g=await G(p);A.equal(g.P[0].ti,3);A.equal(await p.locator('#kp [data-hm]').count(),1);A.doesNotMatch(await p.innerText('#hint'),/zählt/);await p.ende()});
 
