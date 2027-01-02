@@ -22,7 +22,7 @@ const caller={
   load(){const l=cfg.caller||'en';if(!this.tab[l])return null;if(this.bufL!==l){this.bufL=l;this.buf=this.loading=null;this.failed=false}
     if(this.buf||this.loading||this.failed||location.protocol==='file:')return this.loading;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!this.ac){this.ac=new A({latencyHint:'playback'}); // grosser Puffer: Kamera und Animationen bringen den Ton nicht ins Stocken
       this.ac.onstatechange=()=>{if(this.ac.state!=='running')this.drop()}} // Ton weg (Anruf, App im Hintergrund): Rest nicht später nachholen
-    this.loading=fetch(`voice/caller-${l}.mp3?v=94`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>this.ac.decodeAudioData(b,ok,no))).then(b=>{if(this.bufL===l)this.buf=b;return b}).catch(()=>{if(this.bufL===l){this.loading=null;this.failed=true}return null});return this.loading},
+    this.loading=fetch(`voice/caller-${l}.mp3?v=95`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>this.ac.decodeAudioData(b,ok,no))).then(b=>{if(this.bufL===l)this.buf=b;return b}).catch(()=>{if(this.bufL===l){this.loading=null;this.failed=true}return null});return this.loading},
   unlock(){if(cfg.caller==='off')return;this.load();if(this.ac&&this.ac.state!=='running')this.ac.resume().catch(()=>{})},
   drop(){for(const s of this.srcs)try{s.sn.stop()}catch(e){}this.srcs=[]},
   stop(){this.wart=null;this.drop();this.sq=[];this.su=null;clearTimeout(this.st);if(window.speechSynthesis)speechSynthesis.cancel()},
