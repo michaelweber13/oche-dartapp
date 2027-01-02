@@ -40,7 +40,8 @@ function fit(neu){const g=$('#gl'),b=document.body,st=()=>{b.dataset.d=Math.min(
 function fitHome(){const b=document.body,d=document.scrollingElement;let h=0;if((b.dataset.scr||'home')!=='home')return;b.dataset.h=0;if(!b.classList.contains('phone')||b.classList.contains('quer'))return;
   while(h<3&&d.scrollHeight>innerHeight+1)b.dataset.h=++h}
 // ungefähre Breite der grossen Zahl in Ziffern, danach richtet sich die Schrift ohne Eingabefeld
-const bigZ=(m,p)=>m==='killer'?(p.lives>0?p.lives*1.9:2):m==='revier'?4:m==='atc'&&p.ti===20?4:Math.max(2,String(m==='x01'||m==='chaos'?p.rem:m==='cricket'?p.cp:p.sc).length);
+const bigZ=(m,p)=>m==='killer'?(p.lives>0?p.lives*1.9:2):m==='revier'?4:m==='atc'&&p.ti===20?4:Math.max(2,String(m==='x01'||m==='chaos'?p.rem:m==='cricket'?Math.max(100,...G.P.map(o=>o.cp)):p.sc).length); // Cricket: alle gleich gross, auch ab 100
+const mprOf=p=>p.st.marks/Math.max(1,p.st.darts)*3;
 const nmOf=id=>G&&G.nm&&G.nm[id]||uname0(id),eloOf=id=>G&&G.elo&&G.elo[id]!=null?` <small class="elo">(${G.elo[id]})</small>`:'';
 function render(){
   if(!G)return;setTimeout(miniBoard,0);
@@ -52,7 +53,7 @@ function render(){
     let big,sub;
     if(mode==='x01'){big=p.rem;sub=`Ø ${avg(p.st).toFixed(1)}<span class="x2"> · Darts ${p.legD}</span>`}
     else if(mode==='chaos'){big=p.rem;sub=`Darts ${p.legD}`}
-    else if(mode==='cricket'){big=p.cp;sub=`Marks/Runde ${(p.st.marks/Math.max(1,p.st.darts)*3).toFixed(2)}`}
+    else if(mode==='cricket'){big=p.cp;sub=`Darts ${p.legD}`}
     else if(mode==='drill'){big=p.sc;sub=`Treffer · ${p.legD?Math.round(p.sc/p.legD*100):0} %<span class="x2"> · Darts ${p.legD}</span>`}
     else if(mode==='bobs'){big=p.sc;sub=p.lives<=0?'Game Over':p.ti>=ATC.length?'Fertig':`Ziel D${bu(ATC[p.ti])}<span class="x2"> · ${p.ti+1}/21</span>`}
     else if(mode==='atc'){big=p.ti>=atcN()?'✓':(bu(ATC[p.ti]));sub=`Ziel<span class="x2"> · Darts ${p.legD}</span>`}
@@ -65,7 +66,7 @@ function render(){
     const last=p.last?`Zuletzt: ${p.last.darts.map(lbl).join(' ')}${p.last.darts.some(d=>d.bust)?' · Bust':mode==='revier'?'':' = '+chPlus(p.last.score)}`:'&nbsp;';
     return `<div class="pc ${i===G.cur&&G.legOver==null?'act':''}" style="${mode==='killer'&&p.lives<=0?'opacity:.45':''}"><div class="nm"><span>${p.members?p.members.map((m,k)=>`<span class="mem">${k===(p.mi||0)&&i===G.cur?`<b class="thr"><span class="pf">▶ </span>${esc(nmOf(m))}</b>`:esc(nmOf(m))}${eloOf(m)}</span>`).join('<span class="und"> & </span>'):esc(p.name)+eloOf(p.id)}</span><span class="lgs">${legs}</span></div><div class="big num" style="--z:${bigZ(mode,p)}${mode==='killer'?';color:var(--red);font-size:40px':''}">${big}</div><div class="lt">${sub}</div><div class="lt">${last}</div></div>`}).join('');
   if(mode==='cricket'){
-    $('#crk').innerHTML=`<div class="scroll"><table class="cricket"><tr><th></th>${G.P.map((p,i)=>`<th${i===G.cur?' class="cur"':''}>${esc(p.name)}</th>`).join('')}</tr>${[25,...CR.filter(x=>x!==25)].map(n=>`<tr><td>${bu(n)}</td>${G.P.map((p,i)=>{const m=p.marks[n];return `<td class="${m>=3?'cl ':''}${i===G.cur?'cur':''}">${['·','/','✕','Ⓧ'][m]}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+    $('#crk').innerHTML=`<div class="scroll"><table class="cricket"><tr><th></th>${G.P.map((p,i)=>`<th${i===G.cur?' class="cur"':''}>${esc(p.name)}</th>`).join('')}</tr>${[25,...CR.filter(x=>x!==25)].map(n=>`<tr><td>${bu(n)}</td>${G.P.map((p,i)=>{const m=p.marks[n];return `<td class="${m>=3?'cl ':''}${i===G.cur?'cur':''}">${['·','/','✕','Ⓧ'][m]}</td>`}).join('')}</tr>`).join('')}<tr class="mpr" title="Marks pro Runde"><td><span>MPR</span></td>${G.P.map((p,i)=>`<td${i===G.cur?' class="cur"':''}><span>${mprOf(p).toFixed(2)}</span></td>`).join('')}</tr></table></div>`;
   }else if(mode==='split'){
     $('#crk').innerHTML=`<div class="chips" style="margin-bottom:10px">${SPLIT.map((t,i)=>`<span class="slot ${i===G.round-1?'t':i<G.round-1?'f':''}" style="min-height:36px;font-size:18px;padding:0 10px">${bu(t)}</span>`).join('')}</div>`;
   }else if(mode==='revier'){
