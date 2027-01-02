@@ -193,10 +193,15 @@ test('Chaos: Bots spielen bis zum Ende, auch allein, mit 8 Spielern und im Doppe
 
 const karWahl=p=>p.evaluate(()=>{cfg.mode='karriere';saveCfg();renderHome()});
 const karSieg=async(p,D)=>{await p.evaluate(()=>{clearTimeout(botT);botT=1});await wurf(p,...D)};
+test('Karriere: Single oder Double Out steht immer im Spiel, auch am schmalen Handy und am Fernseher',async()=>{const p=await auf(),t=await fernseher(p);
+  for(const[i,o]of[[0,'Single Out'],[17,'Double Out']]){await p.setViewportSize({width:1280,height:800});await p.evaluate(i=>karriere.play(i,'aaaaaaaa','h'),i);await t.neu();A.match(await t.text('#tv .tk'),new RegExp(o));
+    for(const[width,height]of[[1280,800],[360,640],[320,480],[568,320]]){await p.setViewportSize({width,height});await p.evaluate(()=>{$('#piPull').classList.remove('hide');lay();fit(1)});await p.waitForTimeout(80);
+      const da=await p.isVisible('#gTitle')?await p.innerText('#gTitle'):await p.innerText('#hint');A.match(da,new RegExp(o),width+'x'+height)}}
+  await t.ende();await p.ende()});
 test('Karriere: Sieg schaltet frei, Bonus, Niederlage, Rückgängig und Löschen',async()=>{const p=await auf();A.ok(await p.isHidden('#karBtn'));await p.click('[data-sh=shGame]');await p.selectOption('#modeSel','karriere');A.ok(await p.isHidden('#legs'));await p.selectOption('#karLv','p');A.match(await p.innerText('#sumS'),/Profi/);await p.selectOption('#karLv','h');await p.click('#shGame [data-shx]');
   A.match(await p.innerText('#sumS'),/Hobby, Quartierbeiz, Gegner 1 von 18: Beizen-Beni/);A.ok(await p.isHidden('#tourBtn'));await p.click('#ulist [data-u=bbbbbbbb]');A.equal(await p.locator('#ulist .on').innerText(),'Ben');await p.click('#ulist [data-u=aaaaaaaa]');
   await p.click('#go');A.equal((await G(p)).P[1].name,'Beizen-Beni','Startknopf bringt den nächsten Gegner');await p.evaluate(()=>{leaveGame();renderHome();show('home')});await p.click('#karBtn');
-  A.match(await p.innerText('.karS'),/0 von 18/);A.equal(await p.locator('[data-kar]').count(),1);await p.click('[data-kar="0"]');let g=await G(p);A.equal(g.P[1].name,'Beizen-Beni');A.equal(+g.cfg.start,301);A.equal(g.cfg.out,'single');A.match(await p.innerText('#gTitle'),/Karriere · Quartierbeiz/);
+  A.match(await p.innerText('.karS'),/0 von 18/);A.equal(await p.locator('[data-kar]').count(),1);await p.click('[data-kar="0"]');let g=await G(p);A.equal(g.P[1].name,'Beizen-Beni');A.equal(+g.cfg.start,301);A.equal(g.cfg.out,'single');A.equal(await p.innerText('#gTitle'),'Single Out · Quartierbeiz');
   await karSieg(p,[...M180,...NIX,'T20','T20','S1']);g=await G(p);A.ok(g.over);A.match(await p.innerText('#modBox'),/Bonusziel geschafft/);A.match(await p.innerText('#modBox'),/Nächster: Stammtisch-Rosa/);
   A.deepEqual(await p.evaluate(()=>gamesLog()[0].kar),{lv:'h',i:0,s:2});A.deepEqual(await p.evaluate(()=>eloCalc().map(x=>x.e)),[1000,1000]);
   await p.click('#mod [data-act=undo]');A.equal(await p.evaluate(()=>karStand('aaaaaaaa','h').n),0);await wurf(p,'S1');A.equal(await p.evaluate(()=>karStand('aaaaaaaa','h').n),1);
