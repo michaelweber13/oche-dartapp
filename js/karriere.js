@@ -31,12 +31,14 @@ const karZiel=(p,t)=>{if(p.rem<=170||t.n!==20||t.m!==3)return t;const m=GEGNER[k
 /* Spielform und Bonusziel eines Gegners */
 function karSpiel(lv,i){const L=LIGEN[Math.floor(i/3)],k=i%3,sets=k===2&&L.sets||0;return{start:L.s,legs:L.l[k],sets,out:karBasis(lv,i)>42?'single':'double'}}
 function karBonus(lv,i){const l=Math.floor(i/3),V=KLV[lv];return i%3===0?{t:`Eine Aufnahme mit ${V.hi[l]} oder mehr`,ok:p=>p.st.hi>=V.hi[l]}:i%3===1?{t:`Mit ${V.co[l]} oder mehr auschecken`,ok:p=>p.st.hiCo>=V.co[l]}:LIGEN[l].sets?{t:'Keinen Satz abgeben',ok:(p,o)=>!o.sets}:{t:'Kein Leg abgeben',ok:(p,o)=>!o.legs}}
-const karForm=s=>`${s.start} · ${s.out==='single'?'Single Out':'Double Out'} · ${s.sets?`${s.sets} Sets zu ${s.legs} Legs`:s.legs===1?'1 Leg':s.legs+' Legs zum Sieg'}`;
+const karOut=s=>s.out==='single'?'Single Out':'Double Out';
+const karForm=s=>`${s.start} · ${karOut(s)} · ${s.sets?`${s.sets} Sets zu ${s.legs} Legs`:s.legs===1?'1 Leg':s.legs+' Legs zum Sieg'}`;
 // s: 0 verloren, 1 gewonnen, 2 gewonnen samt Bonusziel
 function karErgebnis(){const{lv,i}=G.cfg.kar,p=G.P.find(x=>!isKar(x.id)),o=G.P.find(x=>isKar(x.id));return{lv,i,s:G.P[G.legOver]===p?(karBonus(lv,i).ok(p,o)?2:1):0}}
 const karStand=(id,lv,L=gamesLog())=>{const S=Array(GEGNER.length).fill(0);for(const g of L)if(g.kar&&g.kar.lv===lv&&g.pl.some(p=>p.id===id))S[g.kar.i]=Math.max(S[g.kar.i]||0,g.kar.s);let n=0;S.forEach((s,i)=>{if(s)n=i+1});return{S,n,st:S.reduce((a,b)=>a+b,0)}};
 const karSterne=(s,x)=>`<span class="kst" role="img" aria-label="${s} von 2 Sternen">${[1,2].map(k=>`<i class="${s>=k?'an':''}">★</i>`).join('')}</span>${x||''}`;
-const karTitel=()=>'Karriere · '+LIGEN[Math.floor(G.cfg.kar.i/3)].n;
+// Single oder Double Out steht vorne, damit es auf schmalen Handys nie abgeschnitten wird
+const karTitel=()=>karOut(G.cfg)+' · '+LIGEN[Math.floor(G.cfg.kar.i/3)].n;
 const karriere={offen:null,
   wer(){const f=x=>users.some(u=>u.id===x)&&x;return f(cfg.karU)||cfg.players.find(f)||(users[0]||{}).id},
   // ohne eigene Wahl gilt die Stufe des letzten Karriere-Spiels, beim ersten Mal entscheidet der bisherige Schnitt

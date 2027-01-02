@@ -1148,6 +1148,9 @@ body.phone[data-h="3"] #home .gorow button{min-height:48px}
 body.phone.eng #kp:not(.tgt) button{font-size:19px;line-height:1}
 body.phone[data-h="3"] #home .gorow{margin-bottom:-4px}
 body.phone.eng #piCam,body.phone.eng #game>.top:has(#piPull:not(.hide))>div:first-child{display:none}
+/* dort steht Single oder Double Out der Karriere in der Hinweiszeile */
+#hint .kout{display:none}
+body.phone.eng #game:has(>.top #piPull:not(.hide)) #hint .kout{display:inline}
 body.phone.eng #piPull{order:0;flex:1}
 body.phone.eng[data-scr=game] #kp.tgt{grid-template-rows:minmax(min-content,1fr) 34px}
 body.phone.eng #kp .hits b,body.phone.eng #kp.two .hits b{font-size:20px}
